@@ -1,10 +1,11 @@
 /* ==========================================================================
- * SCP-3001 "RED REALITY" PERSISTENT RUNTIME (WebGL + Tape Audio + Foley + Tools)
- * - Compatible with Astro <ClientRouter /> (transition:persist across pages)
- * - Solitary 640nm Red Recording LED in upper dark sky (<0.08ms/frame)
- * - Disintegrating Dream-Pop Tape Soundscape (-14 LUFS calibrated)
- * - Proximate Two-Stage Mechanical Switch Foley (foleyBus) on all clickables
- * - Interactive 12GB Benchmark Search / Quant / VRAM Filter & Copy Tool
+ * SCP-3001 "RED REALITY" PERSISTENT RUNTIME (WebGL + Tape Audio + Intro + Tools)
+ * - Cinematic Entry Sequence on initial `/` load:
+ *   0.00s-0.45s: Pure pitch black (#010102)
+ *   0.45s-2.05s: Solitary 640nm Red Dot slowly ignites at dead center (0.50, 0.50)
+ *                with swelling Dream-Pop tape score
+ *   2.05s-3.35s: Red Dot glides smoothly upward to resting sky position (0.50, 0.81)
+ *   3.25s-4.30s: Typography & navigation emerge in staggered waves
  * ========================================================================== */
 
 let isSubRoute = false;
@@ -12,6 +13,7 @@ let isSubRoute = false;
 export const SoundField = (() => {
   let ctx = null;
   let enabled = false;
+  let pendingUnlock = false;
   let userVol = 0.80;
   let masterGain = null;
   let gelFilter = null;
@@ -82,6 +84,18 @@ export const SoundField = (() => {
   function currentTargetMaster() {
     const readingScale = isSubRoute ? 0.68 : 1.0;
     return userVol * 0.95 * readingScale;
+  }
+
+  function syncAudioUI(isActive) {
+    const audioBtn = document.getElementById("audio-btn");
+    const audioVol = document.getElementById("audio-vol");
+    if (audioBtn) {
+      audioBtn.textContent = isActive ? "声场 : 开" : "声场 : 关";
+      audioBtn.classList.toggle("active", isActive);
+    }
+    if (audioVol) {
+      audioVol.classList.toggle("show", isActive);
+    }
   }
 
   function init() {
@@ -200,7 +214,7 @@ export const SoundField = (() => {
   }
 
   function playTapeChord() {
-    if (!ctx || !enabled || document.hidden) return;
+    if (!ctx || !enabled || ctx.state !== "running" || document.hidden) return;
     const now = ctx.currentTime;
     const item = VOICINGS[chordIndex % VOICINGS.length];
     chordIndex++;
@@ -310,7 +324,7 @@ export const SoundField = (() => {
   }
 
   function latchClick(opening = true, forcePlay = false) {
-    if (!ctx || (!enabled && !forcePlay) || document.hidden) return;
+    if (!ctx || ctx.state !== "running" || (!enabled && !forcePlay) || document.hidden) return;
     const nowPerf = performance.now();
     if (nowPerf - lastLatchMs < 28) return;
     lastLatchMs = nowPerf;
@@ -377,26 +391,82 @@ export const SoundField = (() => {
     bodyOsc.stop(t2 + 0.050);
   }
 
+  function startSwellIn(withLatch = false) {
+    if (!ctx) return;
+    enabled = true;
+    pendingUnlock = false;
+    const now = ctx.currentTime;
+    if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
+
+    masterGain.gain.cancelScheduledValues(now);
+    masterGain.gain.setValueAtTime(Math.max(0.001, masterGain.gain.value), now);
+    /* Smooth cinematic fade-in accompanying the emerging Red Dot */
+    masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.18 : 0.72);
+    if (withLatch) latchClick(true, true);
+    chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 120);
+    syncAudioUI(true);
+
+    const whisper = document.getElementById("audio-unlock-whisper");
+    if (whisper) whisper.classList.remove("show");
+  }
+
+  /* Attempt gentle automatic swell on entrance; fall back gracefully to first gesture if browser blocks autoplay */
+  async function tryEntranceAutoStart() {
+    if (sessionStorage.getItem("yk_audio_pref") === "off") return false;
+    init();
+    if (!ctx) return false;
+
+    try {
+      await ctx.resume();
+    } catch (_) {}
+
+    if (ctx.state === "running") {
+      startSwellIn(false);
+      return true;
+    }
+
+    /* Browser policy suspended unmuted autoplay on cold visit -> arm instant first-gesture wake */
+    pendingUnlock = true;
+    const unlockEvents = ["pointerdown", "pointerup", "click", "keydown", "touchend"];
+    const cleanupUnlock = () => {
+      unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockHandler));
+    };
+    async function unlockHandler(e) {
+      if (e.target && e.target.closest && e.target.closest("#audio-btn")) return;
+      if (!pendingUnlock || sessionStorage.getItem("yk_audio_pref") === "off") {
+        cleanupUnlock();
+        return;
+      }
+      try { await ctx.resume(); } catch (_) {}
+      if (ctx.state === "running") {
+        cleanupUnlock();
+        startSwellIn(false);
+      }
+    }
+    unlockEvents.forEach((evt) => window.addEventListener(evt, unlockHandler, { passive: true }));
+    return false;
+  }
+
   async function toggle() {
     init();
     if (!ctx) return false;
     if (ctx.state === "suspended") {
       try { await ctx.resume(); } catch (_) {}
     }
-    enabled = !enabled;
-    const now = ctx.currentTime;
-    if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
 
-    if (enabled) {
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.25, masterGain.gain.value), now);
-      masterGain.gain.setTargetAtTime(currentTargetMaster(), now, 0.16);
-      latchClick(true, true);
-      chordTimer = setTimeout(playTapeChord, 220);
+    if (!enabled) {
+      sessionStorage.setItem("yk_audio_pref", "on");
+      startSwellIn(true);
     } else {
+      enabled = false;
+      pendingUnlock = false;
+      sessionStorage.setItem("yk_audio_pref", "off");
+      if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
       latchClick(false, true);
+      const now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setTargetAtTime(0.0001, now + 0.065, 0.18);
+      syncAudioUI(false);
     }
     return enabled;
   }
@@ -409,7 +479,7 @@ export const SoundField = (() => {
   }
 
   function syncPhysics(nowMs, ledPower, invZ, contactPain, scrollRatio, subRouteVal) {
-    if (!ctx || !enabled || document.hidden) return;
+    if (!ctx || !enabled || ctx.state !== "running" || document.hidden) return;
     if (nowMs - lastAudioSync < 50) return;
     lastAudioSync = nowMs;
 
@@ -435,7 +505,7 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, setVolume, latchClick, syncPhysics };
+  return { toggle, tryEntranceAutoStart, setVolume, latchClick, syncPhysics };
 })();
 
 /* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
@@ -512,11 +582,15 @@ function syncNavHighlight() {
   });
 }
 
+/* Smooth quintic ease-in-out for viscous black-gel glide */
+function quinticInOut(t) {
+  return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
+}
+
 export function bootRedReality() {
   syncNavHighlight();
   wireBenchmarkControls(document);
 
-  /* Re-run DOM bindings after every Astro ClientRouter page swap */
   if (!window.__ykPageLoadListener) {
     window.__ykPageLoadListener = true;
     document.addEventListener("astro:page-load", () => {
@@ -525,19 +599,16 @@ export function bootRedReality() {
     });
   }
 
-  /* Singleton guard for persistent audio, foley, and WebGL canvas */
   if (window.__ykRedPersistentBooted) return;
   window.__ykRedPersistentBooted = true;
 
   const audioBtn = document.getElementById("audio-btn");
   const audioVol = document.getElementById("audio-vol");
+  const whisperEl = document.getElementById("audio-unlock-whisper");
 
   if (audioBtn) {
     audioBtn.addEventListener("click", async () => {
-      const active = await SoundField.toggle();
-      audioBtn.textContent = active ? "声场 : 开" : "声场 : 关";
-      audioBtn.classList.toggle("active", active);
-      if (audioVol) audioVol.classList.toggle("show", active);
+      await SoundField.toggle();
     });
   }
 
@@ -545,7 +616,6 @@ export function bootRedReality() {
     audioVol.addEventListener("input", () => SoundField.setVolume(audioVol.value));
   }
 
-  /* Universal Proximate Mechanical Latch Foley on ALL Clickable Controls */
   document.addEventListener("click", (e) => {
     const target = e.target.closest("button, a, summary, [data-clickable]");
     if (!target || target.id === "audio-btn") return;
@@ -557,10 +627,34 @@ export function bootRedReality() {
     if (e.target.closest("input[type='range']")) SoundField.latchClick(true);
   }, { passive: true });
 
+  /* ================= ENTRANCE SEQUENCE STATE MACHINE ================= */
+  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const htmlEl = document.documentElement;
+  let runIntro = htmlEl.classList.contains("intro-pending") && !prefersReducedMotion;
+  window.__ykIntroPlayedInTab = true;
+
+  if (!runIntro && htmlEl.classList.contains("intro-pending")) {
+    htmlEl.classList.remove("intro-pending");
+  }
+
+  let introElapsed = 0.0;
+  let introTextRevealed = !runIntro;
+  let introAudioTriggered = false;
+
+  /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
+  window.addEventListener("wheel", () => {
+    if (runIntro && !introTextRevealed && introElapsed < 2.95) {
+      introElapsed = 2.95;
+    }
+  }, { passive: true });
+
   /* ================= WEBGL SCP-3001 RED LIGHT RENDERER ================= */
   const canvas = document.getElementById("void-canvas");
-  if (!canvas) return;
-  const rootStyle = document.documentElement.style;
+  if (!canvas) {
+    htmlEl.classList.remove("intro-pending");
+    return;
+  }
+  const rootStyle = htmlEl.style;
   const gl = canvas.getContext("webgl", {
     antialias: false,
     alpha: false,
@@ -585,9 +679,10 @@ export function bootRedReality() {
   let waveRadius = 2.0;
   let pageScrollRatio = 0.0;
   let subRouteSmooth = isSubRoute ? 1.0 : 0.0;
-  /* uv.y = 0.81 places the Red Light cleanly in the open dark sky ~19% from top above the hero title */
-  let originPos = { x: 0.50, y: 0.81 };
-  let auraLag = { x: 0.50, y: 0.81 };
+
+  /* Start dead-center (0.50, 0.50) during entrance, or at resting sky (0.50, 0.81) otherwise */
+  let originPos = { x: 0.50, y: runIntro ? 0.50 : 0.81 };
+  let auraLag = { x: 0.50, y: originPos.y };
 
   window.addEventListener("pointermove", (e) => {
     pointer.tx = e.clientX / Math.max(1, window.innerWidth);
@@ -606,8 +701,10 @@ export function bootRedReality() {
     pageScrollRatio = Math.min(1, Math.max(0, window.scrollY / maxS));
   }, { passive: true });
 
-  const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!gl) return;
+  if (!gl) {
+    htmlEl.classList.remove("intro-pending");
+    return;
+  }
 
   const vsSource = `
     attribute vec2 a_pos;
@@ -666,11 +763,11 @@ export function bootRedReality() {
       float pwr = u_ledPower;
       vec3 col = voidBlack;
 
-      col += venousGel * (gelBleed * (0.28 + 0.24 * pwr + 0.35 * u_pain));
+      col += venousGel * (gelBleed * (0.28 * pwr + 0.24 * pwr + 0.35 * u_pain));
       col += arterial * (retinalScatter * 0.72 * pwr * (0.8 + 0.4 * s));
       col += pureRed * (rubyCapsule * 1.28 * pwr);
       col += pureRed * (pupilWhisper * 0.16 * pow(pwr, 2.0) * s);
-      col += hotDie * (dieCore * 1.35 * pow(pwr, 1.35));
+      col += hotDie * (dieCore * 1.35 * pow(max(pwr, 0.0), 1.35));
       col += vec3(0.65, 0.05, 0.07) * (waveShell * 0.18);
 
       col = col / (1.0 + col * 0.35);
@@ -735,29 +832,92 @@ export function bootRedReality() {
     pointer.x += (pointer.tx - pointer.x) * (1.0 - Math.exp(-dt * 7.0));
     pointer.y += (pointer.ty - pointer.y) * (1.0 - Math.exp(-dt * 7.0));
 
+    let introScale = 1.0;
+    let introY = 0.81;
+    let introZoom = 1.0;
+
+    if (runIntro) {
+      introElapsed += dt;
+
+      /* Trigger Dream-Pop tape soundscape swell right as the Red Dot begins to emerge */
+      if (!introAudioTriggered && introElapsed >= 0.35) {
+        introAudioTriggered = true;
+        SoundField.tryEntranceAutoStart().then((autoPlaying) => {
+          if (!autoPlaying && whisperEl && sessionStorage.getItem("yk_audio_pref") !== "off") {
+            whisperEl.classList.add("show");
+            setTimeout(() => whisperEl.classList.remove("show"), 4200);
+          }
+        });
+      }
+
+      /* Phase 1 (0.00s - 0.45s): Pitch black
+       * Phase 2 (0.45s - 2.00s): Red Dot slowly emerges at center (0.50, 0.50) */
+      if (introElapsed < 0.45) {
+        introScale = 0.0;
+      } else if (introElapsed < 2.00) {
+        const p = (introElapsed - 0.45) / 1.55;
+        introScale = p * p * (3.0 - 2.0 * p);
+      } else {
+        introScale = 1.0;
+      }
+
+      /* Phase 3 (2.00s - 3.32s): Red Dot slowly glides from center (0.50) to upper sky (0.81) */
+      if (introElapsed < 2.00) {
+        introY = 0.50;
+        introZoom = 1.18;
+      } else if (introElapsed < 3.32) {
+        const g = quinticInOut((introElapsed - 2.00) / 1.32);
+        introY = 0.50 + (0.81 - 0.50) * g;
+        introZoom = 1.18 + (1.00 - 1.18) * g;
+      } else {
+        introY = 0.81;
+        introZoom = 1.0;
+      }
+
+      /* Phase 4 (3.22s): Reveal typography & navigation smoothly */
+      if (!introTextRevealed && introElapsed >= 3.22) {
+        introTextRevealed = true;
+        window.scrollTo(0, 0);
+        htmlEl.classList.add("intro-reveal");
+        htmlEl.classList.remove("intro-pending");
+        setTimeout(() => {
+          htmlEl.classList.remove("intro-reveal");
+          if ("scrollRestoration" in history) {
+            history.scrollRestoration = "auto";
+          }
+          runIntro = false;
+        }, 1600);
+      }
+    }
+
     const aspect = canvas.width / Math.max(1, canvas.height);
-    /* Sinking down the page or opening a reading sub-route smoothly recedes the Red Light in Z-depth */
-    const zDepth = 1.0 + pageScrollRatio * 2.1 + subRouteSmooth * 1.65;
+    const zDepth = (1.0 + pageScrollRatio * 2.1 + subRouteSmooth * 1.65) / introZoom;
     const invZ = 1.0 / zDepth;
 
     const driftX = Math.sin(sec * 0.29) * 0.007 * invZ;
     const driftY = Math.cos(sec * 0.23 + 1.1) * 0.006 * invZ;
 
-    const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
-    const targetOy = 0.81 + pageScrollRatio * 0.08 + subRouteSmooth * 0.05 + driftY;
+    if (runIntro && introElapsed < 3.35) {
+      originPos.x = 0.50 + driftX * 0.4;
+      originPos.y = introY + driftY * 0.4;
+    } else {
+      const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
+      const targetOy = 0.81 + pageScrollRatio * 0.08 + subRouteSmooth * 0.05 + driftY;
+      originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 4.0));
+      originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 4.0));
+    }
 
-    originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 4.0));
-    originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 4.0));
-
-    auraLag.x += (originPos.x - auraLag.x) * (1.0 - Math.exp(-dt * 1.4));
-    auraLag.y += (originPos.y - auraLag.y) * (1.0 - Math.exp(-dt * 1.4));
+    auraLag.x += (originPos.x - auraLag.x) * (1.0 - Math.exp(-dt * 1.8));
+    auraLag.y += (originPos.y - auraLag.y) * (1.0 - Math.exp(-dt * 1.8));
 
     const dx = (pointer.x - originPos.x) * aspect;
     const dy = pointer.y - originPos.y;
     const distToRed = Math.hypot(dx, dy);
 
-    const proximity = Math.max(0, 1.0 - distToRed / (0.16 * Math.max(0.45, invZ)));
-    const pressingLight = isPressed && distToRed < 0.18;
+    const proximity = (!runIntro || introTextRevealed)
+      ? Math.max(0, 1.0 - distToRed / (0.16 * Math.max(0.45, invZ)))
+      : 0.0;
+    const pressingLight = isPressed && distToRed < 0.18 && (!runIntro || introTextRevealed);
     const targetPain = Math.min(1.0, proximity * proximity * 1.15 + (pressingLight ? 0.78 : 0.0));
     contactPain += (targetPain - contactPain) * (1.0 - Math.exp(-dt * 5.0));
 
@@ -776,7 +936,12 @@ export function bootRedReality() {
     }
 
     const freqHz = 0.23 + contactPain * 0.82;
-    pulsePhase += dt * freqHz;
+    if (runIntro && introElapsed < 3.32) {
+      /* Anchor inside the full-radiance plateau (0.10..0.56) during ignition & glide so handoff to breathing is C1-continuous */
+      pulsePhase = 0.18;
+    } else {
+      pulsePhase += dt * freqHz;
+    }
     const cyc = pulsePhase % 1.0;
 
     let env = 1.0;
@@ -796,7 +961,8 @@ export function bootRedReality() {
       env = 0.65;
     }
 
-    const ledPower = 0.15 + 0.85 * env;
+    const baseBlink = 0.15 + 0.85 * env;
+    const ledPower = baseBlink * introScale;
 
     SoundField.syncPhysics(now, ledPower, invZ, contactPain, pageScrollRatio, subRouteSmooth);
 

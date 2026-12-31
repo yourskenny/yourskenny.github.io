@@ -27,10 +27,42 @@ const {
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <Seo title={title} description={description} image={image} type={type} />
     <ClientRouter />
+    <!-- Zero-FOUC synchronous gate: start in pure pitch black at top of page on initial homepage entry -->
+    <script is:inline>
+      (function () {
+        var p = window.location.pathname;
+        var isHome = (p === "/" || p === "/index.html") && !window.location.hash;
+        if (isHome && !window.__ykIntroPlayedInTab) {
+          if ("scrollRestoration" in history) {
+            history.scrollRestoration = "manual";
+          }
+          window.scrollTo(0, 0);
+          document.documentElement.classList.add("intro-pending");
+          setTimeout(function () {
+            document.documentElement.classList.remove("intro-pending");
+          }, 5200);
+        }
+      })();
+    </script>
+    <noscript>
+      <style>
+        html.intro-pending .top-nav,
+        html.intro-pending .portal-container {
+          opacity: 1 !important;
+          transform: none !important;
+          pointer-events: auto !important;
+        }
+      </style>
+    </noscript>
   </head>
   <body>
     <!-- Persistent Red-Reality 640nm WebGL Canvas across all page navigations -->
     <canvas id="void-canvas" transition:persist="void-canvas" aria-hidden="true"></canvas>
+
+    <!-- Subtle transient prompt shown ONLY during intro if browser suspended unmuted autoplay -->
+    <div id="audio-unlock-whisper" class="audio-unlock-whisper" aria-hidden="true">
+      轻触任意处同步唤醒背景声场
+    </div>
 
     <!-- Clear, Human-Readable Top Bar (Persists so audio never cuts out on navigation) -->
     <header class="top-nav" transition:persist="top-nav">
