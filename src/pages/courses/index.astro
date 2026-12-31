@@ -1,23 +1,29 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectCard from "../../components/ProjectCard.astro";
+import SedimentVault from "../../components/SedimentVault.astro";
 
 const courses = (await getCollection("projects"))
-  .filter((project) => project.data.category === "课程归档")
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+  .filter((p) => p.data.category === "课程归档")
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({
+    title: p.data.title,
+    summary: p.data.summary,
+    category: p.data.category,
+    href: `/projects/${p.id}/`,
+    date: p.data.date
+  }));
 ---
 
-<BaseLayout title="课程归档 | AI Portfolio">
-  <section class="page-hero compact">
-    <p class="eyebrow">Course Archive</p>
-    <h1>课程项目归档</h1>
-    <p>这些内容主要用于展示基础训练、课程实验和学习轨迹。能够独立成系统或研究原型的内容，已经被抽象到项目作品集中。</p>
-  </section>
-
-  <section class="content-band">
-    <div class="project-grid compact-grid">
-      {courses.map((project) => <ProjectCard project={project} />)}
-    </div>
-  </section>
+<BaseLayout title="课程归档 | yourskenny" description="本科阶段课程实验归档兼容路由。">
+  <main class="standalone-shell">
+    <article class="manifest-sheet wide">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span><span class="manifest-url">URL // /courses/</span> · COURSE ARCHIVE</span>
+        <a class="release-btn" href="/archive/">[← 返回历史沉积总表]</a>
+      </div>
+      <h1 class="manifest-title m-block" style="--d: 45ms;">本科课程实验归档</h1>
+      <SedimentVault items={courses} />
+    </article>
+  </main>
 </BaseLayout>

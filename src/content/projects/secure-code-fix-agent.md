@@ -7,6 +7,10 @@ role: "Agent 工作流与风控设计"
 category: "实习项目"
 sourcePath: "D:/coding/voyah/Secure Code Fix Agent"
 highlight: false
+stratumOrder: 8
+code: "SECURITY // SANDBOX"
+metric: "ISOLATED DOCKER · REGRESSION LOOP"
+spec: "架构边界：Docker 容器隔离验证 + 自动测试反馈循环 + Human-in-the-loop 人工确认门控"
 links: []
 ---
 

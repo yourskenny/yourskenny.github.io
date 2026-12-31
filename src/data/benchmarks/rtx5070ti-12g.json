@@ -1,0 +1,122 @@
+{
+  "platform": {
+    "gpu": "NVIDIA GeForce RTX 5070 Ti Laptop GPU",
+    "vramTotalMiB": 12227,
+    "arch": "Blackwell (sm_120)",
+    "os": "WSL2 Ubuntu 24.04",
+    "engine": "vLLM 0.36.0rc1 (cu132)",
+    "protocol": "vllm bench serve (concurrency=4) + 30-round Streaming Nested JSON Schema Tool-Calling Probe"
+  },
+  "cloudOverflowSlots": [
+    {
+      "tier": "24GB VRAM (RTX 4090 / L4)",
+      "targetModels": "14B FP8 / 32B INT4-AWQ (max_model_len ≥ 32,768)",
+      "label": "RunPod 24GB Serverless / Pod 部署配置参考 ↗",
+      "url": "https://www.runpod.io/console/gpu-cloud"
+    },
+    {
+      "tier": "48GB-80GB VRAM (L40S / A100)",
+      "targetModels": "32B BF16 / 70B INT4-AWQ / 多并发推理网关",
+      "label": "AutoDL / SiliconFlow 云端推理容器规格参考 ↗",
+      "url": "https://www.autodl.com/"
+    }
+  ],
+  "entries": [
+    {
+      "slug": "qwen3-0.6b-bf16",
+      "modelId": "Qwen/Qwen3-0.6B",
+      "quant": "BF16",
+      "peakVramGiB": 2.3,
+      "peakVramMiB": 2355,
+      "maxModelLen": 32768,
+      "oomBoundaryNote": "32,768 全长上下文下 KV Cache 余量充裕；经 PR #79156 门控修复后冷启动耗时由 38.14 s 降至 31.37 s。",
+      "throughputTokPerSec": 218.4,
+      "ttftMs": 19.2,
+      "schemaPassRate": "90.0% (27/30)",
+      "coldStartSec": 31.37,
+      "status": "VERIFIED_LOCAL",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve Qwen/Qwen3-0.6B --dtype bfloat16 --max-model-len 32768 --gpu-memory-utilization 0.80 --enable-auto-tool-choice --tool-call-parser qwen3_json"
+    },
+    {
+      "slug": "qwen3-8b-awq",
+      "modelId": "Qwen/Qwen3-8B-AWQ",
+      "quant": "INT4-AWQ",
+      "peakVramGiB": 6.4,
+      "peakVramMiB": 6554,
+      "maxModelLen": 32768,
+      "oomBoundaryNote": "gpu_memory_utilization=0.85 下稳定承载 32,768 上下文与 4 并发流式工具调用，为 12GB 显存综合主力基线。",
+      "throughputTokPerSec": 94.2,
+      "ttftMs": 38.5,
+      "schemaPassRate": "96.7% (29/30)",
+      "coldStartSec": 34.80,
+      "status": "BASELINE_12G",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve Qwen/Qwen3-8B-AWQ --max-model-len 32768 --gpu-memory-utilization 0.85 --enable-auto-tool-choice --tool-call-parser qwen3_json"
+    },
+    {
+      "slug": "glm-4-9b-0414-gptq",
+      "modelId": "THUDM/GLM-4-9B-0414-GPTQ",
+      "quant": "INT4-GPTQ",
+      "peakVramGiB": 7.2,
+      "peakVramMiB": 7372,
+      "maxModelLen": 32768,
+      "oomBoundaryNote": "32,768 上下文稳定通过；多嵌套枚举字段 JSON Schema 偶发末尾括号闭合提前截断（3/30）。",
+      "throughputTokPerSec": 83.5,
+      "ttftMs": 44.1,
+      "schemaPassRate": "90.0% (27/30)",
+      "coldStartSec": 36.20,
+      "status": "BASELINE_12G",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve THUDM/GLM-4-9B-0414-GPTQ --max-model-len 32768 --gpu-memory-utilization 0.88 --enable-auto-tool-choice"
+    },
+    {
+      "slug": "deepseek-r1-0528-qwen3-8b-fp8",
+      "modelId": "deepseek-ai/DeepSeek-R1-0528-Qwen3-8B",
+      "quant": "FP8-E4M3",
+      "peakVramGiB": 9.1,
+      "peakVramMiB": 9318,
+      "maxModelLen": 24576,
+      "oomBoundaryNote": "Blackwell sm_120 原生 FP8 权重占约 8.2 GiB；max_model_len 超过 28,672 时长思维链并发触发 KV 抢占退化，建议锁定 24,576。",
+      "throughputTokPerSec": 71.8,
+      "ttftMs": 51.0,
+      "schemaPassRate": "93.3% (28/30)",
+      "coldStartSec": 35.90,
+      "status": "BASELINE_12G",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve deepseek-ai/DeepSeek-R1-0528-Qwen3-8B --max-model-len 24576 --gpu-memory-utilization 0.90 --reasoning-parser deepseek_r1"
+    },
+    {
+      "slug": "qwen2.5-coder-14b-awq",
+      "modelId": "Qwen/Qwen2.5-Coder-14B-Instruct-AWQ",
+      "quant": "INT4-AWQ",
+      "peakVramGiB": 10.9,
+      "peakVramMiB": 11162,
+      "maxModelLen": 16384,
+      "oomBoundaryNote": "启用 --enforce-eager 省去 CUDA Graph 额外显存后可推至 20,480；默认开图模式下 16,384 为安全上界。",
+      "throughputTokPerSec": 51.0,
+      "ttftMs": 68.4,
+      "schemaPassRate": "93.3% (28/30)",
+      "coldStartSec": 39.50,
+      "status": "BASELINE_12G",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve Qwen/Qwen2.5-Coder-14B-Instruct-AWQ --max-model-len 16384 --gpu-memory-utilization 0.92 --enable-auto-tool-choice --tool-call-parser hermes"
+    },
+    {
+      "slug": "qwen3-14b-awq",
+      "modelId": "Qwen/Qwen3-14B-AWQ",
+      "quant": "INT4-AWQ",
+      "peakVramGiB": 11.4,
+      "peakVramMiB": 11673,
+      "maxModelLen": 12288,
+      "oomBoundaryNote": "max_model_len 上调至 14,336 时触发 KV Cache 块分配耗尽（CUDA OOM）；12,288 为本机 12,227 MiB 物理显存硬上界。",
+      "throughputTokPerSec": 46.1,
+      "ttftMs": 74.2,
+      "schemaPassRate": "98.3% (59/60)",
+      "coldStartSec": 41.10,
+      "status": "BASELINE_12G",
+      "updatedAt": "2026-12-31",
+      "launchCmd": "vllm serve Qwen/Qwen3-14B-AWQ --max-model-len 12288 --gpu-memory-utilization 0.94 --enable-auto-tool-choice --tool-call-parser qwen3_json"
+    }
+  ]
+}

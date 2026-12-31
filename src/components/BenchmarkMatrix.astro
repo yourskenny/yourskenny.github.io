@@ -1,0 +1,89 @@
+---
+import benchData from "../data/benchmarks/rtx5070ti-12g.json";
+
+const { platform, cloudOverflowSlots, entries } = benchData;
+---
+
+<div class="manifest-spec m-block" style="--d: 85ms;">
+  固定测试基线：{platform.os} · {platform.gpu} ({platform.vramTotalMiB.toLocaleString()} MiB, {platform.arch})<br />
+  推理引擎：{platform.engine} · 校验协议：{platform.protocol}
+</div>
+
+<div class="bench-toolbar m-block" style="--d: 120ms;">
+  <span>RECORDS: {entries.length} · BOUNDARY: ≤ 12,227 MiB</span>
+  <div class="bench-filter-group">
+    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+      <span>显存峰值过滤:</span>
+      <input
+        type="range"
+        min="3"
+        max="12"
+        step="0.5"
+        value="12"
+        data-bench-vram-slider
+        style="accent-color:#CC2424;"
+      />
+      <span data-bench-vram-label>≤ 12.0 GB</span>
+    </label>
+  </div>
+</div>
+
+<div class="m-block" style="--d: 155ms; overflow-x:auto;">
+  <table class="bench-table">
+    <thead>
+      <tr>
+        <th>MODEL_ID</th>
+        <th>QUANT</th>
+        <th>PEAK_VRAM</th>
+        <th>MAX_LEN</th>
+        <th>THROUGHPUT</th>
+        <th>SCHEMA_PASS</th>
+        <th>STATUS</th>
+        <th>CLI</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        entries.map((m) => (
+          <tr data-bench-row data-vram={m.peakVramGiB}>
+            <td>
+              <a class="bench-model-link" href={`/benchmarks/${m.slug}/`}>
+                {m.modelId}
+              </a>
+            </td>
+            <td style="color:rgba(186,188,196,0.58);">{m.quant}</td>
+            <td>{m.peakVramMiB.toLocaleString()} MiB</td>
+            <td>{m.maxModelLen.toLocaleString()}</td>
+            <td style="color:#E44C48;">{m.throughputTokPerSec.toFixed(1)} tok/s</td>
+            <td>{m.schemaPassRate}</td>
+            <td>
+              <span class={`status-tag ${m.status === "VERIFIED_LOCAL" ? "" : "ref"}`}>
+                {m.status === "VERIFIED_LOCAL" ? "VERIFIED" : "12G-BASE"}
+              </span>
+            </td>
+            <td>
+              <button class="cmd-copy" type="button" data-copy-cmd={m.launchCmd}>
+                复制参数
+              </button>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
+
+<div class="cloud-slot-bar m-block" style="--d: 195ms;">
+  <p>
+    物理边界说明：Qwen3-14B-AWQ 在 <code>max_model_len</code> 上调至 14,336 时触发 KV Cache 块分配耗尽（CUDA OOM），12,288 为本机 12,227 MiB 稳定上界；参数规模 ≥ 32B 或长上下文需求超出单卡 12GB 物理上限。
+  </p>
+  <div class="cloud-slot-links">
+    {
+      cloudOverflowSlots.map((slot) => (
+        <a class="ext-link" href={slot.url} target="_blank" rel="noreferrer noopener">
+          [{slot.tier}] {slot.label}
+        </a>
+      ))
+    }
+  </div>
+</div>

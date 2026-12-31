@@ -1,0 +1,109 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import benchData from "../../data/benchmarks/rtx5070ti-12g.json";
+
+export function getStaticPaths() {
+  return benchData.entries.map((entry) => ({
+    params: { slug: entry.slug },
+    props: { entry, platform: benchData.platform, cloudSlots: benchData.cloudOverflowSlots }
+  }));
+}
+
+const { entry, platform, cloudSlots } = Astro.props;
+---
+
+<BaseLayout
+  title={`${entry.modelId} (${entry.quant}) 12GB 显存 vLLM 基准记录 | yourskenny`}
+  description={`${entry.modelId} 在 RTX 5070 Ti (12,227 MiB) + vLLM 下的显存峰值 (${entry.peakVramMiB} MiB)、最大稳定上下文 (${entry.maxModelLen})、吞吐 (${entry.throughputTokPerSec} tok/s) 与流式工具调用合规率实测。`}
+>
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span>
+          <span class="manifest-url">URL // /benchmarks/{entry.slug}/</span> · {entry.status}
+        </span>
+        <a class="release-btn" href="/benchmarks/">[← 返回 12GB 基准总表]</a>
+      </div>
+
+      <h1 class="manifest-title m-block" style="--d: 45ms;">
+        {entry.modelId} ({entry.quant}) — 12GB 显存边界实测记录
+      </h1>
+
+      <div class="manifest-spec m-block" style="--d: 85ms;">
+        测试硬件：{platform.gpu} ({platform.vramTotalMiB.toLocaleString()} MiB, {platform.arch}) · {platform.os}<br />
+        推理引擎：{platform.engine} · 记录更新：{entry.updatedAt}<br />
+        显存峰值：{entry.peakVramMiB.toLocaleString()} MiB ({entry.peakVramGiB} GiB) · 稳定上下文上界：{entry.maxModelLen.toLocaleString()} tokens
+      </div>
+
+      <div class="clinical-prose m-block" style="--d: 130ms;">
+        <h2>01 / 关键测量读数</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>指标项</th>
+              <th>实测值</th>
+              <th>测量条件说明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>PEAK_VRAM</td>
+              <td>{entry.peakVramMiB.toLocaleString()} MiB</td>
+              <td>nvidia-smi 采样峰值（含权重、KV Cache 预分配与 CUDA Graph）</td>
+            </tr>
+            <tr>
+              <td>MAX_MODEL_LEN</td>
+              <td>{entry.maxModelLen.toLocaleString()}</td>
+              <td>不触发 CUDA OOM 或严重 KV 抢占退化的最大上下文配置</td>
+            </tr>
+            <tr>
+              <td>THROUGHPUT</td>
+              <td>{entry.throughputTokPerSec.toFixed(1)} tok/s</td>
+              <td>4 并发流式生成输出吞吐</td>
+            </tr>
+            <tr>
+              <td>TTFT_MEDIAN</td>
+              <td>{entry.ttftMs.toFixed(1)} ms</td>
+              <td>首 Token 响应中位延迟</td>
+            </tr>
+            <tr>
+              <td>JSON_SCHEMA_PASS</td>
+              <td>{entry.schemaPassRate}</td>
+              <td>30 轮多参数嵌套 JSON Schema 流式 Tool Calling 严格解析通过率</td>
+            </tr>
+            <tr>
+              <td>COLD_START</td>
+              <td>{entry.coldStartSec.toFixed(2)} s</td>
+              <td>进程拉起至 /health 就绪总耗时</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <h2>02 / 显存临界与异常观测</h2>
+        <p>{entry.oomBoundaryNote}</p>
+
+        <h2>03 / 可复现启动命令</h2>
+        <pre><code>{entry.launchCmd}</code></pre>
+        <p>
+          <button class="cmd-copy" type="button" data-copy-cmd={entry.launchCmd}>
+            复制完整 vllm serve 启动参数
+          </button>
+        </p>
+
+        <h2>04 / 超出 12GB 边界时的外部算力参考</h2>
+        <p>
+          若需将该模型上下文扩展至 64K–128K 或切换至无损 BF16 / 32B 同系权重，需迁移至 ≥ 24GB 显存环境：
+        </p>
+        <div class="cloud-slot-links">
+          {
+            cloudSlots.map((slot: { tier: string; label: string; url: string }) => (
+              <a class="ext-link" href={slot.url} target="_blank" rel="noreferrer noopener">
+                [{slot.tier}] {slot.label}
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </article>
+  </main>
+</BaseLayout>

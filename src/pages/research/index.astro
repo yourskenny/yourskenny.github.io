@@ -1,34 +1,29 @@
 ---
+import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SedimentVault from "../../components/SedimentVault.astro";
+
+const prototypes = (await getCollection("projects"))
+  .filter((p) => p.data.category === "研究原型")
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({
+    title: p.data.title,
+    summary: p.data.summary,
+    category: p.data.category,
+    href: `/projects/${p.id}/`,
+    date: p.data.date
+  }));
 ---
 
-<BaseLayout title="研究方向 | AI Portfolio">
-  <section class="page-hero compact">
-    <p class="eyebrow">Research</p>
-    <h1>研究兴趣</h1>
-    <p>这一页面面向考研复试、联系导师和未来科研申请，重点展示 Agent / AI 工程问题意识、阅读积累和实验能力，同时保留 CV 与多模态方向基础。</p>
-  </section>
-
-  <section class="bento-grid page-bento">
-    <article class="bento-card large">
-      <span class="section-label">Agent Engineering</span>
-      <h2>可验证的 AI Agent 工程</h2>
-      <p>关注结构化中间表示、工具调用、上下文管理、结果校验、评测设计和可交接工作流，代表材料包括 LCFC、AI PR Review 和商贸营销智能体。</p>
+<BaseLayout title="研究原型归档 | yourskenny" description="研究原型与基础模型复现实验归档。">
+  <main class="standalone-shell">
+    <article class="manifest-sheet wide">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span><span class="manifest-url">URL // /research/</span> · RESEARCH PROTOTYPES</span>
+        <a class="release-btn" href="/archive/">[← 返回历史沉积总表]</a>
+      </div>
+      <h1 class="manifest-title m-block" style="--d: 45ms;">研究原型归档</h1>
+      <SedimentVault items={prototypes} />
     </article>
-    <article class="bento-card">
-      <span class="section-label">Computer Vision</span>
-      <h2>计算机视觉与多模态</h2>
-      <p>关注工业视觉、检测、分割、多模态融合，以及噪声数据和模型泛化问题。</p>
-    </article>
-    <article class="bento-card">
-      <span class="section-label">Engineering</span>
-      <h2>深度学习工程化</h2>
-      <p>关注训练流程、实验管理、模型评估、部署推理和性能优化，也记录 CCF 本源杯 VQNet 这类非主导参与的实验工程经历。</p>
-    </article>
-    <article class="bento-card">
-      <span class="section-label">Trustworthy AI</span>
-      <h2>可信与可解释 AI</h2>
-      <p>关注模型失败案例、可解释分析、数据偏差、低噪声评审和真实场景中的可靠性。</p>
-    </article>
-  </section>
+  </main>
 </BaseLayout>

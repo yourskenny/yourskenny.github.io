@@ -1,0 +1,30 @@
+---
+interface SedimentItem {
+  title: string;
+  summary: string;
+  category: string;
+  href: string;
+  date: Date;
+}
+
+const { items = [] } = Astro.props as { items: SedimentItem[] };
+---
+
+<div class="manifest-spec m-block" style="--d: 85ms;">
+  归档范围：{items.length} 项本科阶段课程实验、早期面试试标交付与独立研究原型。<br />
+  兼容策略：全部保留原始静态路由（<code>/projects/*</code>, <code>/blog/*</code>, <code>/courses/</code>, <code>/interview/</code>）及公开演示附件（<code>/demos/*</code>, <code>/dlc</code>, <code>/dsp</code>），沉降于底层封存。
+</div>
+
+<div class="sed-grid m-block" style="--d: 130ms;">
+  {
+    items.map((item) => (
+      <a class="sed-card" href={item.href}>
+        <div class="sed-card-top">
+          <span class="sed-card-title">{item.title}</span>
+          <span class="sed-card-cat">{item.category}</span>
+        </div>
+        <p class="sed-card-note">{item.summary}</p>
+      </a>
+    ))
+  }
+</div>

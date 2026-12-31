@@ -12,32 +12,58 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
+const specText =
+  project.data.spec ??
+  `类别：${project.data.category} | 角色：${project.data.role} | 归档日期：${project.data.date.toISOString().slice(0, 10)}`;
 ---
 
-<BaseLayout title={`${project.data.title} | 项目`}>
-  <article class="prose">
-    <a class="back-link" href="/projects/">返回项目列表</a>
-    <p class="eyebrow">{project.data.role}</p>
-    <h1>{project.data.title}</h1>
-    <p class="lead">{project.data.summary}</p>
-    <div class="detail-meta">
-      <span>{project.data.category}</span>
-      {project.data.sourcePath && <span>{project.data.sourcePath}</span>}
-    </div>
-    <div class="tags">
-      {project.data.tags.map((tag) => <span>{tag}</span>)}
-    </div>
-    {
-      project.data.links.length > 0 && (
-        <div class="detail-links" aria-label="相关链接">
-          {project.data.links.map((link) => (
-            <a class="button ghost" href={link.url}>
-              {link.label}
-            </a>
-          ))}
-        </div>
-      )
-    }
-    <Content />
-  </article>
+<BaseLayout
+  title={`${project.data.title} | yourskenny`}
+  description={project.data.summary}
+  noindex={project.data.hidden}
+>
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span>
+          <span class="manifest-url">URL // /projects/{project.id}/</span> ·{" "}
+          {project.data.code ?? project.data.category}
+        </span>
+        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+      </div>
+
+      <h1 class="manifest-title m-block" style="--d: 45ms;">
+        {project.data.title}
+      </h1>
+      <p class="manifest-lead m-block" style="--d: 70ms;">
+        {project.data.summary}
+      </p>
+
+      <div class="manifest-spec m-block" style="--d: 95ms;">
+        {specText}
+        {project.data.tags.length > 0 && (
+          <>
+            <br />
+            关键词：{project.data.tags.join(" · ")}
+          </>
+        )}
+      </div>
+
+      {
+        project.data.links.length > 0 && (
+          <div class="manifest-ext-row m-block" style="--d: 120ms;">
+            {project.data.links.map((link) => (
+              <a class="ext-link" href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel="noreferrer noopener">
+                {link.label}
+              </a>
+            ))}
+          </div>
+        )
+      }
+
+      <div class="clinical-prose m-block" style="--d: 145ms;">
+        <Content />
+      </div>
+    </article>
+  </main>
 </BaseLayout>

@@ -10,6 +10,8 @@
     "build": "astro build",
     "preview": "astro preview",
     "content:from-folder": "node scripts/content-from-folder.mjs",
+    "bench:harvest": "node scripts/benchmark-12g.mjs",
+    "xhs:cards": "node scripts/export-xhs-cards.mjs",
     "test:site": "node tests/check-site.mjs",
     "test:content": "node tests/content-from-folder.test.mjs",
     "test:faust": "node --test tests/faust-protocol.test.mjs tests/faust-native.test.mjs",
@@ -18,6 +20,8 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.4",
+    "@fontsource/ibm-plex-mono": "^6.0.2",
+    "@fontsource/ibm-plex-sans": "^6.0.2",
     "astro": "^6.1.9"
   }
 }

@@ -12,14 +12,41 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props;
 const { Content } = await render(post);
+const specText =
+  post.data.spec ??
+  `分类：${post.data.category} | 记录日期：${post.data.date.toISOString().slice(0, 10)}`;
 ---
 
-<BaseLayout title={`${post.data.title} | 博客`}>
-  <article class="prose">
-    <a class="back-link" href="/blog/">返回博客列表</a>
-    <p class="eyebrow">{post.data.category}</p>
-    <h1>{post.data.title}</h1>
-    <p class="lead">{post.data.description}</p>
-    <Content />
-  </article>
+<BaseLayout
+  title={`${post.data.title} | yourskenny`}
+  description={post.data.description}
+  type="article"
+  noindex={post.data.hidden}
+>
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span>
+          <span class="manifest-url">URL // /blog/{post.id}/</span> ·{" "}
+          {post.data.code ?? post.data.category}
+        </span>
+        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+      </div>
+
+      <h1 class="manifest-title m-block" style="--d: 45ms;">
+        {post.data.title}
+      </h1>
+      <p class="manifest-lead m-block" style="--d: 70ms;">
+        {post.data.description}
+      </p>
+
+      <div class="manifest-spec m-block" style="--d: 95ms;">
+        {specText}
+      </div>
+
+      <div class="clinical-prose m-block" style="--d: 135ms;">
+        <Content />
+      </div>
+    </article>
+  </main>
 </BaseLayout>

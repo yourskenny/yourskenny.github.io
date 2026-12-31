@@ -3,6 +3,10 @@ title: "把 Codex Autoresearch 改造成 Windows 可安装 Skill"
 description: "一次围绕 Codex Windows 桌面端的工程化移植：把自动改进循环封装成可安装、可验证、可恢复上下文的 skill 分发包。"
 date: 2026-04-29
 category: "AI 工程实践"
+stratumOrder: 5
+code: "ENGINEERING // WINDOWS"
+metric: "WORKSPACE BOUNDARY · HOOK RECOVERY"
+spec: "运行环境：Windows PowerShell / Codex Desktop Skill Runtime | 核心约束：Git 仓库根目录读写强隔离（防止父目录污染）+ 前后台跨会话状态恢复"
 ---
 
 ## 项目背景

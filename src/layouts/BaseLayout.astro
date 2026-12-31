@@ -1,26 +1,21 @@
 ---
+import "@fontsource/ibm-plex-sans/300.css";
+import "@fontsource/ibm-plex-sans/400.css";
+import "@fontsource/ibm-plex-sans/500.css";
+import "@fontsource/ibm-plex-mono/300.css";
+import "@fontsource/ibm-plex-mono/400.css";
 import "../styles/global.css";
 import Seo from "../components/Seo.astro";
 
 const {
-  title = "yourskenny | AI Portfolio",
-  description = "武汉大学人工智能专业学生的 Agent、CV、DL、RL、EAI 与 NLP 项目作品集",
+  title = "yourskenny // 人工智能系统与推理工程记录",
+  description = "归档经可复现测试验证的推理引擎上游补丁、跨源零信任多智能体协议、12GB 显存物理边界基准数据及工程技术报告。",
   image = "/og-image.svg",
   type = "website",
-  noindex = false
+  noindex = false,
+  isHomeChamber = false,
+  depthTicks = []
 } = Astro.props;
-
-const navItems = [
-  { href: "/", label: "首页" },
-  { href: "/projects/", label: "项目" },
-  { href: "/interview/", label: "面试项目" },
-  { href: "/courses/", label: "课程" },
-  { href: "/blog/", label: "博客" },
-  { href: "/research/", label: "研究" },
-  { href: "/about/", label: "关于" },
-  { href: "/resume.pdf", label: "简历" },
-  { href: "/faust/", label: "浮士德" }
-];
 ---
 
 <!doctype html>
@@ -28,29 +23,84 @@ const navItems = [
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>{title}</title>
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     <Seo title={title} description={description} image={image} type={type} />
   </head>
-  <body>
-    <header class="site-header">
-      <a class="brand" href="/" aria-label="返回首页">
-        <span class="brand-mark">YK</span>
-        <span class="brand-text">yourskenny</span>
-      </a>
-      <nav aria-label="主导航">
-        {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
-      </nav>
+  <body class={isHomeChamber ? "chamber-home" : "standalone-page"}>
+    <canvas id="void-canvas" aria-hidden="true"></canvas>
+
+    <!-- Four-Corner Unified Darkroom Viewfinder Frame -->
+    <header class="corner corner-tl">
+      {
+        isHomeChamber ? (
+          <a id="brand-origin-link" class="brand-stamp" href="/">YOURSKENNY // 苗嘉木</a>
+        ) : (
+          <a class="brand-stamp" href="/">YOURSKENNY // 苗嘉木</a>
+        )
+      }
+      <div class="brand-sub">WHU → YOFC · RTX 5070 Ti (12G)</div>
     </header>
-    <main>
-      <slot />
-    </main>
-    <footer class="site-footer">
-      <span>© 2026 yourskenny</span>
-      <span>
-        <a href="https://github.com/yourskenny">GitHub</a> ·
-        <a href="mailto:2023302111391@whu.edu.cn">Email</a>
-      </span>
+
+    <div class="corner corner-tr">
+      <button id="audio-btn" class="audio-toggle" type="button">声场 : 关</button>
+      <input
+        id="audio-vol"
+        class="audio-vol"
+        type="range"
+        min="15"
+        max="100"
+        value="80"
+        title="声场增益调节"
+        aria-label="声场增益调节"
+      />
+    </div>
+
+    <footer class="corner corner-bl">
+      <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GITHUB</a>
+      <a href="/benchmarks/">12GB-BENCH</a>
+      <a href="/archive/">ARCHIVE</a>
+      <a href="/faust/">FAUST</a>
+      {
+        isHomeChamber && (
+          <button id="mode-btn" class="mode-switch" type="button" title="切换空间排布轴式">
+            轴式 : Z-深潜
+          </button>
+        )
+      }
     </footer>
+
+    {
+      isHomeChamber && depthTicks.length > 0 ? (
+        <nav class="corner corner-br" aria-label="深度层坐标">
+          <div id="depth-preview" class="depth-preview-label"></div>
+          <div id="depth-ticks" class="depth-ticks">
+            {depthTicks.map((t: { tick: string; short: string; route: string }, idx: number) => (
+              <a
+                href={t.route}
+                class={`d-tick ${idx === 0 ? "active" : ""}`}
+                data-short={t.short}
+              >
+                {t.tick}
+              </a>
+            ))}
+          </div>
+        </nav>
+      ) : (
+        <nav class="corner corner-br" aria-label="返回原点">
+          <div class="depth-ticks">
+            <a href="/" class="d-tick active">← 原点空间</a>
+          </div>
+        </nav>
+      )
+    }
+
+    <slot />
+
+    <script>
+      import { bootRedReality } from "../scripts/red-reality-runtime.js";
+      bootRedReality();
+    </script>
   </body>
 </html>

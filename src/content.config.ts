@@ -13,6 +13,11 @@ const projects = defineCollection({
     category: z.enum(["独立项目", "竞赛项目", "实习项目", "研究原型", "课程归档", "面试项目"]),
     sourcePath: z.string().optional(),
     highlight: z.boolean().default(false),
+    stratumOrder: z.number().optional(),
+    code: z.string().optional(),
+    metric: z.string().optional(),
+    spec: z.string().optional(),
+    hidden: z.boolean().default(false),
     links: z
       .array(
         z.object({
@@ -30,7 +35,12 @@ const blog = defineCollection({
     title: z.string(),
     description: z.string(),
     date: z.date(),
-    category: z.enum(["项目复盘", "论文笔记", "AI 工程实践", "考研基础"])
+    category: z.enum(["项目复盘", "论文笔记", "AI 工程实践", "考研基础"]),
+    stratumOrder: z.number().optional(),
+    code: z.string().optional(),
+    metric: z.string().optional(),
+    spec: z.string().optional(),
+    hidden: z.boolean().default(false)
   })
 });
 

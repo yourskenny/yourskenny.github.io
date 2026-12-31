@@ -1,62 +1,29 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectCard from "../../components/ProjectCard.astro";
+import SedimentVault from "../../components/SedimentVault.astro";
 
-const projects = (await getCollection("projects")).sort(
-  (a, b) => Number(b.data.highlight) - Number(a.data.highlight) || b.data.date.valueOf() - a.data.date.valueOf()
-);
-
-const interviewProjects = projects.filter((project) => project.data.category === "面试项目");
-const featured = projects.filter(
-  (project) => project.data.category !== "课程归档" && project.data.category !== "面试项目"
-);
-const courses = projects.filter((project) => project.data.category === "课程归档");
+const projects = (await getCollection("projects"))
+  .filter((p) => !p.data.hidden)
+  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) || b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({
+    title: p.data.title,
+    summary: p.data.summary,
+    category: p.data.code ?? p.data.category,
+    href: `/projects/${p.id}/`,
+    date: p.data.date
+  }));
 ---
 
-<BaseLayout title="项目 | AI Portfolio">
-  <section class="page-hero compact">
-    <p class="eyebrow">Projects</p>
-    <h1>项目作品集</h1>
-    <p>从本地 C:/coding 与 D:/coding 中整理、去重并抽象出的项目案例。课程项目和面试项目单独分组，主作品集保留长期项目线。</p>
-  </section>
-
-  <section class="content-band">
-    <div class="section-heading">
-      <div>
-        <p class="section-label">Interview Projects</p>
-        <h2>面试项目</h2>
+<BaseLayout title="工程项目全集 | yourskenny" description="全部公开工程补丁、系统实现与历史项目索引。">
+  <main class="standalone-shell">
+    <article class="manifest-sheet wide">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span><span class="manifest-url">URL // /projects/</span> · ALL ENGINEERING RECORDS</span>
+        <a class="release-btn" href="/">[← 返回原点深潜]</a>
       </div>
-      <a class="text-link" href="/interview/">查看面试项目页</a>
-    </div>
-    <div class="project-grid compact-grid">
-      {interviewProjects.map((project, index) => <ProjectCard project={project} featured={index === 0} />)}
-    </div>
-  </section>
-
-  <section class="content-band">
-    <div class="section-heading">
-      <div>
-        <p class="section-label">Portfolio</p>
-        <h2>独立项目 / 竞赛 / 实习 / 研究原型</h2>
-      </div>
-      <span class="muted-count">{featured.length} items</span>
-    </div>
-    <div class="project-grid">
-      {featured.map((project, index) => <ProjectCard project={project} featured={index === 0} />)}
-    </div>
-  </section>
-
-  <section class="content-band">
-    <div class="section-heading">
-      <div>
-        <p class="section-label">Course Archive</p>
-        <h2>课程归档</h2>
-      </div>
-      <a class="text-link" href="/courses/">查看课程页</a>
-    </div>
-    <div class="project-grid compact-grid">
-      {courses.map((project) => <ProjectCard project={project} />)}
-    </div>
-  </section>
+      <h1 class="manifest-title m-block" style="--d: 45ms;">工程与实验项目全集</h1>
+      <SedimentVault items={projects} />
+    </article>
+  </main>
 </BaseLayout>

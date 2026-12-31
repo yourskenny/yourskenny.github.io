@@ -5,12 +5,19 @@ const requiredPaths = [
   "astro.config.mjs",
   "src/content.config.ts",
   "src/layouts/BaseLayout.astro",
+  "src/scripts/red-reality-runtime.js",
+  "src/components/BenchmarkMatrix.astro",
+  "src/components/SedimentVault.astro",
   "src/components/ProjectCard.astro",
   "src/components/PostRow.astro",
   "src/components/Seo.astro",
   "src/components/README.md",
+  "src/data/benchmarks/rtx5070ti-12g.json",
   "src/pages/index.astro",
   "src/pages/404.astro",
+  "src/pages/archive/index.astro",
+  "src/pages/benchmarks/index.astro",
+  "src/pages/benchmarks/[slug].astro",
   "src/pages/courses/index.astro",
   "src/pages/rss.xml.js",
   "src/pages/sitemap.xml.js",
@@ -19,6 +26,8 @@ const requiredPaths = [
   "src/pages/blog/index.astro",
   "src/pages/research/index.astro",
   "src/pages/about.astro",
+  "src/content/projects/vllm-kv-offload-and-glm-warmup.md",
+  "src/content/projects/opencbam-multi-origin-protocol.md",
   "src/content/projects/industrial-feo-prediction.md",
   "src/content/projects/lcfc-nl2sql-intelligent-query.md",
   "src/content/projects/ai-pr-review-assistant.md",
@@ -30,6 +39,7 @@ const requiredPaths = [
   "src/content/projects/t3-agent-rubric-delivery.md",
   "src/content/projects/lumina-visual-assistant.md",
   "src/content/projects/course-archive-digital-logic.md",
+  "src/content/blog/single-writer-agent-kb-and-stop-rules.md",
   "src/content/blog/junior-spring-exam-review-workflow.md",
   "src/content/blog/yolo-fd-local-reproduction-research.md",
   "src/content/blog/kaiwu-sweeper-ppo-agent-retrospective.md",
@@ -37,8 +47,11 @@ const requiredPaths = [
   "src/content/blog/codex-autoresearch-windows-skill.md",
   "docs/usage-manual.md",
   "docs/folder-to-article-workflow.md",
+  "docs/agent-hosting-playbook.md",
   "scripts/content-from-folder-core.mjs",
   "scripts/content-from-folder.mjs",
+  "scripts/benchmark-12g.mjs",
+  "scripts/export-xhs-cards.mjs",
   "scripts/deploy-pages.mjs",
   "tests/content-from-folder.test.mjs",
   "AGENTS.md",
@@ -61,14 +74,21 @@ for (const path of requiredPaths) {
   assert.ok(existsSync(path), `${path} should exist`);
 }
 
+/* 1. Red-Reality Layout, Self-Hosted F2 Fonts, No External Google Fonts CDN, & Privacy Desensitization */
 const layout = readFileSync("src/layouts/BaseLayout.astro", "utf8");
+assert.match(layout, /import "@fontsource\/ibm-plex-sans\/300\.css";/);
+assert.match(layout, /import "@fontsource\/ibm-plex-mono\/400\.css";/);
 assert.match(layout, /import "\.\.\/styles\/global\.css";/);
 assert.match(layout, /import Seo from "\.\.\/components\/Seo\.astro";/);
 assert.match(layout, /<Seo/);
-assert.match(layout, /\/interview\//);
-assert.doesNotMatch(layout, /href="\/styles\/global\.css"/);
-assert.match(layout, /\/resume\.pdf/);
-assert.match(layout, /简历/);
+assert.match(layout, /id="void-canvas"/);
+assert.match(layout, /id="audio-btn"/);
+assert.match(layout, /\/benchmarks\//);
+assert.match(layout, /\/archive\//);
+assert.match(layout, /\/faust\//);
+assert.doesNotMatch(layout, /fonts\.googleapis\.com/);
+assert.doesNotMatch(layout, /15527787296/);
+assert.doesNotMatch(layout, /2023302111391@whu\.edu\.cn/);
 
 const seo = readFileSync("src/components/Seo.astro", "utf8");
 assert.match(seo, /og:title/);
@@ -77,57 +97,63 @@ assert.match(seo, /canonical/);
 
 const home = readFileSync("src/pages/index.astro", "utf8");
 const about = readFileSync("src/pages/about.astro", "utf8");
-assert.match(home, /class="hero-shell"/);
-assert.match(home, /class="proof-grid"/);
-assert.match(home, /Hay, hermanos, muchísimo que hacer\./);
-assert.match(home, /César Vallejo/);
-assert.doesNotMatch(home, /把 AI 项目沉淀成可信的研究与工程证据/);
-assert.match(home, /ProjectCard/);
-assert.match(home, /PostRow/);
-assert.match(home, /课程归档/);
-assert.match(home, /面试项目/);
-assert.match(home, /下载简历/);
-assert.match(home, /\/resume\.pdf/);
-assert.match(home, /苗嘉木-15527787296-AI开发-武汉大学\.pdf/);
-assert.match(about, /下载简历/);
-assert.match(about, /\/resume\.pdf/);
-assert.match(about, /苗嘉木-15527787296-AI开发-武汉大学\.pdf/);
-assert.doesNotMatch(home, /AI Agent开发实习生/);
-assert.doesNotMatch(about, /AI Agent开发实习生/);
-assert.match(home, /代表项目与工具链/);
-assert.match(home, /representativeProjects/);
-assert.match(home, /lcfc-nl2sql-intelligent-query/);
-assert.match(home, /ai-pr-review-assistant/);
-assert.match(home, /marketing-agent-workbench/);
-assert.match(home, /受控 NL2SQL/);
-assert.match(home, /AI PR Review/);
-assert.match(home, /常用 AI 工具/);
-assert.match(home, /Codex/);
-assert.match(home, /Claude Code/);
-assert.match(home, /项目详情/);
+assert.match(home, /id="z-chamber"/);
+assert.match(home, /id="meridian-stream"/);
+assert.match(home, /id="manifest-overlay"/);
+assert.match(home, /BenchmarkMatrix/);
+assert.match(home, /SedimentVault/);
+assert.doesNotMatch(home, /15527787296/);
+assert.doesNotMatch(home, /2023302111391@whu\.edu\.cn/);
+assert.doesNotMatch(about, /15527787296/);
+assert.doesNotMatch(about, /2023302111391@whu\.edu\.cn/);
+
+const runtime = readFileSync("src/scripts/red-reality-runtime.js", "utf8");
+assert.match(runtime, /foleyBus/);
+assert.match(runtime, /latchClick/);
+assert.match(runtime, /bootRedReality/);
 
 const css = readFileSync("src/styles/global.css", "utf8");
-assert.match(css, /\.hero-shell/);
-assert.match(css, /\.bento-grid/);
-assert.match(css, /\.representative-band/);
-assert.match(css, /\.representative-grid/);
-assert.match(css, /\.representative-card/);
-assert.match(css, /\.tool-rail/);
-assert.match(css, /\.interview-note-grid/);
-assert.match(css, /\.detail-meta/);
+assert.match(css, /\.z-chamber/);
+assert.match(css, /\.z-stratum/);
+assert.match(css, /\.meridian-stream/);
+assert.match(css, /\.manifest-sheet/);
+assert.match(css, /\.bench-table/);
+assert.match(css, /\.sed-grid/);
+assert.match(css, /font-variant-numeric:\s*tabular-nums/);
 assert.match(css, /@media \(max-width: 760px\)/);
 
+/* 2. Structured 12GB Benchmark Data Contract */
+const benchJson = JSON.parse(readFileSync("src/data/benchmarks/rtx5070ti-12g.json", "utf8"));
+assert.equal(benchJson.platform.vramTotalMiB, 12227);
+assert.ok(Array.isArray(benchJson.entries) && benchJson.entries.length >= 6);
+for (const entry of benchJson.entries) {
+  assert.ok(entry.slug && entry.modelId && entry.launchCmd);
+  assert.ok(entry.peakVramMiB > 0 && entry.peakVramMiB <= 12227);
+}
+
+/* 3. Content Schema & Flagship Clinical Records */
 const contentConfig = readFileSync("src/content.config.ts", "utf8");
 assert.match(contentConfig, /glob\(\{ pattern: "\*\*\/\*\.\{md,mdx\}"/);
 assert.match(contentConfig, /课程归档/);
 assert.match(contentConfig, /面试项目/);
+assert.match(contentConfig, /stratumOrder/);
 
-const projectsPage = readFileSync("src/pages/projects/index.astro", "utf8");
-assert.match(projectsPage, /interviewProjects/);
-assert.match(projectsPage, /查看面试项目页/);
+const vllmRecord = readFileSync("src/content/projects/vllm-kv-offload-and-glm-warmup.md", "utf8");
+assert.match(vllmRecord, /79155/);
+assert.match(vllmRecord, /79156/);
+assert.match(vllmRecord, /31\.37 s/);
 
+const cbamRecord = readFileSync("src/content/projects/opencbam-multi-origin-protocol.md", "utf8");
+assert.match(cbamRecord, /neuro-san-studio/);
+assert.match(cbamRecord, /377/);
+assert.match(cbamRecord, /0 B/);
+
+const singleWriterReport = readFileSync("src/content/blog/single-writer-agent-kb-and-stop-rules.md", "utf8");
+assert.match(singleWriterReport, /kb\.py/);
+assert.match(singleWriterReport, /00_收件箱\/笔记\.md/);
+
+/* 4. Existing Historical Content & Standalone Demo Integrity Checks */
 const interviewPage = readFileSync("src/pages/interview/index.astro", "utf8");
-assert.match(interviewPage, /Interview Projects/);
 assert.match(interviewPage, /面试项目/);
 assert.match(interviewPage, /不公开/);
 
@@ -245,3 +271,5 @@ assert.match(folderWorkflow, /yourskenny\.top/);
 const agentInstructions = readFileSync("AGENTS.md", "utf8");
 assert.match(agentInstructions, /folder-to-article workflow/);
 assert.match(agentInstructions, /npm run deploy/);
+assert.match(agentInstructions, /bench:harvest/);
+assert.match(agentInstructions, /xhs:cards/);

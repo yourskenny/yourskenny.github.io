@@ -2,14 +2,17 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
-<BaseLayout title="页面未找到 | AI Portfolio" description="这个页面不存在，返回首页继续浏览项目和文章。">
-  <section class="page-hero compact">
-    <p class="eyebrow">404</p>
-    <h1>页面没有找到</h1>
-    <p>链接可能已经移动，或者页面还没写完。可以先回到首页查看项目、博客和研究方向。</p>
-    <div class="hero-actions">
-      <a class="button primary" href="/">返回首页</a>
-      <a class="button" href="/projects/">查看项目</a>
-    </div>
-  </section>
+<BaseLayout title="404 // 未定位记录 | yourskenny" description="请求路径不存在，返回原点空间。" noindex={true}>
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span><span class="manifest-url">STATUS // 404</span> · NULL COORDINATE</span>
+        <a class="release-btn" href="/">[← 返回原点空间]</a>
+      </div>
+      <h1 class="manifest-title m-block" style="--d: 45ms;">请求路径未对应任何有效记录</h1>
+      <p class="manifest-lead m-block" style="--d: 85ms;">
+        目标坐标不存在或已沉降归档。可返回 <a href="/" class="ext-link">原点空间 (/)</a> 或检索 <a href="/archive/" class="ext-link">历史沉积目录 (/archive/)</a>。
+      </p>
+    </article>
+  </main>
 </BaseLayout>

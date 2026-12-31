@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BenchmarkMatrix from "../../components/BenchmarkMatrix.astro";
+---
+
+<BaseLayout
+  title="12GB 显存物理边界与流式工具调用基准测试 | yourskenny"
+  description="基于 WSL2 Ubuntu 24.04 与 NVIDIA RTX 5070 Ti (12,227 MiB, sm_120) 的 vLLM 量化模型 OOM 临界上下文、吞吐与 30 轮流式 JSON Schema 工具调用实测数据矩阵。"
+>
+  <main class="standalone-shell">
+    <article class="manifest-sheet wide">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span><span class="manifest-url">URL // /benchmarks/</span> · LIVE APPARATUS // 12GB-VRAM</span>
+        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+      </div>
+      <h1 class="manifest-title m-block" style="--d: 45ms;">
+        12GB 显存物理边界与流式工具调用持续基准矩阵
+      </h1>
+      <BenchmarkMatrix />
+    </article>
+  </main>
+</BaseLayout>

@@ -3,6 +3,10 @@ title: "本地 GSD 三 Agent 系统复盘：从能跑到可编排、可观测、
 description: "一次 Windows 本地多 Agent 工程改造复盘：把 GSD、Codex、Claude Code、AstrBot 和 Phoenix 串成统一工作流，并通过 MCP、ChatOps、trace 和大型仓库试点验证可行性。"
 date: 2026-04-30
 category: "AI 工程实践"
+stratumOrder: 6
+code: "REPORT // ORCHESTRATION"
+metric: "GSD CONTROL PLANE · PHOENIX TRACE"
+spec: "编排拓扑：GSD 状态控制面 + Codex 执行域 + Claude 独立复核 + AstrBot MCP 通知 + Phoenix Trace 观测"
 ---
 
 ## 背景
