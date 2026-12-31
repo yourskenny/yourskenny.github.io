@@ -59,9 +59,9 @@ const {
     <!-- Persistent Red-Reality 640nm WebGL Canvas across all page navigations -->
     <canvas id="void-canvas" transition:persist="void-canvas" aria-hidden="true"></canvas>
 
-    <!-- Subtle transient prompt shown ONLY during intro if browser suspended unmuted autoplay -->
+    <!-- Subtle transient prompt shown ONLY if browser kernel intercepted unmuted autoplay before first gesture -->
     <div id="audio-unlock-whisper" class="audio-unlock-whisper" aria-hidden="true">
-      轻触任意处同步唤醒背景声场
+      轻触屏幕任意处接入声场
     </div>
 
     <!-- Clear, Human-Readable Top Bar (Persists so audio never cuts out on navigation) -->
@@ -79,10 +79,10 @@ const {
           <a href="/archive/" data-nav-match="/archive">早期归档</a>
           <a href="/about/" data-nav-match="/about">关于</a>
           <span class="audio-ctl">
-            <button id="audio-btn" class="audio-toggle" type="button">声场 : 关</button>
+            <button id="audio-btn" class="audio-toggle active" type="button">声场 : 开</button>
             <input
               id="audio-vol"
-              class="audio-vol"
+              class="audio-vol show"
               type="range"
               min="15"
               max="100"

@@ -15,6 +15,9 @@ export const SoundField = (() => {
   let ctx = null;
   let enabled = false;
   let pendingUnlock = false;
+  /* In-memory only: resets to Default ON on every URL load / F5 refresh, persists across intra-site SPA clicks */
+  let userMutedInSession = false;
+  let swellTimer = null;
   let userVol = 0.80;
   let masterGain = null;
   let gelFilter = null;
@@ -87,15 +90,23 @@ export const SoundField = (() => {
     return userVol * 0.95 * readingScale;
   }
 
-  function syncAudioUI(isActive) {
+  function syncAudioUI(state) {
+    /* state: "on" | "pending" | "off" */
     const audioBtn = document.getElementById("audio-btn");
     const audioVol = document.getElementById("audio-vol");
     if (audioBtn) {
-      audioBtn.textContent = isActive ? "声场 : 开" : "声场 : 关";
-      audioBtn.classList.toggle("active", isActive);
+      if (state === "on") {
+        audioBtn.textContent = "声场 : 开";
+      } else if (state === "pending") {
+        audioBtn.textContent = "声场 : 待唤醒";
+      } else {
+        audioBtn.textContent = "声场 : 关";
+      }
+      audioBtn.classList.toggle("active", state === "on");
+      audioBtn.classList.toggle("pending", state === "pending");
     }
     if (audioVol) {
-      audioVol.classList.toggle("show", isActive);
+      audioVol.classList.toggle("show", state === "on" || state === "pending");
     }
   }
 
@@ -392,28 +403,40 @@ export const SoundField = (() => {
     bodyOsc.stop(t2 + 0.050);
   }
 
-  function startSwellIn(withLatch = false) {
-    if (!ctx) return;
+  function startSwellIn(withLatch = false, delayMs = 0) {
+    if (!ctx || userMutedInSession) return;
     enabled = true;
     pendingUnlock = false;
-    const now = ctx.currentTime;
+    if (swellTimer) { clearTimeout(swellTimer); swellTimer = null; }
     if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
 
-    masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.0005, masterGain.gain.value), now);
-    /* Slow darkroom swell accompanying the emerging Red Dot (1.45s time constant -> ~4.5s full bloom) */
-    masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.22 : 1.45);
-    if (withLatch) latchClick(true, true);
-    chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 260);
-    syncAudioUI(true);
+    const runSwell = () => {
+      if (!ctx || !enabled || userMutedInSession) return;
+      const now = ctx.currentTime;
+      masterGain.gain.cancelScheduledValues(now);
+      masterGain.gain.setValueAtTime(Math.max(0.0005, masterGain.gain.value), now);
+      /* Slow darkroom swell accompanying the emerging Red Dot (1.45s time constant -> ~4.5s full bloom) */
+      masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.22 : 1.45);
+      if (withLatch) latchClick(true, true);
+      chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 260);
+    };
 
+    if (delayMs > 0) {
+      swellTimer = setTimeout(runSwell, delayMs);
+    } else {
+      runSwell();
+    }
+
+    syncAudioUI("on");
     const whisper = document.getElementById("audio-unlock-whisper");
     if (whisper) whisper.classList.remove("show");
   }
 
-  /* Attempt gentle automatic swell on entrance; fall back gracefully to first gesture if browser blocks autoplay */
-  async function tryEntranceAutoStart() {
-    if (sessionStorage.getItem("yk_audio_pref") === "off") return false;
+  /* Default Sound ON on every URL entry & refresh (across homepage AND subpages):
+   * Immediately requests AudioContext playback; if browser kernel intercepts cold-tab autoplay,
+   * sets armed state and wakes seamlessly on the very first touch/click/key anywhere on screen. */
+  async function armDefaultOn(delaySwellMs = 0) {
+    if (userMutedInSession) return false;
     init();
     if (!ctx) return false;
 
@@ -422,29 +445,34 @@ export const SoundField = (() => {
     } catch (_) {}
 
     if (ctx.state === "running") {
-      startSwellIn(false);
+      startSwellIn(false, delaySwellMs);
       return true;
     }
 
-    /* Browser policy suspended unmuted autoplay on cold visit -> arm instant first-gesture wake */
+    /* Browser policy suspended unmuted autoplay prior to user gesture -> stay Default-ON Armed */
     pendingUnlock = true;
-    const unlockEvents = ["pointerdown", "pointerup", "click", "keydown", "touchend"];
+    syncAudioUI("pending");
+
+    const unlockEvents = ["pointerdown", "mousedown", "pointerup", "click", "keydown", "touchend"];
     const cleanupUnlock = () => {
-      unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockHandler));
+      unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockHandler, true));
     };
     async function unlockHandler(e) {
-      if (e.target && e.target.closest && e.target.closest("#audio-btn")) return;
-      if (!pendingUnlock || sessionStorage.getItem("yk_audio_pref") === "off") {
+      if (e.target && e.target.closest && e.target.closest("#audio-btn")) {
+        cleanupUnlock();
+        return;
+      }
+      if (!pendingUnlock || userMutedInSession) {
         cleanupUnlock();
         return;
       }
       try { await ctx.resume(); } catch (_) {}
       if (ctx.state === "running") {
         cleanupUnlock();
-        startSwellIn(false);
+        startSwellIn(false, 0);
       }
     }
-    unlockEvents.forEach((evt) => window.addEventListener(evt, unlockHandler, { passive: true }));
+    unlockEvents.forEach((evt) => window.addEventListener(evt, unlockHandler, { capture: true, passive: true }));
     return false;
   }
 
@@ -456,18 +484,21 @@ export const SoundField = (() => {
     }
 
     if (!enabled) {
-      sessionStorage.setItem("yk_audio_pref", "on");
-      startSwellIn(true);
+      userMutedInSession = false;
+      startSwellIn(true, 0);
     } else {
       enabled = false;
       pendingUnlock = false;
-      sessionStorage.setItem("yk_audio_pref", "off");
+      userMutedInSession = true;
+      if (swellTimer) { clearTimeout(swellTimer); swellTimer = null; }
       if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
       latchClick(false, true);
       const now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setTargetAtTime(0.0001, now + 0.065, 0.18);
-      syncAudioUI(false);
+      syncAudioUI("off");
+      const whisper = document.getElementById("audio-unlock-whisper");
+      if (whisper) whisper.classList.remove("show");
     }
     return enabled;
   }
@@ -506,7 +537,7 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, tryEntranceAutoStart, setVolume, latchClick, syncPhysics };
+  return { toggle, armDefaultOn, setVolume, latchClick, syncPhysics };
 })();
 
 /* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
@@ -640,7 +671,18 @@ export function bootRedReality() {
 
   let introElapsed = 0.0;
   let introTextRevealed = !runIntro;
-  let introAudioTriggered = false;
+
+  /* Default Sound ON immediately on every page load / refresh (750ms swell delay on homepage intro, immediate on subpages) */
+  SoundField.armDefaultOn(runIntro ? 750 : 80).then((autoPlaying) => {
+    if (!autoPlaying && whisperEl && runIntro) {
+      setTimeout(() => {
+        if (whisperEl && document.getElementById("audio-btn")?.classList.contains("pending")) {
+          whisperEl.classList.add("show");
+          setTimeout(() => whisperEl.classList.remove("show"), 6200);
+        }
+      }, 650);
+    }
+  });
 
   /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
   window.addEventListener("wheel", () => {
@@ -839,17 +881,6 @@ export function bootRedReality() {
 
     if (runIntro) {
       introElapsed += dt;
-
-      /* Trigger Dream-Pop tape soundscape swell right before the Red Dot ember ignites */
-      if (!introAudioTriggered && introElapsed >= 0.75) {
-        introAudioTriggered = true;
-        SoundField.tryEntranceAutoStart().then((autoPlaying) => {
-          if (!autoPlaying && whisperEl && sessionStorage.getItem("yk_audio_pref") !== "off") {
-            whisperEl.classList.add("show");
-            setTimeout(() => whisperEl.classList.remove("show"), 6200);
-          }
-        });
-      }
 
       /* Phase 1 (0.00s - 0.95s): Pure pitch-black stillness
        * Phase 2 (0.95s - 3.85s): Slow ember-to-ruby ignition at dead center (0.50, 0.50)

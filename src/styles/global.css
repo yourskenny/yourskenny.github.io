@@ -266,6 +266,20 @@ html.intro-reveal .portal-footer {
   background: var(--accent);
 }
 
+.audio-toggle.pending {
+  color: rgba(238, 128, 124, 0.86);
+}
+
+.audio-toggle.pending::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 1px;
+  background: rgba(220, 40, 40, 0.45);
+}
+
 .audio-vol {
   height: 2px;
   accent-color: #d42626;
