@@ -14,8 +14,8 @@ let isSubRoute = false;
 export const SoundField = (() => {
   let ctx = null;
   let enabled = false;
-  let pendingUnlock = false;
-  /* In-memory only: resets to Default ON on every URL load / F5 refresh, persists across intra-site SPA clicks */
+  let pendingIntroWake = false;
+  let cleanupIntroWakeFn = null;
   let userMutedInSession = false;
   let swellTimer = null;
   let userVol = 0.80;
@@ -90,23 +90,16 @@ export const SoundField = (() => {
     return userVol * 0.95 * readingScale;
   }
 
-  function syncAudioUI(state) {
-    /* state: "on" | "pending" | "off" */
+  function syncAudioUI(isOn) {
     const audioBtn = document.getElementById("audio-btn");
-    const audioVol = document.getElementById("audio-vol");
+    const audioCtl = audioBtn ? audioBtn.closest(".audio-ctl") : null;
     if (audioBtn) {
-      if (state === "on") {
-        audioBtn.textContent = "声场 : 开";
-      } else if (state === "pending") {
-        audioBtn.textContent = "声场 : 待唤醒";
-      } else {
-        audioBtn.textContent = "声场 : 关";
-      }
-      audioBtn.classList.toggle("active", state === "on");
-      audioBtn.classList.toggle("pending", state === "pending");
+      audioBtn.classList.toggle("active", isOn);
+      audioBtn.setAttribute("aria-pressed", isOn ? "true" : "false");
+      audioBtn.setAttribute("title", isOn ? "关闭声音" : "开启声音");
     }
-    if (audioVol) {
-      audioVol.classList.toggle("show", state === "on" || state === "pending");
+    if (audioCtl) {
+      audioCtl.classList.toggle("is-on", isOn);
     }
   }
 
@@ -403,10 +396,18 @@ export const SoundField = (() => {
     bodyOsc.stop(t2 + 0.050);
   }
 
+  function disarmIntroAutoWake() {
+    pendingIntroWake = false;
+    if (cleanupIntroWakeFn) {
+      cleanupIntroWakeFn();
+      cleanupIntroWakeFn = null;
+    }
+  }
+
   function startSwellIn(withLatch = false, delayMs = 0) {
     if (!ctx || userMutedInSession) return;
     enabled = true;
-    pendingUnlock = false;
+    disarmIntroAutoWake();
     if (swellTimer) { clearTimeout(swellTimer); swellTimer = null; }
     if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
 
@@ -415,7 +416,6 @@ export const SoundField = (() => {
       const now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setValueAtTime(Math.max(0.0005, masterGain.gain.value), now);
-      /* Slow darkroom swell accompanying the emerging Red Dot (1.45s time constant -> ~4.5s full bloom) */
       masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.22 : 1.45);
       if (withLatch) latchClick(true, true);
       chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 260);
@@ -427,15 +427,15 @@ export const SoundField = (() => {
       runSwell();
     }
 
-    syncAudioUI("on");
-    const whisper = document.getElementById("audio-unlock-whisper");
-    if (whisper) whisper.classList.remove("show");
+    syncAudioUI(true);
   }
 
-  /* Default Sound ON on every URL entry & refresh (across homepage AND subpages):
-   * Immediately requests AudioContext playback; if browser kernel intercepts cold-tab autoplay,
-   * sets armed state and wakes seamlessly on the very first touch/click/key anywhere on screen. */
-  async function armDefaultOn(delaySwellMs = 0) {
+  /* Balanced entrance audio flow:
+   * 1. If browser already permits autoplay -> start automatically with the red dot.
+   * 2. If browser suspends cold-tab autoplay -> never stall the visual entrance;
+   *    if the user clicks/interacts WHILE the slow intro is playing, treat it as engagement and swell the music in;
+   *    if the user never clicks during the intro, disarm cleanly when intro ends and proceed silently. */
+  async function bootForSession({ isIntro = false, introSwellDelayMs = 0 } = {}) {
     if (userMutedInSession) return false;
     init();
     if (!ctx) return false;
@@ -445,33 +445,35 @@ export const SoundField = (() => {
     } catch (_) {}
 
     if (ctx.state === "running") {
-      startSwellIn(false, delaySwellMs);
+      startSwellIn(false, introSwellDelayMs);
       return true;
     }
 
-    /* Browser policy suspended unmuted autoplay prior to user gesture -> stay Default-ON Armed */
-    pendingUnlock = true;
-    syncAudioUI("pending");
+    syncAudioUI(false);
+    if (!isIntro) return false;
 
+    pendingIntroWake = true;
     const unlockEvents = ["pointerdown", "mousedown", "pointerup", "click", "keydown", "touchend"];
-    const cleanupUnlock = () => {
+    cleanupIntroWakeFn = () => {
       unlockEvents.forEach((evt) => window.removeEventListener(evt, unlockHandler, true));
     };
+
     async function unlockHandler(e) {
       if (e.target && e.target.closest && e.target.closest("#audio-btn")) {
-        cleanupUnlock();
+        disarmIntroAutoWake();
         return;
       }
-      if (!pendingUnlock || userMutedInSession) {
-        cleanupUnlock();
+      if (!pendingIntroWake || userMutedInSession) {
+        disarmIntroAutoWake();
         return;
       }
       try { await ctx.resume(); } catch (_) {}
       if (ctx.state === "running") {
-        cleanupUnlock();
+        disarmIntroAutoWake();
         startSwellIn(false, 0);
       }
     }
+
     unlockEvents.forEach((evt) => window.addEventListener(evt, unlockHandler, { capture: true, passive: true }));
     return false;
   }
@@ -488,17 +490,15 @@ export const SoundField = (() => {
       startSwellIn(true, 0);
     } else {
       enabled = false;
-      pendingUnlock = false;
       userMutedInSession = true;
+      disarmIntroAutoWake();
       if (swellTimer) { clearTimeout(swellTimer); swellTimer = null; }
       if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
       latchClick(false, true);
       const now = ctx.currentTime;
       masterGain.gain.cancelScheduledValues(now);
       masterGain.gain.setTargetAtTime(0.0001, now + 0.065, 0.18);
-      syncAudioUI("off");
-      const whisper = document.getElementById("audio-unlock-whisper");
-      if (whisper) whisper.classList.remove("show");
+      syncAudioUI(false);
     }
     return enabled;
   }
@@ -537,7 +537,7 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, armDefaultOn, setVolume, latchClick, syncPhysics };
+  return { toggle, bootForSession, disarmIntroAutoWake, setVolume, latchClick, syncPhysics };
 })();
 
 /* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
@@ -636,7 +636,6 @@ export function bootRedReality() {
 
   const audioBtn = document.getElementById("audio-btn");
   const audioVol = document.getElementById("audio-vol");
-  const whisperEl = document.getElementById("audio-unlock-whisper");
 
   if (audioBtn) {
     audioBtn.addEventListener("click", async () => {
@@ -672,16 +671,9 @@ export function bootRedReality() {
   let introElapsed = 0.0;
   let introTextRevealed = !runIntro;
 
-  /* Default Sound ON immediately on every page load / refresh (750ms swell delay on homepage intro, immediate on subpages) */
-  SoundField.armDefaultOn(runIntro ? 750 : 80).then((autoPlaying) => {
-    if (!autoPlaying && whisperEl && runIntro) {
-      setTimeout(() => {
-        if (whisperEl && document.getElementById("audio-btn")?.classList.contains("pending")) {
-          whisperEl.classList.add("show");
-          setTimeout(() => whisperEl.classList.remove("show"), 6200);
-        }
-      }, 650);
-    }
+  SoundField.bootForSession({
+    isIntro: runIntro,
+    introSwellDelayMs: runIntro ? 750 : 80
   });
 
   /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
@@ -921,6 +913,8 @@ export function bootRedReality() {
             history.scrollRestoration = "auto";
           }
           runIntro = false;
+          /* Intro finished without user interaction -> retire auto-wake and proceed cleanly in silent mode */
+          SoundField.disarmIntroAutoWake();
         }, 4000);
       }
     }

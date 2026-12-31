@@ -59,11 +59,6 @@ const {
     <!-- Persistent Red-Reality 640nm WebGL Canvas across all page navigations -->
     <canvas id="void-canvas" transition:persist="void-canvas" aria-hidden="true"></canvas>
 
-    <!-- Subtle transient prompt shown ONLY if browser kernel intercepted unmuted autoplay before first gesture -->
-    <div id="audio-unlock-whisper" class="audio-unlock-whisper" aria-hidden="true">
-      轻触屏幕任意处接入声场
-    </div>
-
     <!-- Clear, Human-Readable Top Bar (Persists so audio never cuts out on navigation) -->
     <header class="top-nav" transition:persist="top-nav">
       <div class="top-nav-inner">
@@ -79,16 +74,42 @@ const {
           <a href="/archive/" data-nav-match="/archive">早期归档</a>
           <a href="/about/" data-nav-match="/about">关于</a>
           <span class="audio-ctl">
-            <button id="audio-btn" class="audio-toggle active" type="button">声场 : 开</button>
+            <button
+              id="audio-btn"
+              class="audio-toggle"
+              type="button"
+              aria-label="声音开关"
+              aria-pressed="false"
+              title="开启声音"
+            >
+              <svg
+                class="audio-icon"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.45"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+                <path class="icon-unmuted" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+                <path class="icon-unmuted" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+                <line class="icon-muted" x1="22" y1="9" x2="16" y2="15"></line>
+                <line class="icon-muted" x1="16" y1="9" x2="22" y2="15"></line>
+              </svg>
+            </button>
             <input
               id="audio-vol"
-              class="audio-vol show"
+              class="audio-vol"
               type="range"
               min="15"
               max="100"
               value="80"
-              title="声场音量调节"
-              aria-label="声场音量调节"
+              title="音量"
+              aria-label="音量"
             />
           </span>
         </nav>
