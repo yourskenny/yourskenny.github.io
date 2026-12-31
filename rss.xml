@@ -1,10 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?>
-    <rss version="2.0">
-      <channel>
-        <title>AI Portfolio Blog</title>
-        <description>AI 项目复盘、论文笔记和工程实践</description>
-        <link>https://yourskenny.top/</link>
-        <item>
+<rss version="2.0">
+  <channel>
+    <title>yourskenny // 人工智能系统与推理工程记录</title>
+    <description>开源推理引擎补丁、12GB 显存基准测试数据与多智能体工程技术报告</description>
+    <link>https://yourskenny.top/</link>
+    <item>
+        <title><![CDATA[多智能体共享知识库的单写者约束与迭代停机准则]]></title>
+        <description><![CDATA[记录多编码智能体并发读写本地 Markdown 仓库时的元数据损坏现象；通过单写者校验脚本（kb.py）、只读人工输入区与硬验收停机上限消除结构漂移与无上限迭代损耗。]]></description>
+        <link>https://yourskenny.top/blog/single-writer-agent-kb-and-stop-rules/</link>
+        <guid>https://yourskenny.top/blog/single-writer-agent-kb-and-stop-rules/</guid>
+        <pubDate>Sat, 26 Dec 2026 00:00:00 GMT</pubDate>
+      </item><item>
         <title><![CDATA[开物扫雷 PPO 智能体项目复盘]]></title>
         <description><![CDATA[腾讯开悟清扫大作战项目已经完成并跑通全流程：PPO 智能体、GRUSentry、BFS 路径规划、guardrail、A/B 双线、地图恢复和隐藏图评估都留下了工程证据。]]></description>
         <link>https://yourskenny.top/blog/kaiwu-sweeper-ppo-agent-retrospective/</link>
@@ -52,18 +58,6 @@
         <link>https://yourskenny.top/blog/codex-autoresearch-windows-skill/</link>
         <guid>https://yourskenny.top/blog/codex-autoresearch-windows-skill/</guid>
         <pubDate>Wed, 29 Apr 2026 00:00:00 GMT</pubDate>
-      </item><item>
-        <title><![CDATA[项目复盘模板：如何把一个 AI 项目写成作品集]]></title>
-        <description><![CDATA[把背景、贡献、方法、结果、难点和反思整理成一篇能被导师和面试官快速理解的文章。]]></description>
-        <link>https://yourskenny.top/blog/project-retrospective-template/</link>
-        <guid>https://yourskenny.top/blog/project-retrospective-template/</guid>
-        <pubDate>Tue, 21 Apr 2026 00:00:00 GMT</pubDate>
-      </item><item>
-        <title><![CDATA[论文笔记模板：从摘要到可复现实验]]></title>
-        <description><![CDATA[一篇论文笔记不只摘抄结论，还应该写清楚问题、方法、实验和自己的判断。]]></description>
-        <link>https://yourskenny.top/blog/paper-note-template/</link>
-        <guid>https://yourskenny.top/blog/paper-note-template/</guid>
-        <pubDate>Sat, 18 Apr 2026 00:00:00 GMT</pubDate>
       </item>
-      </channel>
-    </rss>
+  </channel>
+</rss>

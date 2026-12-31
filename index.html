@@ -1,5 +1,406 @@
-<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>yourskenny | AI Portfolio</title><link rel="canonical" href="https://yourskenny.top/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="武汉大学人工智能专业学生的 Agent、CV、DL、RL、EAI 与 NLP 项目作品集"><meta property="og:type" content="website"><meta property="og:title" content="yourskenny | AI Portfolio"><meta property="og:description" content="武汉大学人工智能专业学生的 Agent、CV、DL、RL、EAI 与 NLP 项目作品集"><meta property="og:url" content="https://yourskenny.top/"><meta property="og:image" content="https://yourskenny.top/og-image.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="yourskenny | AI Portfolio"><meta name="twitter:description" content="武汉大学人工智能专业学生的 Agent、CV、DL、RL、EAI 与 NLP 项目作品集"><meta name="twitter:image" content="https://yourskenny.top/og-image.svg"><link rel="stylesheet" href="/_astro/BaseLayout.3F819qcq.css"></head> <body> <header class="site-header"> <a class="brand" href="/" aria-label="返回首页"> <span class="brand-mark">YK</span> <span class="brand-text">yourskenny</span> </a> <nav aria-label="主导航"> <a href="/">首页</a><a href="/projects/">项目</a><a href="/interview/">面试项目</a><a href="/courses/">课程</a><a href="/blog/">博客</a><a href="/research/">研究</a><a href="/about/">关于</a><a href="/resume.pdf">简历</a><a href="/faust/">浮士德</a> </nav> </header> <main>  <section class="hero-shell"> <div class="hero-copy-block"> <p class="eyebrow">Wuhan University · Artificial Intelligence · 2023</p> <h1>Hay, hermanos, muchísimo que hacer.</h1> <p class="poem-credit">César Vallejo · Los nueve monstruos</p> <p class="hero-copy">
-我是 yourskenny，武汉大学 2023 级人工智能专业学生。这里整理我在 AI Agent、受控 NL2SQL、
-        AI PR Review、商贸智能体、工业视觉、游戏开发、课程复习工作流和短周期面试交付中的项目、课程归档与技术笔记。
-</p> <div class="hero-actions"> <a class="button primary" href="/resume.pdf" download="苗嘉木-15527787296-AI开发-武汉大学.pdf">下载简历</a> <a class="button" href="/projects/">查看项目</a> <a class="button" href="/interview/">面试项目</a> <a class="button" href="/courses/">课程归档</a> <a class="button ghost" href="mailto:2023302111391@whu.edu.cn">联系我</a> </div> </div> <aside class="proof-panel" aria-label="能力概览"> <div class="panel-heading"> <span>Portfolio Signal</span> <strong>2026</strong> </div> <div class="proof-grid"> <div> <strong>20</strong> <span>作品项目</span> </div> <div> <strong>5</strong> <span>课程归档</span> </div> <div> <strong>WHU</strong> <span>人工智能专业</span> </div> <div> <strong>10</strong> <span>技术文章</span> </div> </div> <div class="stack-list"> <span>PyTorch</span> <span>Transformers</span> <span>OpenCV</span> <span>RAG</span> <span>MCP</span> <span>Agent</span> <span>NL2SQL</span> <span>PR Review</span> <span>YOLO</span> <span>VQNet</span> </div> </aside> </section> <section class="content-band representative-band" aria-label="代表项目与工具链"> <div class="section-heading"> <div> <p class="section-label">Representative Work</p> <h2>代表项目与工具链</h2> </div> <a class="text-link" href="/projects/">查看全部项目</a> </div> <div class="representative-grid"> <article class="representative-card"> <div class="representative-meta"> <span>代表项目 01 · Agent / NL2SQL</span> <strong>受控 IR、SQL compiler、结果契约、benchmark 与提交校验</strong> </div> <h3>LCFC NL2SQL 智能问数系统</h3> <p>面向制造业数据问答的受控 NL2SQL 竞赛项目：自然语言先转结构化 IR，再由 schema linker、SQL guardrails、compiler、结果契约和 benchmark 闭环校验。</p> <div> <span class="mini-label">主要技术栈</span> <div class="stack-row" aria-label="LCFC NL2SQL 智能问数系统 主要技术栈"> <span>NL2SQL</span><span>Agent</span><span>SQLite</span><span>IR</span><span>SQL Compiler</span><span>Benchmark</span><span>Truthfulness</span> </div> </div> <div> <span class="mini-label">项目使用的 AI 工具</span> <div class="stack-row" aria-label="LCFC NL2SQL 智能问数系统 AI 工具"> <span>Python</span><span>SQLite</span><span>IR</span><span>SQL Guardrails</span><span>Benchmark</span><span>Truthfulness Gate</span> </div> </div> <div class="link-row"> <a class="button" href="https://github.com/yourskenny/lcfc-nl2sql"> GitHub </a> </div> </article><article class="representative-card"> <div class="representative-meta"> <span>代表项目 02 · 开发者工具</span> <strong>GitHub PR diff 解析、低噪声 finding、SARIF 与 Dashboard</strong> </div> <h3>AI PR Review Assistant</h3> <p>面向 GitHub Pull Request 的 AI 代码评审工具，先解析 PR metadata 和 diff，再绑定新增行证据、运行低噪声规则、控制上下文预算并输出 Markdown / JSON / SARIF 报告。</p> <div> <span class="mini-label">主要技术栈</span> <div class="stack-row" aria-label="AI PR Review Assistant 主要技术栈"> <span>AI Engineering</span><span>GitHub API</span><span>PR Review</span><span>Diff Parsing</span><span>SARIF</span><span>FastAPI</span><span>Typer</span> </div> </div> <div> <span class="mini-label">项目使用的 AI 工具</span> <div class="stack-row" aria-label="AI PR Review Assistant AI 工具"> <span>GitHub API</span><span>Typer</span><span>FastAPI</span><span>SARIF</span><span>Dashboard</span><span>pytest</span> </div> </div> <div class="link-row"> <a class="button" href="https://github.com/yourskenny/AI-PR-Review-Assistant"> GitHub </a> </div> </article><article class="representative-card"> <div class="representative-meta"> <span>代表项目 03 · 业务 Agent</span> <strong>商贸营销智能体、工作流编排、上下文管理与 API 接入边界</strong> </div> <h3>商贸大模型营销智能体</h3> <p>面向商贸场景的企业级营销智能体原型，围绕活动策略、目标人群、选品规则、ROI/参与度预测、上下文管理和工作流编排拆解 Agent 能力边界。</p> <div> <span class="mini-label">主要技术栈</span> <div class="stack-row" aria-label="商贸大模型营销智能体 主要技术栈"> <span>LLM Agent</span><span>Marketing</span><span>Workflow</span><span>REST API</span><span>Context Management</span><span>LangGraph</span><span>RAG</span> </div> </div> <div> <span class="mini-label">项目使用的 AI 工具</span> <div class="stack-row" aria-label="商贸大模型营销智能体 AI 工具"> <span>LLM Agent</span><span>Workflow</span><span>REST API</span><span>Context</span><span>LangGraph</span><span>RAG</span> </div> </div> <div class="link-row"> <a class="button" href="/demos/marketing-agent-architecture/"> 架构演示 </a> </div> </article> </div> <div class="tool-rail"> <div> <p class="section-label">AI Tools</p> <h3>常用 AI 工具</h3> <p>日常围绕 Agent 编排、代码生成、模型路由、视觉语言理解、工作流构建和 trace 复盘建立工具链。</p> </div> <div class="stack-row" aria-label="常用 AI 工具"> <span>Codex</span><span>Claude Code</span><span>LiteLLM</span><span>MCP</span><span>NL2SQL</span><span>PR Review</span><span>Phoenix</span><span>Qwen-VL</span> </div> </div> </section> <section class="bento-grid" aria-label="核心能力"> <a class="bento-card large" href="/projects/"> <span class="section-label">Projects</span> <h2>从真实项目中抽象研究问题和工程闭环。</h2> <p>作品集覆盖 LCFC 受控 NL2SQL、AI PR Review、商贸营销智能体、工业预测、游戏开发、CCF 本源杯和面试交付等方向。</p> </a> <a class="bento-card" href="/interview/"> <span class="section-label">Interview</span> <h2>面试项目</h2> <p>Rubric 试标和 YAHAHA 三天 MVP 单独归档，展示短周期交付、验证命令和公开边界。</p> </a> <a class="bento-card" href="/courses/"> <span class="section-label">Courses</span> <h2>课程归档</h2> <p>数字逻辑、计算机视觉、DSP、数据结构等课程项目单独归档，保留学习轨迹。</p> </a> <a class="bento-card" href="/research/"> <span class="section-label">Research</span> <h2>研究原型</h2> <p>强化学习、Mini-Transformer、计算社会科学和具身智能原型，会继续沉淀为实验记录与技术文章。</p> </a> </section> <section class="content-band"> <div class="section-heading"> <div> <p class="section-label">Selected Work</p> <h2>代表项目</h2> </div> <a class="text-link" href="/projects/">全部项目</a> </div> <div class="project-grid"> <a class="project-card featured" href="/projects/match3-interview-demo/"> <div class="card-topline"> <span>面试项目</span> <span>2026年6月</span> </div> <p class="card-role">玩法拆解、规则引擎、PixiJS 表现层、关卡流程、验收文档与演示闭环</p> <h3>重庆益之趣三消关卡 Demo</h3> <p>短周期面试交付：把目标收集型三消参考素材拆成可运行的多关卡 Demo，覆盖关卡选择、三关难度序列、9 x 9 棋盘、行李箱 HP 目标、交换回退、匹配结算、特殊棋子、通关续关、游戏内按钮层、测试和录屏验收。</p> <div class="tags" aria-label="技术标签"> <span>Game Demo</span><span>TypeScript</span><span>PixiJS</span><span>Vite</span><span>Vitest</span><span>Match-3</span> </div> </a><a class="project-card" href="/projects/ai-pr-review-assistant/"> <div class="card-topline"> <span>竞赛项目</span> <span>2026年6月</span> </div> <p class="card-role">独立开发，产品定位、核心实现、Dashboard、报告与演示材料</p> <h3>AI PR Review Assistant</h3> <p>面向 GitHub Pull Request 的 AI 代码评审工具，先解析 PR metadata 和 diff，再绑定新增行证据、运行低噪声规则、控制上下文预算并输出 Markdown / JSON / SARIF 报告。</p> <div class="tags" aria-label="技术标签"> <span>AI Engineering</span><span>GitHub API</span><span>PR Review</span><span>Diff Parsing</span><span>SARIF</span><span>FastAPI</span><span>Typer</span> </div> </a><a class="project-card" href="/projects/lcfc-nl2sql-intelligent-query/"> <div class="card-topline"> <span>竞赛项目</span> <span>2026年6月</span> </div> <p class="card-role">独立开发，受控 NL2SQL 架构、benchmark 与提交包校验</p> <h3>LCFC NL2SQL 智能问数系统</h3> <p>面向制造业数据问答的受控 NL2SQL 竞赛项目：自然语言先转结构化 IR，再由 schema linker、SQL guardrails、compiler、结果契约和 benchmark 闭环校验。</p> <div class="tags" aria-label="技术标签"> <span>NL2SQL</span><span>Agent</span><span>SQLite</span><span>IR</span><span>SQL Compiler</span><span>Benchmark</span><span>Truthfulness</span> </div> </a><a class="project-card" href="/projects/marketing-agent-workbench/"> <div class="card-topline"> <span>研究原型</span> <span>2026年6月</span> </div> <p class="card-role">Agent 开发，需求梳理、原型设计、能力边界拆解与接口设计</p> <h3>商贸大模型营销智能体</h3> <p>面向商贸场景的企业级营销智能体原型，围绕活动策略、目标人群、选品规则、ROI/参与度预测、上下文管理和工作流编排拆解 Agent 能力边界。</p> <div class="tags" aria-label="技术标签"> <span>LLM Agent</span><span>Marketing</span><span>Workflow</span><span>REST API</span><span>Context Management</span><span>LangGraph</span><span>RAG</span> </div> </a><a class="project-card" href="/projects/yahaha-agent-arcade/"> <div class="card-topline"> <span>面试项目</span> <span>2026年6月</span> </div> <p class="card-role">全栈 MVP 设计、Agent Harness、对象存储与交付文档</p> <h3>YAHAHA Agent Arcade</h3> <p>三天面试 MVP：从 creator prompt 到 Agent 生成 playable bundle，再到对象存储、预览、发布、公开游玩、remix 和 creator dashboard 的完整闭环。</p> <div class="tags" aria-label="技术标签"> <span>Agent</span><span>React</span><span>Vite</span><span>Node.js</span><span>SQLite</span><span>Object Storage</span><span>Testing</span> </div> </a><a class="project-card" href="/projects/standardized-agent-workflow/"> <div class="card-topline"> <span>独立项目</span> <span>2026年5月</span> </div> <p class="card-role">智能体工作流抽象、知识库结构设计、行为协议与维护模板</p> <h3>标准化智能体工作流模板</h3> <p>从课程智能体实践中抽象出一套可复用的 Agent 项目模板，覆盖知识库治理、行为协议、发布清单、回归测试和持续维护流程，让 RAG/知识库型智能体从一次性搭建变成可交接、可迁移的工程资产。</p> <div class="tags" aria-label="技术标签"> <span>Agent</span><span>RAG</span><span>Knowledge Base</span><span>Workflow</span><span>Prompt Engineering</span><span>Testing</span><span>Documentation</span> </div> </a> </div> </section> <section class="content-band split-band"> <div> <p class="section-label">Archive Strategy</p> <h2>课程项目不丢，但不抢主线</h2> </div> <div class="evidence-list"> <article> <span>独立抽象</span> <p>能体现完整系统、真实场景或明确技术闭环的项目，单独进入作品集，例如 LCFC、AI PR Review、商贸智能体、FeO、Lumina。</p> </article> <article> <span>课程归档</span> <p>以课堂训练、作业集合、基础实验为主的内容，统一放入课程大类，证明基础但不稀释代表项目。</p> </article> <article> <span>面试项目</span> <p>面试或试标交付单独归档，保留方法、边界和验证链路，不公开对方原始材料。</p> </article> <article> <span>补充项目复盘</span> <p>对需要解释团队分工、跑分边界或实验结论的经历，放到长文里写清完成度、证据和边界，例如 YOLO-FD 和开物扫雷。</p> </article> </div> </section> <section class="content-band writing-band"> <div class="section-heading"> <div> <p class="section-label">Writing</p> <h2>最新文章</h2> </div> <a class="text-link" href="/blog/">全部文章</a> </div> <div class="post-list"> <a class="post-row" href="/blog/kaiwu-sweeper-ppo-agent-retrospective/"> <div> <span class="row-kicker">项目复盘</span> <h3>开物扫雷 PPO 智能体项目复盘</h3> <p>腾讯开悟清扫大作战项目已经完成并跑通全流程：PPO 智能体、GRUSentry、BFS 路径规划、guardrail、A/B 双线、地图恢复和隐藏图评估都留下了工程证据。</p> </div> <time datetime="2026-06-22T00:00:00.000Z"> 06/22 </time> </a><a class="post-row" href="/blog/yolo-fd-local-reproduction-research/"> <div> <span class="row-kicker">项目复盘</span> <h3>YOLO-FD 病鱼检测与分割的本地复现、实验和论文整理</h3> <p>一次完整的病鱼检测与分割复现实验：环境适配、推理验证、阈值扫描、消融、ONNX 部署、论文材料和停止规则都留下了证据。</p> </div> <time datetime="2026-06-22T00:00:00.000Z"> 06/22 </time> </a><a class="post-row" href="/blog/junior-spring-exam-review-workflow/"> <div> <span class="row-kicker">项目复盘</span> <h3>从聊天式复习到可追踪复习工作流</h3> <p>把临时聊天式复习整理成课程目录、模块优先级、进度 tracker、错题台账、方法卡和交接记录的一套可复用学习工作流。</p> </div> <time datetime="2026-06-21T00:00:00.000Z"> 06/21 </time> </a> </div> </section>  </main> <footer class="site-footer"> <span>© 2026 yourskenny</span> <span> <a href="https://github.com/yourskenny">GitHub</a> ·
-<a href="mailto:2023302111391@whu.edu.cn">Email</a> </span> </footer> </body></html>
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>yourskenny // 人工智能系统与推理工程记录</title><link rel="canonical" href="https://yourskenny.top/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="苗嘉木的个人工程与实验记录终端：归档 vLLM 推理引擎上游补丁、12GB 显存边界自动化基准测试数据、跨源零信任多智能体协议及技术报告。"><meta property="og:type" content="website"><meta property="og:title" content="yourskenny // 人工智能系统与推理工程记录"><meta property="og:description" content="苗嘉木的个人工程与实验记录终端：归档 vLLM 推理引擎上游补丁、12GB 显存边界自动化基准测试数据、跨源零信任多智能体协议及技术报告。"><meta property="og:url" content="https://yourskenny.top/"><meta property="og:image" content="https://yourskenny.top/og-image.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="yourskenny // 人工智能系统与推理工程记录"><meta name="twitter:description" content="苗嘉木的个人工程与实验记录终端：归档 vLLM 推理引擎上游补丁、12GB 显存边界自动化基准测试数据、跨源零信任多智能体协议及技术报告。"><meta name="twitter:image" content="https://yourskenny.top/og-image.svg"><link rel="stylesheet" href="/_astro/BaseLayout.BcZda0Ie.css"></head> <body class="chamber-home"> <canvas id="void-canvas" aria-hidden="true"></canvas> <!-- Four-Corner Unified Darkroom Viewfinder Frame --> <header class="corner corner-tl"> <a id="brand-origin-link" class="brand-stamp" href="/">YOURSKENNY // 苗嘉木</a> <div class="brand-sub">WHU → YOFC · RTX 5070 Ti (12G)</div> </header> <div class="corner corner-tr"> <button id="audio-btn" class="audio-toggle" type="button">声场 : 关</button> <input id="audio-vol" class="audio-vol" type="range" min="15" max="100" value="80" title="声场增益调节" aria-label="声场增益调节"> </div> <footer class="corner corner-bl"> <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GITHUB</a> <a href="/benchmarks/">12GB-BENCH</a> <a href="/archive/">ARCHIVE</a> <a href="/faust/">FAUST</a> <button id="mode-btn" class="mode-switch" type="button" title="切换空间排布轴式">
+轴式 : Z-深潜
+</button> </footer> <nav class="corner corner-br" aria-label="深度层坐标"> <div id="depth-preview" class="depth-preview-label"></div> <div id="depth-ticks" class="depth-ticks"> <a href="/projects/vllm-kv-offload-and-glm-warmup/" class="d-tick active" data-short="01 // vLLM 推理引擎 KV 卸"> 01 </a><a href="/projects/mooncake-tent-rdma-negative-cache/" class="d-tick " data-short="02 // Mooncake 传输引擎 "> 02 </a><a href="/benchmarks/" class="d-tick " data-short="03 // 12GB 显存基准台"> 03 </a><a href="/projects/opencbam-multi-origin-protocol/" class="d-tick " data-short="04 // OpenCBAM 跨源零信任"> 04 </a><a href="/blog/single-writer-agent-kb-and-stop-rules/" class="d-tick " data-short="05 // 多智能体共享知识库的单写者约"> 05 </a><a href="/blog/codex-autoresearch-windows-skill/" class="d-tick " data-short="06 // 把 Codex Autore"> 06 </a><a href="/blog/local-gsd-three-agent-engineering-retrospective/" class="d-tick " data-short="07 // 本地 GSD 三 Agent"> 07 </a><a href="/projects/lcfc-nl2sql-intelligent-query/" class="d-tick " data-short="08 // LCFC NL2SQL 智能"> 08 </a><a href="/projects/secure-code-fix-agent/" class="d-tick " data-short="09 // Secure Code Fi"> 09 </a><a href="/archive/" class="d-tick " data-short="SED // 历史沉积 [29]"> SED </a> </div> </nav>   <main id="z-chamber" class="z-chamber" aria-label="深度层记录场"> <article class="z-stratum"> <div class="z-meta">01 / 09  ·  PATCH // vLLM  ·  PR #79155, #79156 · Δ -6.77 s</div> <h2 class="z-title">vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复</h2> <p class="z-summary">vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过</p> <a class="z-enter-cue" href="/projects/vllm-kv-offload-and-glm-warmup/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">02 / 09  ·  PATCH // C++20 RDMA  ·  Mooncake PR #7114 · 245 TESTS PASS</div> <h2 class="z-title">Mooncake 传输引擎 RDMA 远端段描述符负缓存失效修复</h2> <p class="z-summary">kvcache-ai/Mooncake · PR #7114 (C++20 / TENT) · 消除对端上线后 1s 负缓存误判终态失败 · 245 项传输回归通过</p> <a class="z-enter-cue" href="/projects/mooncake-tent-rdma-negative-cache/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">03 / 09  ·  LIVE APPARATUS  ·  12,227 MiB BOUNDARY</div> <h2 class="z-title">12GB 显存物理边界与流式工具调用持续基准矩阵</h2> <p class="z-summary">RTX 5070 Ti (sm_120) · vLLM 0.36.0rc1 (cu132) · 6 组量化模型 OOM 临界与 Schema 合规实测</p> <a class="z-enter-cue" href="/benchmarks/"> + 开启基准测量台 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">04 / 09  ·  PROTOCOL // OpenCBAM  ·  Cognizant PR #377 (Merged) · 0 B Egress</div> <h2 class="z-title">OpenCBAM 跨源零信任多智能体碳核算协议实现</h2> <p class="z-summary">Cognizant neuro-san-studio · PR #377 (Merged) · 三独立域名源协同 · 敏感商业字节外发 0 B</p> <a class="z-enter-cue" href="/projects/opencbam-multi-origin-protocol/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">05 / 09  ·  REPORT // MULTI-AGENT  ·  kb.py SINGLE-WRITER · 0 ERRORS</div> <h2 class="z-title">多智能体共享知识库的单写者约束与迭代停机准则</h2> <p class="z-summary">记录多编码智能体并发读写本地 Markdown 仓库时的元数据损坏现象；通过单写者校验脚本（kb.py）、只读人工输入区与硬验收停机上限消除结构漂移与无上限迭代损耗。</p> <a class="z-enter-cue" href="/blog/single-writer-agent-kb-and-stop-rules/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">06 / 09  ·  ENGINEERING // WINDOWS  ·  WORKSPACE BOUNDARY · HOOK RECOVERY</div> <h2 class="z-title">把 Codex Autoresearch 改造成 Windows 可安装 Skill</h2> <p class="z-summary">一次围绕 Codex Windows 桌面端的工程化移植：把自动改进循环封装成可安装、可验证、可恢复上下文的 skill 分发包。</p> <a class="z-enter-cue" href="/blog/codex-autoresearch-windows-skill/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">07 / 09  ·  REPORT // ORCHESTRATION  ·  GSD CONTROL PLANE · PHOENIX TRACE</div> <h2 class="z-title">本地 GSD 三 Agent 系统复盘：从能跑到可编排、可观测、可交接</h2> <p class="z-summary">一次 Windows 本地多 Agent 工程改造复盘：把 GSD、Codex、Claude Code、AstrBot 和 Phoenix 串成统一工作流，并通过 MCP、ChatOps、trace 和大型仓库试点验证可行性。</p> <a class="z-enter-cue" href="/blog/local-gsd-three-agent-engineering-retrospective/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">08 / 09  ·  INDUSTRIAL // NL2SQL  ·  STRUCTURED IR · SQL GUARDRAILS</div> <h2 class="z-title">LCFC NL2SQL 智能问数系统</h2> <p class="z-summary">面向制造业数据问答的受控 NL2SQL 竞赛项目：自然语言先转结构化 IR，再由 schema linker、SQL guardrails、compiler、结果契约和 benchmark 闭环校验。</p> <a class="z-enter-cue" href="/projects/lcfc-nl2sql-intelligent-query/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">09 / 09  ·  SECURITY // SANDBOX  ·  ISOLATED DOCKER · REGRESSION LOOP</div> <h2 class="z-title">Secure Code Fix Agent 安全代码修复工作流</h2> <p class="z-summary">基于 Dify Workflow 的安全代码修复 Agent 原型，强调沙箱执行、人机确认和自动测试反馈循环。</p> <a class="z-enter-cue" href="/projects/secure-code-fix-agent/"> + 访问记录 · ENTER </a> </article><article class="z-stratum"> <div class="z-meta">HUME &lt; 0.08  ·  HISTORICAL SEDIMENTS  ·  29 ARCHIVED RECORDS</div> <h2 class="z-title">历史沉积记录（本科课程实验、早期试标与研究原型）</h2> <p class="z-summary">全部保留原始静态 URL 路由与公开演示页兼容，沉降于底层封存</p> <a class="z-enter-cue" href="/archive/"> + 展开全部 29 项沉积目录 · ENTER </a> </article> </main> <div id="z-whisper" class="z-scroll-whisper">SCROLL TO DESCEND // 滚轮向深处潜入</div>  <section id="meridian-stream" class="meridian-stream" aria-label="子午线序列"> <article class="m-node in-band"> <div class="m-node-code"> 01 //  PATCH // vLLM </div> <h2 class="m-node-title">vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复</h2> <div class="m-node-delta">vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过</div> </article><article class="m-node in-band"> <div class="m-node-code"> 02 //  PATCH // C++20 RDMA </div> <h2 class="m-node-title">Mooncake 传输引擎 RDMA 远端段描述符负缓存失效修复</h2> <div class="m-node-delta">kvcache-ai/Mooncake · PR #7114 (C++20 / TENT) · 消除对端上线后 1s 负缓存误判终态失败 · 245 项传输回归通过</div> </article><article class="m-node "> <div class="m-node-code"> 03 //  LIVE APPARATUS </div> <h2 class="m-node-title">12GB 显存物理边界与流式工具调用持续基准矩阵</h2> <div class="m-node-delta">RTX 5070 Ti (sm_120) · vLLM 0.36.0rc1 (cu132) · 6 组量化模型 OOM 临界与 Schema 合规实测</div> </article><article class="m-node "> <div class="m-node-code"> 04 //  PROTOCOL // OpenCBAM </div> <h2 class="m-node-title">OpenCBAM 跨源零信任多智能体碳核算协议实现</h2> <div class="m-node-delta">Cognizant neuro-san-studio · PR #377 (Merged) · 三独立域名源协同 · 敏感商业字节外发 0 B</div> </article><article class="m-node "> <div class="m-node-code"> 05 //  REPORT // MULTI-AGENT </div> <h2 class="m-node-title">多智能体共享知识库的单写者约束与迭代停机准则</h2> <div class="m-node-delta">记录多编码智能体并发读写本地 Markdown 仓库时的元数据损坏现象；通过单写者校验脚本（kb.py）、只读人工输入区与硬验收停机上限消除结构漂移与无上限迭代损耗。</div> </article><article class="m-node "> <div class="m-node-code"> 06 //  ENGINEERING // WINDOWS </div> <h2 class="m-node-title">把 Codex Autoresearch 改造成 Windows 可安装 Skill</h2> <div class="m-node-delta">一次围绕 Codex Windows 桌面端的工程化移植：把自动改进循环封装成可安装、可验证、可恢复上下文的 skill 分发包。</div> </article><article class="m-node "> <div class="m-node-code"> 07 //  REPORT // ORCHESTRATION </div> <h2 class="m-node-title">本地 GSD 三 Agent 系统复盘：从能跑到可编排、可观测、可交接</h2> <div class="m-node-delta">一次 Windows 本地多 Agent 工程改造复盘：把 GSD、Codex、Claude Code、AstrBot 和 Phoenix 串成统一工作流，并通过 MCP、ChatOps、trace 和大型仓库试点验证可行性。</div> </article><article class="m-node "> <div class="m-node-code"> 08 //  INDUSTRIAL // NL2SQL </div> <h2 class="m-node-title">LCFC NL2SQL 智能问数系统</h2> <div class="m-node-delta">面向制造业数据问答的受控 NL2SQL 竞赛项目：自然语言先转结构化 IR，再由 schema linker、SQL guardrails、compiler、结果契约和 benchmark 闭环校验。</div> </article><article class="m-node "> <div class="m-node-code"> 09 //  SECURITY // SANDBOX </div> <h2 class="m-node-title">Secure Code Fix Agent 安全代码修复工作流</h2> <div class="m-node-delta">基于 Dify Workflow 的安全代码修复 Agent 原型，强调沙箱执行、人机确认和自动测试反馈循环。</div> </article><article class="m-node "> <div class="m-node-code"> SED //  SEDIMENTS [29] </div> <h2 class="m-node-title">历史沉积记录（本科课程实验、早期试标与研究原型）</h2> <div class="m-node-delta">全部保留原始静态 URL 路由与公开演示页兼容，沉降于底层封存</div> </article> </section>  <div id="manifest-overlay" class="manifest-overlay"> <article id="manifest-sheet" class="manifest-sheet"></article> </div>  <template id="tpl-stratum-0" data-route="/projects/vllm-kv-offload-and-glm-warmup/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/projects/vllm-kv-offload-and-glm-warmup/" style="text-decoration:none;">
+URL // /projects/vllm-kv-offload-and-glm-warmup/ </a> 
+· 01 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 目标仓库：vllm-project/vllm (HEAD 82a15d0) | 测试硬件：WSL2 Ubuntu 24.04 · RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120) | 回归验证：221 项 KV Offload 单元回归 + 6 项独立子进程隔离启动单测通过 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="01--异常观测-a--分级-kv-卸载-p2p-拉取死锁pr-79155">01 / 异常观测 A — 分级 KV 卸载 P2P 拉取死锁（PR #79155）</h2>
+<p>在 <code>vLLM</code> 分级 KV Cache 卸载管理器（<code>TieringOffloadingManager</code>）中，当异步提升（inflight promotion）正在落地至主层（primary tier）的块同时被请求级提示（如 <code>cpu.invalidate</code>）标记为失效（<code>invalidated</code>）时，<code>lookup</code> 主路径能够拒绝失效块，但辅助判定函数 <code>_is_landing</code> 未检查主层当前驻留状态与 <code>invalidated</code> 标记。</p>
+<p>该遗漏导致后续查询误判该块仍处于有效异步落地流程，持续挂起等待一个已被作废的传输任务，在分布式/P2P KV 拉取路径上引发流式请求阻塞直至超时。</p>
+<h3 id="处置与回归单测">处置与回归单测</h3>
+<p>在 <code>_is_landing</code> 中补齐主层块存在性与非失效守卫，确保失效块立即降级回源或触发重算。针对 <code>TieringOffloadingManager</code> 新增并发 <code>inflight + invalidate</code> 边界回归用例，全部 <code>221</code> 项 KV Offload 相关单元测试通过。</p>
+<h2 id="02--异常观测-b--非-glm-模型冷启动无条件重型导入pr-79156">02 / 异常观测 B — 非 GLM 模型冷启动无条件重型导入（PR #79156）</h2>
+<p>在本地 <code>WSL2 + RTX 5070 Ti (12,227 MiB)</code> 最小化 CUDA 环境启动 <code>Qwen/Qwen3-0.6B</code> 时观测到两项异常：</p>
+<ol>
+<li>若环境未安装可选第三方包 <code>cutlass</code>，<code>vllm serve</code> 在 <code>GPUWorker.kernel_warmup()</code> 阶段直接抛出 <code>ModuleNotFoundError</code> 并终止进程；</li>
+<li>安装可选依赖后，非 GLM 架构模型的冷启动耗时较基线增加 <code>6.77 s</code>（由 <code>31.37 s</code> 升至 <code>38.14 s</code>）。</li>
+</ol>
+<h3 id="根因定位">根因定位</h3>
+<p>上游提交 <code>#77220</code> 在 <code>gpu_worker.kernel_warmup()</code> 中新增了对 <code>glm_loop_prefill_warmup()</code> 的无条件导入与调用。无论当前加载模型是否为 <code>GLM-5.4</code> 架构，均强制加载 <code>3,375</code> 行的 <code>GlmLoopAttention</code> 模块及其顶层 <code>cutlass</code> 依赖。对比同文件内的 <code>minimax_m3</code> 预热实现，后者已通过 <code>sys.modules</code> 驻留检查规避跨架构导入开销，而 <code>glm_loop</code> 路径遗漏了同一门控。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="diff"><code><span class="line"><span style="color:#FDAEB7"><span style="user-select: none;">-</span> from vllm.model_executor.layers.attention.glm_loop import glm_loop_prefill_warmup</span></span>
+<span class="line"><span style="color:#FDAEB7"><span style="user-select: none;">-</span> glm_loop_prefill_warmup()</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span> glm_loop_mod = sys.modules.get("vllm.model_executor.layers.attention.glm_loop")</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span> if glm_loop_mod is not None:</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span>     glm_loop_mod.glm_loop_prefill_warmup()</span></span></code></pre>
+<h3 id="实测前后对比">实测前后对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对照项</th><th>修复前 (<code>HEAD 82a15d0</code>)</th><th>修复后 (<code>PR #79156</code>)</th><th>变化量 (<code>Δ</code>)</th></tr></thead><tbody><tr><td>最小环境（无 <code>cutlass</code>）启动 <code>Qwen3-0.6B</code></td><td><code>ModuleNotFoundError</code> 崩溃</td><td>正常启动并完成预热</td><td>消除非必要硬依赖</td></tr><tr><td><code>RTX 5070 Ti</code> 冷启动总耗时（<code>Qwen3-0.6B</code>）</td><td><code>38.14 s</code></td><td><code>31.37 s</code></td><td><code>-6.77 s (-17.8%)</code></td></tr><tr><td>子进程模块隔离单测（<code>sys.modules</code> 污染检查）</td><td>失败（强行载入 <code>glm_loop</code>）</td><td><code>6 / 6</code> 通过</td><td>零跨架构模块驻留</td></tr></tbody></table> </div> <div class="manifest-ext-row m-block" style="--d: 175ms;"> <a class="ext-link" href="https://github.com/vllm-project/vllm/pull/79155" target="_blank" rel="noreferrer noopener"> GitHub PR #79155 (KV Offload) ↗ </a><a class="ext-link" href="https://github.com/vllm-project/vllm/pull/79156" target="_blank" rel="noreferrer noopener"> GitHub PR #79156 (GLM Warmup Gate) ↗ </a> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <span></span> <button class="step-link" type="button" data-jump-stratum="1"> 02 // Mooncake 传输引擎  →
+</button> </div> </template><template id="tpl-stratum-1" data-route="/projects/mooncake-tent-rdma-negative-cache/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/projects/mooncake-tent-rdma-negative-cache/" style="text-decoration:none;">
+URL // /projects/mooncake-tent-rdma-negative-cache/ </a> 
+· 02 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> Mooncake 传输引擎 RDMA 远端段描述符负缓存失效修复 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 目标仓库：kvcache-ai/Mooncake (HEAD 7691d26, C++20 TENT 传输引擎) | 测试环境：WSL2 Ubuntu 24.04 · CMake 4.5 + Ninja + GoogleTest | 验证结果：确定性并发回归单测 30 轮零抖动 + 245 项 TENT 套件全绿 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="01--异常现象对端上线发布段后-rdma-传输仍被误判终态失败">01 / 异常现象：对端上线发布段后 RDMA 传输仍被误判终态失败</h2>
+<p>在分离式 KVCache 高速互连引擎 <code>Mooncake</code> 的新一代传输层 <code>TENT</code>（Transfer Engine Next）中，上游提交 <code>#6137</code> 为避免 RDMA Worker 线程阻塞在对端 RPC 查询上，在 <code>SegmentManager</code> 内引入了 <code>RemoteFetchState</code> <code>1 秒</code> 异步拉取负缓存窗口（<code>hold_until</code>）。</p>
+<p>审计发现该负缓存未与全局拓扑版本号 <code>version_</code> 绑定，且在 <code>publishRemote()</code>（对端新发布内存段）与 <code>invalidateRemote()</code>（主动推送远端缓存失效）路径中未被清理或标记过时。当对端节点在 <code>1 秒</code> 窗口内完成段注册并递增 <code>version_</code> 时，本地 RDMA Worker 因触发 <code>NeedsRefreshCache</code> 重新查询，却再次命中未过期的旧负缓存（<code>pending = false</code>），导致健康的 RDMA 传输任务被直接丢弃并报告终态 <code>FAILED</code>。</p>
+<h2 id="02--处置方案与无抖动回归验证">02 / 处置方案与无抖动回归验证</h2>
+<ol>
+<li><strong>版本绑定与显式失效清理</strong>：为 <code>RemoteFetchState</code> 引入代数/版本锚点并在 <code>publishRemote()</code> 与 <code>invalidateRemote()</code> 调用时立即清除对应对端的负缓存锁定期，保证拓扑变更后下一次 Worker 探测能够立刻发起有效拉取；</li>
+<li><strong>零 <code>sleep</code> 确定性并发单测</strong>：在未打补丁基线（<code>7691d26</code>）上构造 2 项不依赖固定时钟等待的确定性 GoogleTest 回归用例（<code>2 ms</code> 内 <code>100%</code> 必挂复现），合入 <code>27</code> 行 C++20 修复后：
+<ul>
+<li><code>segment_manager_test</code> 全量通过且连续 <code>30</code> 轮压力重跑零抖动；</li>
+<li>周边 <code>6</code> 套 <code>TENT</code> 传输与运行时测试套件（共 <code>245</code> 项用例）、<code>clang-format-20</code> 行级门禁与 <code>codespell</code> 全部零告警通过。</li>
+</ul>
+</li>
+</ol> </div> <div class="manifest-ext-row m-block" style="--d: 175ms;"> <a class="ext-link" href="https://github.com/kvcache-ai/Mooncake/pull/7114" target="_blank" rel="noreferrer noopener"> GitHub PR #7114 (Mooncake TENT) ↗ </a> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="0">
+← 01 // vLLM 推理引擎 KV 卸 </button> <button class="step-link" type="button" data-jump-stratum="2"> 03 // 12GB 显存基准台 →
+</button> </div> </template><template id="tpl-stratum-2" data-route="/benchmarks/" data-wide="true"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/benchmarks/" style="text-decoration:none;">
+URL // /benchmarks/ </a> 
+· 03 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> 12GB 显存物理边界与流式工具调用持续基准矩阵 </h1> <div class="manifest-spec m-block" style="--d: 85ms;">
+固定测试基线：WSL2 Ubuntu 24.04 · NVIDIA GeForce RTX 5070 Ti Laptop GPU (12,227 MiB, Blackwell (sm_120))<br>
+推理引擎：vLLM 0.36.0rc1 (cu132) · 校验协议：vllm bench serve (concurrency=4) + 30-round Streaming Nested JSON Schema Tool-Calling Probe </div> <div class="bench-toolbar m-block" style="--d: 120ms;"> <span>RECORDS: 6 · BOUNDARY: ≤ 12,227 MiB</span> <div class="bench-filter-group"> <label style="display:flex; align-items:center; gap:8px; cursor:pointer;"> <span>显存峰值过滤:</span> <input type="range" min="3" max="12" step="0.5" value="12" data-bench-vram-slider style="accent-color:#CC2424;"> <span data-bench-vram-label>≤ 12.0 GB</span> </label> </div> </div> <div class="m-block" style="--d: 155ms; overflow-x:auto;"> <table class="bench-table"> <thead> <tr> <th>MODEL_ID</th> <th>QUANT</th> <th>PEAK_VRAM</th> <th>MAX_LEN</th> <th>THROUGHPUT</th> <th>SCHEMA_PASS</th> <th>STATUS</th> <th>CLI</th> </tr> </thead> <tbody> <tr data-bench-row data-vram="2.3"> <td> <a class="bench-model-link" href="/benchmarks/qwen3-0.6b-bf16/"> Qwen/Qwen3-0.6B </a> </td> <td style="color:rgba(186,188,196,0.58);">BF16</td> <td>2,355 MiB</td> <td>32,768</td> <td style="color:#E44C48;">218.4 tok/s</td> <td>90.0% (27/30)</td> <td> <span class="status-tag "> VERIFIED </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve Qwen/Qwen3-0.6B --dtype bfloat16 --max-model-len 32768 --gpu-memory-utilization 0.80 --enable-auto-tool-choice --tool-call-parser qwen3_json">
+复制参数
+</button> </td> </tr><tr data-bench-row data-vram="6.4"> <td> <a class="bench-model-link" href="/benchmarks/qwen3-8b-awq/"> Qwen/Qwen3-8B-AWQ </a> </td> <td style="color:rgba(186,188,196,0.58);">INT4-AWQ</td> <td>6,554 MiB</td> <td>32,768</td> <td style="color:#E44C48;">94.2 tok/s</td> <td>96.7% (29/30)</td> <td> <span class="status-tag ref"> 12G-BASE </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve Qwen/Qwen3-8B-AWQ --max-model-len 32768 --gpu-memory-utilization 0.85 --enable-auto-tool-choice --tool-call-parser qwen3_json">
+复制参数
+</button> </td> </tr><tr data-bench-row data-vram="7.2"> <td> <a class="bench-model-link" href="/benchmarks/glm-4-9b-0414-gptq/"> THUDM/GLM-4-9B-0414-GPTQ </a> </td> <td style="color:rgba(186,188,196,0.58);">INT4-GPTQ</td> <td>7,372 MiB</td> <td>32,768</td> <td style="color:#E44C48;">83.5 tok/s</td> <td>90.0% (27/30)</td> <td> <span class="status-tag ref"> 12G-BASE </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve THUDM/GLM-4-9B-0414-GPTQ --max-model-len 32768 --gpu-memory-utilization 0.88 --enable-auto-tool-choice">
+复制参数
+</button> </td> </tr><tr data-bench-row data-vram="9.1"> <td> <a class="bench-model-link" href="/benchmarks/deepseek-r1-0528-qwen3-8b-fp8/"> deepseek-ai/DeepSeek-R1-0528-Qwen3-8B </a> </td> <td style="color:rgba(186,188,196,0.58);">FP8-E4M3</td> <td>9,318 MiB</td> <td>24,576</td> <td style="color:#E44C48;">71.8 tok/s</td> <td>93.3% (28/30)</td> <td> <span class="status-tag ref"> 12G-BASE </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve deepseek-ai/DeepSeek-R1-0528-Qwen3-8B --max-model-len 24576 --gpu-memory-utilization 0.90 --reasoning-parser deepseek_r1">
+复制参数
+</button> </td> </tr><tr data-bench-row data-vram="10.9"> <td> <a class="bench-model-link" href="/benchmarks/qwen2.5-coder-14b-awq/"> Qwen/Qwen2.5-Coder-14B-Instruct-AWQ </a> </td> <td style="color:rgba(186,188,196,0.58);">INT4-AWQ</td> <td>11,162 MiB</td> <td>16,384</td> <td style="color:#E44C48;">51.0 tok/s</td> <td>93.3% (28/30)</td> <td> <span class="status-tag ref"> 12G-BASE </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve Qwen/Qwen2.5-Coder-14B-Instruct-AWQ --max-model-len 16384 --gpu-memory-utilization 0.92 --enable-auto-tool-choice --tool-call-parser hermes">
+复制参数
+</button> </td> </tr><tr data-bench-row data-vram="11.4"> <td> <a class="bench-model-link" href="/benchmarks/qwen3-14b-awq/"> Qwen/Qwen3-14B-AWQ </a> </td> <td style="color:rgba(186,188,196,0.58);">INT4-AWQ</td> <td>11,673 MiB</td> <td>12,288</td> <td style="color:#E44C48;">46.1 tok/s</td> <td>98.3% (59/60)</td> <td> <span class="status-tag ref"> 12G-BASE </span> </td> <td> <button class="cmd-copy" type="button" data-copy-cmd="vllm serve Qwen/Qwen3-14B-AWQ --max-model-len 12288 --gpu-memory-utilization 0.94 --enable-auto-tool-choice --tool-call-parser qwen3_json">
+复制参数
+</button> </td> </tr> </tbody> </table> </div> <div class="cloud-slot-bar m-block" style="--d: 195ms;"> <p>
+物理边界说明：Qwen3-14B-AWQ 在 <code>max_model_len</code> 上调至 14,336 时触发 KV Cache 块分配耗尽（CUDA OOM），12,288 为本机 12,227 MiB 稳定上界；参数规模 ≥ 32B 或长上下文需求超出单卡 12GB 物理上限。
+</p> <div class="cloud-slot-links"> <a class="ext-link" href="https://www.runpod.io/console/gpu-cloud" target="_blank" rel="noreferrer noopener">
+[24GB VRAM (RTX 4090 / L4)] RunPod 24GB Serverless / Pod 部署配置参考 ↗ </a><a class="ext-link" href="https://www.autodl.com/" target="_blank" rel="noreferrer noopener">
+[48GB-80GB VRAM (L40S / A100)] AutoDL / SiliconFlow 云端推理容器规格参考 ↗ </a> </div> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="1">
+← 02 // Mooncake 传输引擎  </button> <button class="step-link" type="button" data-jump-stratum="3"> 04 // OpenCBAM 跨源零信任 →
+</button> </div> </template><template id="tpl-stratum-3" data-route="/projects/opencbam-multi-origin-protocol/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/projects/opencbam-multi-origin-protocol/" style="text-decoration:none;">
+URL // /projects/opencbam-multi-origin-protocol/ </a> 
+· 04 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> OpenCBAM 跨源零信任多智能体碳核算协议实现 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 上游仓库：cognizant-ai-lab/neuro-san-studio · PR #377 (Merged) | 隔离拓扑：3 个独立域名源（采购端 / 因子核验端 / 报告签发端） | 隐私审计：API 密钥与采购单价外发字节 = 0 B </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="01--实验背景与零信任约束">01 / 实验背景与零信任约束</h2>
+<p>在欧盟碳边境调节机制（CBAM）跨国供应链碳核算场景中，进口商、上游原材料供应商与第三方排放核验机构分属不同信任域。传统集中式多智能体编排要求各参与方将原始物料清单（BOM）、采购单价与模型凭据上传至同一中心服务器，违背商业机密隔离要求。</p>
+<p>本实验构建运行于三个独立域名源（Cross-Origin）上的协同智能体网络，强制满足以下硬约束：</p>
+<ol>
+<li><strong>凭证零共享</strong>：各域智能体仅持有自身受限凭据，禁止跨源传输任何 API Key 或会话 Cookie；</li>
+<li><strong>商业敏感字段零出域</strong>：供应商原始采购单价、配比权重与客户名单全程驻留本地浏览器上下文，外发敏感字节数严格等于 <code>0 B</code>。</li>
+</ol>
+<h2 id="02--协议桥与核验机制">02 / 协议桥与核验机制</h2>
+<p>系统拆分为三个物理隔离的独立部署站点，彼此仅通过受严格 Schema 约束的跨源只读消息桥通信：</p>
+<ul>
+<li><strong>源 A（上游供应商本地核算台）</strong>：在客户端本地读取非公开生产台账，完成局部工序碳强度聚合，仅向外输出脱敏后的工艺类别代码与核算摘要；</li>
+<li><strong>源 B（CBAM 法定默认因子与异常审计智能体）</strong>：基于公开欧盟过渡期排放因子库对摘要进行上下界合理性校验（偏差超限触发补充质询，但不索取原始财务单价）；</li>
+<li><strong>源 C（合规申报单签发网关）</strong>：汇总核验签名并导出符合规范的结构化 CBAM 通信报表，核心多智能体服务定义已作为独立案例合入 <code>cognizant-ai-lab/neuro-san-studio</code> 主干（<code>PR #377</code>）。</li>
+</ul>
+<h2 id="03--一致性与边界验证">03 / 一致性与边界验证</h2>
+<p>通过三组独立自动化协议一致性测试脚本对线上三个跨源节点进行端到端黑盒抓包审计：在完整走通多轮质询与碳排放报告签发流程的同时，网络层抓包确认所有跨源负载中原始单价与私有密钥泄漏量为 <code>0 B</code>，三组云端验收套件全部 <code>PASS</code>。</p> </div> <div class="manifest-ext-row m-block" style="--d: 175ms;"> <a class="ext-link" href="https://github.com/cognizant-ai-lab/neuro-san-studio/pull/377" target="_blank" rel="noreferrer noopener"> neuro-san-studio PR #377 (Merged) ↗ </a> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="2">
+← 03 // 12GB 显存基准台 </button> <button class="step-link" type="button" data-jump-stratum="4"> 05 // 多智能体共享知识库的单写者约 →
+</button> </div> </template><template id="tpl-stratum-4" data-route="/blog/single-writer-agent-kb-and-stop-rules/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/blog/single-writer-agent-kb-and-stop-rules/" style="text-decoration:none;">
+URL // /blog/single-writer-agent-kb-and-stop-rules/ </a> 
+· 05 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> 多智能体共享知识库的单写者约束与迭代停机准则 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 实验环境：Windows PowerShell + 本地 Obsidian Git 知识库 | 并发主体：多个异构编码智能体会话 + 人工读者 | 核心机制：单写者 CLI 闸门（kb.py）+ 只读手账区 + G1-G4 停机上限 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="01--异常现象多智能体自由写盘引发的元数据腐化">01 / 异常现象：多智能体自由写盘引发的元数据腐化</h2>
+<p>当同一本地 Markdown 仓库被多个编码智能体（跨不同会话或不同模型客户端）直接调用文件写入工具并发维护时，在不足 72 小时内即稳定复现三类结构损坏：</p>
+<ol>
+<li><strong>Frontmatter 模式漂移</strong>：不同会话各自发明日期格式、<code>status</code> 枚举值与嵌套标签，导致基于 YAML 属性构建的 <code>.base</code> 数据库视图解析失败；</li>
+<li><strong>命名冲突与孤立双链</strong>：缺乏前置全局检索约束时，同一主题被重复创建为近似文件名，既有 <code>[[双链]]</code> 悬空断裂；</li>
+<li><strong>人工笔记被静默改写</strong>：智能体在执行“润色整理”时覆盖原始思考草稿，导致第一手排障判断轨迹永久丢失。</li>
+</ol>
+<h2 id="02--处置架构一单写者原子通道kbpy与读写分离">02 / 处置架构一：单写者原子通道（<code>kb.py</code>）与读写分离</h2>
+<p>为消除自由写盘带来的熵增，仓库实施严格的<strong>单写者协议（Single-Writer Gate）</strong>：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>[人工唯一输入区: 00_收件箱/笔记.md (智能体只读，严禁改写)]</span></span>
+<span class="line"><span>                     │</span></span>
+<span class="line"><span>                     ▼ (自动提炼新增段落)</span></span>
+<span class="line"><span>[多会话编码智能体] ──► [tools/kb.py 唯一受控写入 CLI] ──► [10_项目 / 20_知识库 / 30_笔记 / 40_日志 / 50_输出]</span></span>
+<span class="line"><span>                             │</span></span>
+<span class="line"><span>              前置 doctor 体检 → 查重 → 强类型模板落盘 → show 读回 → 复检 doctor (0 errors)</span></span></code></pre>
+<ul>
+<li><strong>剥夺散写权限</strong>：智能体禁止直接手拼 YAML 头或裸写知识库文件，一切新建、追加与状态流转必须经由 <code>python tools/kb.py</code> 执行；</li>
+<li><strong>前后置双重不变量校验</strong>：每次写入前后强制执行 <code>kb.py doctor</code>，任何非法 <code>status</code>、缺失字段或损坏链接均在落盘瞬间阻断；</li>
+<li><strong>人工输入单点隔离</strong>：人工仅编辑单一无格式文件 <code>00_收件箱/笔记.md</code>，智能体只读扫描增量并归档至对应项目或日志，原文不做任何涂改，完整保留原始思维现场；</li>
+<li><strong>跨会话热状态总账（Hub State）</strong>：设立严格限制在 <code>120</code> 行以内的热快照文件《主线协同总账》，原地覆盖盘面状态而非无限向下堆叠聊天流水，实现任意新会话读取单文件即零损接手。</li>
+</ul>
+<h2 id="03--处置架构二对抗无限优化陷阱的硬停机准则">03 / 处置架构二：对抗无限优化陷阱的硬停机准则</h2>
+<p>在大模型辅助开发场景下，生成代码的边际成本极低，极易诱发两类失控行为：<strong>无休止地向系统塞入次要特性（过度消耗时间与 Token）</strong>，或在缺乏客观验收线时草率半途弃坑。</p>
+<p>工程上对每个独立子任务强制实施<strong>启动前上限锁定（Done Definition Lock）</strong>：</p>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>阶段闸门</th><th>约束内容</th><th>触发动作</th></tr></thead><tbody><tr><td><code>G0</code> 立项前</td><td>明确排除清单（明确不做的特性）与最大时间/轮次止损线</td><td>未定上限禁止开新会话写代码</td></tr><tr><td><code>G1</code> 核心闭环</td><td>最小可复现核心指标（如回归单测红转绿、外部抓包 0 泄漏）</td><td>达标前禁止美化次要外围界面</td></tr><tr><td><code>G2</code> 独立验证</td><td>非生成方脚本执行全量测试与构建命令退出码 <code>= 0</code></td><td>禁止依赖人工肉眼“看着差不多”验收</td></tr><tr><td><code>G3</code> 封盘冻结</td><td>全部硬指标勾绿后立即写入封盘快照并冻结代码与样式</td><td>拒绝一切无新增实证收益的“顺手重构”</td></tr></tbody></table>
+<p>实测表明，将“单写者状态协议”与“前置停机上限”结合后，多智能体并行推进多个工程支线时的上下文丢失率与返工损耗显著下降，知识库长期保持 <code>0</code> 校验错误。</p> </div>  <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="3">
+← 04 // OpenCBAM 跨源零信任 </button> <button class="step-link" type="button" data-jump-stratum="5"> 06 // 把 Codex Autore →
+</button> </div> </template><template id="tpl-stratum-5" data-route="/blog/codex-autoresearch-windows-skill/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/blog/codex-autoresearch-windows-skill/" style="text-decoration:none;">
+URL // /blog/codex-autoresearch-windows-skill/ </a> 
+· 06 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> 把 Codex Autoresearch 改造成 Windows 可安装 Skill </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 运行环境：Windows PowerShell / Codex Desktop Skill Runtime | 核心约束：Git 仓库根目录读写强隔离（防止父目录污染）+ 前后台跨会话状态恢复 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="项目背景">项目背景</h2>
+<p>这个项目是我对 Codex Autoresearch 的 Windows 客户端适配与封装。原始思路是让 Codex 能围绕一个可度量目标持续迭代：扫描仓库、定义指标、做一次聚焦修改、机械验证、保留收益或丢弃回退，并把每轮结果记录下来。</p>
+<p>项目仓库：</p>
+<p><a href="https://github.com/yourskenny/codex-autoresearch-windows-skill">codex-autoresearch-windows-skill</a></p>
+<p>它的目标不是再写一个普通脚本，而是把这套自动研究/自动改进流程变成 Windows 上可复制安装、可被 Codex 发现、可在不同项目中复用的 skill。</p>
+<h2 id="它解决了什么问题">它解决了什么问题</h2>
+<p>很多自动化 Agent 项目在 Linux/macOS 环境里跑得比较自然，但迁移到 Windows 桌面端时会遇到一串工程细节：</p>
+<ul>
+<li>PowerShell、<code>cmd</code>、PATHEXT 和可执行 shim 的差异。</li>
+<li>本地 skill 安装目录和 Codex 发现机制。</li>
+<li>前台会话与后台长运行任务之间的上下文恢复。</li>
+<li>运行结果、状态文件、日志和 git 指针应该落在哪里。</li>
+<li>如何避免工具误把父级目录、兄弟仓库或历史 artifacts 当作当前项目上下文。</li>
+</ul>
+<p>这个仓库的核心价值，就是把这些“看起来琐碎但会决定能不能稳定使用”的问题系统化处理掉。</p>
+<h2 id="核心能力">核心能力</h2>
+<p>仓库把 Autoresearch 封装成 <code>$codex-autoresearch</code> 入口。典型流程是：</p>
+<ol>
+<li>扫描目标仓库。</li>
+<li>推导目标、范围、指标、验证命令和保护命令。</li>
+<li>让用户选择前台或后台模式。</li>
+<li>执行一次聚焦改动。</li>
+<li>运行机械验证。</li>
+<li>保留有效改动，丢弃退化改动。</li>
+<li>记录迭代结果。</li>
+<li>重复，直到达到目标或被停止。</li>
+</ol>
+<p>它支持交互式运行、后台运行、状态查询、停止/恢复，以及 <code>codex exec</code> 的非交互自动化路径。</p>
+<h2 id="windows-适配设计">Windows 适配设计</h2>
+<p>安装脚本位于 <code>scripts/install_windows_skill.ps1</code>，会把仓库复制到：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>%USERPROFILE%\.codex\skills\codex-autoresearch</span></span></code></pre>
+<p>同时通过 Python 管理用户级 hooks，让未来的前台/后台会话能够恢复当前 run context。安装后重启 Codex，就可以在任意项目中调用 <code>$codex-autoresearch</code>。</p>
+<p>我在适配时特别关注一个规则：<strong>结果目录必须留在启动上下文里</strong>。如果 Codex 从一个 Git 仓库内启动，默认 workspace root 就是该仓库根目录；如果不是 Git 仓库，则使用当前启动目录。它不应该因为父目录下有其他仓库或旧产物，就悄悄把工作区扩大到更上层。</p>
+<p>这条规则看似小，但对自动化 Agent 很关键。工作区边界一旦模糊，就可能出现错误扫描、错误提交、错误恢复，甚至把不相关项目混进一次迭代。</p>
+<h2 id="工程结构">工程结构</h2>
+<p>仓库主要分成几块：</p>
+<ul>
+<li><code>SKILL.md</code>：Codex 加载的 skill 入口，定义模式、规则和运行协议。</li>
+<li><code>agents/openai.yaml</code>：Codex UI 元数据和默认提示。</li>
+<li><code>references/</code>：前台、后台、debug、fix、security、ship、exec 等模式的流程协议。</li>
+<li><code>scripts/</code>：状态管理、hooks、runtime、workspace、commit gate、health check 等辅助脚本。</li>
+<li><code>tests/</code>：Python 单元测试和 smoke invariant 检查。</li>
+<li><code>docs/</code>：安装、使用示例和操作文档。</li>
+</ul>
+<p>这让 skill 本身不只是一个提示词文件，而是一个带运行时、状态协议、验证逻辑和文档的完整分发包。</p>
+<h2 id="验证方式">验证方式</h2>
+<p>完整测试可以用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><code><span class="line"><span style="color:#E1E4E8">python </span><span style="color:#F97583">-</span><span style="color:#E1E4E8">m unittest discover </span><span style="color:#F97583">-</span><span style="color:#E1E4E8">s tests </span><span style="color:#F97583">-</span><span style="color:#E1E4E8">q</span></span></code></pre>
+<p>hooks 状态可以用：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="powershell"><code><span class="line"><span style="color:#E1E4E8">python .\scripts\autoresearch_hooks_ctl.py status</span></span></code></pre>
+<p>这些测试不是装饰性的。对于这种自动迭代工具来说，状态文件、工作区边界、hooks 恢复、exec artifact 是否保留，都是运行安全的一部分。</p>
+<h2 id="我学到的东西">我学到的东西</h2>
+<p>这次改造让我更明确地意识到，Agent 工程不是“让模型会做事”这么简单。真正难的是让它在复杂本地环境里稳定、可恢复、可审计。</p>
+<p>尤其是长运行任务，必须回答几个问题：</p>
+<ul>
+<li>它现在在哪个仓库里工作？</li>
+<li>它的结果写在哪里？</li>
+<li>它上一次做到哪一步？</li>
+<li>它保留了什么，丢弃了什么？</li>
+<li>它能不能在重启后恢复，而不是重新猜测上下文？</li>
+</ul>
+<p>这些问题如果没有工程协议托底，自动化能力越强，风险反而越高。</p>
+<h2 id="后续计划">后续计划</h2>
+<p>这个仓库目前已经完成 Windows-friendly 的安装和验证路径。后续我希望继续补充：</p>
+<ul>
+<li>更完整的 Windows 使用截图和安装录屏。</li>
+<li>典型项目中的真实运行案例。</li>
+<li>前台/后台模式的对比说明。</li>
+<li>对失败恢复、上下文压缩、长运行日志的更多测试。</li>
+</ul>
+<p>对我来说，这是一个很典型的 AI 工程项目：核心不是模型，而是把一个 Agent 能力变成真实用户能安装、能验证、能长期使用的工具。</p> </div>  <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="4">
+← 05 // 多智能体共享知识库的单写者约 </button> <button class="step-link" type="button" data-jump-stratum="6"> 07 // 本地 GSD 三 Agent →
+</button> </div> </template><template id="tpl-stratum-6" data-route="/blog/local-gsd-three-agent-engineering-retrospective/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/blog/local-gsd-three-agent-engineering-retrospective/" style="text-decoration:none;">
+URL // /blog/local-gsd-three-agent-engineering-retrospective/ </a> 
+· 07 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> 本地 GSD 三 Agent 系统复盘：从能跑到可编排、可观测、可交接 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 编排拓扑：GSD 状态控制面 + Codex 执行域 + Claude 独立复核 + AstrBot MCP 通知 + Phoenix Trace 观测 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="背景">背景</h2>
+<p>我在本地做过一组围绕 GSD 的复杂改造：接入 Codex、Claude Code 和 AstrBot，并尝试让它们一起承担真实软件工程任务。最初的问题不是“哪个模型更强”，而是一个更工程化的问题：多个 agent 都能做事时，谁来维护任务状态，谁来执行，谁来复核，谁来对人汇报？</p>
+<p>如果没有边界，多 Agent 系统很容易变成多个聊天窗口和几段脚本的拼接。它看起来热闹，但任务状态分散、日志不完整、失败不可复盘，也很难长期维护。</p>
+<p>所以我最终选择把 GSD 作为唯一编排控制面，把其他 agent 和服务都收敛到明确职责里。</p>
+<h2 id="最终架构">最终架构</h2>
+<p>系统被拆成五个角色：</p>
+<ul>
+<li>GSD：任务、里程碑、切片和 workflow 的权威控制面。</li>
+<li>Codex：主执行 agent，负责仓库分析、代码修改、测试和文档。</li>
+<li>Claude Code via LiteLLM：独立 review agent，负责第二视角、风险判断和替代路线验证。</li>
+<li>AstrBot：ChatOps agent，负责 QQ/NapCat/IM 方向的状态汇报和人机交互入口。</li>
+<li>Phoenix：trace 可视化界面，用于观察一次工作流里每个 agent 做了什么。</li>
+</ul>
+<p>这个架构里最重要的约束是：AstrBot 不做构建和测试，Claude Code 不替代真实验证，Codex 不把状态私有化，GSD 仍然是任务状态中心。</p>
+<h2 id="astrbot-为什么要通过-mcp-接入">AstrBot 为什么要通过 MCP 接入</h2>
+<p>AstrBot 本身有 WebUI，也有 HTTP API。如果让每个 workflow 脚本直接拼 HTTP 请求，短期能跑，但会让调用方式散落在脚本里。后续要换 session、改鉴权、处理 SSE 或主动消息时，每个脚本都要改。</p>
+<p>所以我写了一个本地 AstrBot MCP bridge，放在 GSD 项目的 <code>.gsd/astrbot-mcp/server.mjs</code>。它把 AstrBot 的稳定接口封装成三个 MCP 工具：</p>
+<ul>
+<li><code>astrbot_chat</code></li>
+<li><code>astrbot_list_sessions</code></li>
+<li><code>astrbot_send_message</code></li>
+</ul>
+<p>这个 bridge 负责处理 API key、请求超时、SSE 文本解析、JSON/纯文本输出兼容和错误摘要。GSD 或其他 MCP client 只需要调用工具，不需要知道 AstrBot 的内部细节。</p>
+<p>这一步的意义是把 AstrBot 从“另一个要特殊处理的服务”变成“GSD 工作流里一个标准工具端点”。</p>
+<h2 id="为什么最后选择-phoenix-做可视化">为什么最后选择 Phoenix 做可视化</h2>
+<p>我曾经试过在 GSD Web 里做自定义 Agents 页面，用来展示多 Agent 工作流。但试点之后，我把这个方向清理掉了，保留 Phoenix 作为正式可视化路径。</p>
+<p>原因很实际：多 Agent 工作流最需要的是可靠 trace，而不是一个临时 UI。Phoenix 已经能按 span、属性、耗时、错误信息组织执行链路，只要工作流把关键步骤写入 OTLP endpoint，就能复盘每个阶段发生了什么。</p>
+<p>我把 trace 属性设计成围绕 agent 和 workflow stage 展开，例如：</p>
+<ul>
+<li><code>agent</code></li>
+<li><code>route</code></li>
+<li><code>role</code></li>
+<li><code>workflow.stage</code></li>
+<li><code>exitCode</code></li>
+<li><code>elapsedMs</code></li>
+</ul>
+<p>这样一次复杂任务可以被拆开看：Codex 做了什么，Claude Code 复核了什么，AstrBot 有没有完成通知，哪个命令失败，失败摘要是什么。</p>
+<h2 id="windows-本地工程问题">Windows 本地工程问题</h2>
+<p>这个项目里很多时间花在了“看起来不核心但会决定能不能用”的地方。</p>
+<p>例如，GSD Web 的源码改动不一定会反映到正在运行的浏览器，因为实际页面可能来自全局 npm 安装下的 packaged standalone chunk。为了让本地 UI 真正中文化，我写了 <code>scripts/patch-gsd-ui-cn.js</code>，直接 patch 当前 served chunk，并通过浏览器实际渲染结果确认。</p>
+<p>再比如，Python runner 在 Windows 上调用 Node 工具时，不能简单执行 <code>npm</code> 或 <code>gsd</code>，需要调用 <code>npm.cmd</code> 和 <code>gsd.cmd</code>。如果 stdout/stderr 没有强制 UTF-8，还会遇到 GBK 编码问题。MCP 工具输出也不能假设全是 JSON，有些返回就是纯文本。</p>
+<p>这些问题不解决，系统就只能在一次临时演示里跑通，不能变成日常可用工具。</p>
+<h2 id="大型仓库试点">大型仓库试点</h2>
+<p>为了避免自欺欺人，我没有只用一个小 demo 验证系统，而是选择了 <code>microsoft/playwright</code> 作为大型仓库试点。</p>
+<p>试点策略是先做基线切片，而不是直接让 agent 改功能。验证内容包括：</p>
+<ol>
+<li>读取贡献说明。</li>
+<li>安装依赖。</li>
+<li>构建。</li>
+<li>TypeScript 检查。</li>
+<li>package lint。</li>
+<li>记录 Windows 特有失败。</li>
+<li>将 Codex、Claude Code 和 AstrBot 的阶段行为写入 Phoenix trace。</li>
+</ol>
+<p>结果是 <code>npm ci --ignore-scripts</code>、<code>npm run build</code>、<code>npm run tsc</code>、<code>npm run lint-packages</code> 都成功了。<code>npm run check-deps</code> 暴露出 Windows 路径归一化问题，生成了类似 <code>../../C:/file/...</code> 的路径；我把它记录为环境问题，而不是把整个试点判定失败。</p>
+<p>这个结论很重要：多 Agent 系统适合先建立项目健康基线，再进入小范围任务。对于大型仓库，第一步不应该是“让 AI 自由发挥”，而应该是让它理解项目的验证边界。</p>
+<h2 id="清理比堆功能更重要">清理比堆功能更重要</h2>
+<p>试点过程中产生过临时 runner、报告、runtime JSON、milestone、GSD Web Agents 页面和额外 MCP 配置。验证完成后，我把这些 trial scaffolding 清理掉，只保留稳定部分：</p>
+<ul>
+<li>AstrBot MCP bridge</li>
+<li><code>.gsd/mcp.json</code> 中的 <code>astrbot-api</code></li>
+<li>Phoenix 可视化路径</li>
+<li>中文操作手册</li>
+<li>必要的 GSD workflow MCP 配置</li>
+</ul>
+<p>这一步对长期维护很关键。Agent 项目很容易越试越乱，每次试点都留下一组脚本和页面，最后没有人知道哪条路径才是主线。清理后的仓库表达了一个明确事实：Phoenix 是正式 trace 界面，AstrBot 是 ChatOps 工具，GSD 是控制面。</p>
+<h2 id="文档化交付">文档化交付</h2>
+<p>我最后写了一份中文操作手册，内容不是架构介绍，而是操作者真的会用到的流程：</p>
+<ul>
+<li>如何启动 AstrBot 栈。</li>
+<li>如何启动 Phoenix。</li>
+<li>如何检查 GSD 模型路由。</li>
+<li>如何验证 Codex 和 Claude Code 路线。</li>
+<li>如何验证 AstrBot HTTP API。</li>
+<li>如何验证 AstrBot MCP 工具。</li>
+<li>如何在 Phoenix 中观察 trace。</li>
+<li>常见故障怎么处理。</li>
+</ul>
+<p>这份文档的价值在于把本地复杂改造变成可交接系统。未来即使忘记某个细节，也可以按手册恢复。</p>
+<h2 id="复盘">复盘</h2>
+<p>这次改造让我对多 Agent 系统有了一个更清晰的判断：真正难的不是“接入更多 agent”，而是让每个 agent 有清楚的责任边界，并且让整个系统有统一状态、统一工具入口、统一可观测路径和统一操作文档。</p>
+<p>如果要总结这套系统的工程价值，我会写成一句话：</p>
+<blockquote>
+<p>在 Windows 本地将 GSD 改造成统一多 Agent 编排控制面，接入 Codex、Claude Code/LiteLLM、AstrBot 与 Phoenix，完成 MCP 桥接、ChatOps 通知、trace 可观测、中文操作手册、大型仓库可行性验证和试点清理。</p>
+</blockquote>
+<p>这不是一个单点功能，而是一套把 Agent 能力推进到真实工程环境里的基础设施。</p> </div>  <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="5">
+← 06 // 把 Codex Autore </button> <button class="step-link" type="button" data-jump-stratum="7"> 08 // LCFC NL2SQL 智能 →
+</button> </div> </template><template id="tpl-stratum-7" data-route="/projects/lcfc-nl2sql-intelligent-query/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/projects/lcfc-nl2sql-intelligent-query/" style="text-decoration:none;">
+URL // /projects/lcfc-nl2sql-intelligent-query/ </a> 
+· 08 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> LCFC NL2SQL 智能问数系统 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 场景约束：制造业异构数据问答 | 校验链路：Schema Linker → 结构化 IR → SQL Compiler → 只读护栏与结果契约校验 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="项目背景">项目背景</h2>
+<p>这是一个面向制造业场景的 NL2SQL 智能问数竞赛项目。目标不是把公开题写成固定模板，而是把自然语言问题转成可执行 SQL，并输出可信结果、解释和洞察。</p>
+<p>我把它作为受控 AI 工程项目来做：模型可以参与候选生成，但不能直接绕过 schema 检索、结构化 IR、SQL guardrails、执行校验和结果契约。</p>
+<h2 id="我的工作">我的工作</h2>
+<ul>
+<li>独立搭建受控 NL2SQL 工程框架，避免直接依赖裸 LLM 生成 SQL。</li>
+<li>设计自然语言解析、schema 检索、join path、结构化 IR、SQL compiler、语义检查和结果检查链路。</li>
+<li>建立公开题、近邻扰动和 hidden-like benchmark，用于判断系统是否具备泛化能力。</li>
+<li>维护能力地图、实验报告、提交包构建脚本和本地验证命令。</li>
+</ul>
+<h2 id="方法与实现">方法与实现</h2>
+<p>项目的核心链路是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="text"><code><span class="line"><span>自然语言问题</span></span>
+<span class="line"><span>  -> deterministic / LLM-assisted IR candidate</span></span>
+<span class="line"><span>  -> schema linker + SQL guardrails</span></span>
+<span class="line"><span>  -> controlled SQL compiler</span></span>
+<span class="line"><span>  -> SQLite execution + result contract</span></span>
+<span class="line"><span>  -> truthfulness gate + benchmark feedback</span></span></code></pre>
+<p>这个设计把不可控的“模型一次性写 SQL”拆成多个可验证环节。每一步都要留下失败原因：是 schema miss、catalog miss、join path 不支持、compiler 不能表达，还是结果契约不匹配。</p>
+<h2 id="公开边界">公开边界</h2>
+<p>比赛结果尚未公布，所以这里只写“独立开发/参赛项目/结果待公布”。不公开未发布分数、隐藏数据、提交包、平台账号、key 文件或原始题面细节。</p>
+<h2 id="复盘">复盘</h2>
+<p>这个项目最适合展示我对 AI Agent 工程的判断：真正可靠的系统不是让模型自由发挥，而是给模型一个受控的结构化出口，再用执行结果、语义契约和 benchmark 把输出收回来。</p> </div> <div class="manifest-ext-row m-block" style="--d: 175ms;"> <a class="ext-link" href="https://github.com/yourskenny/lcfc-nl2sql" target="_blank" rel="noreferrer noopener"> GitHub </a> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="6">
+← 07 // 本地 GSD 三 Agent </button> <button class="step-link" type="button" data-jump-stratum="8"> 09 // Secure Code Fi →
+</button> </div> </template><template id="tpl-stratum-8" data-route="/projects/secure-code-fix-agent/" data-wide="false"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/projects/secure-code-fix-agent/" style="text-decoration:none;">
+URL // /projects/secure-code-fix-agent/ </a> 
+· 09 </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> Secure Code Fix Agent 安全代码修复工作流 </h1>  <div class="manifest-spec m-block" style="--d: 85ms;"> 架构边界：Docker 容器隔离验证 + 自动测试反馈循环 + Human-in-the-loop 人工确认门控 </div> <div class="clinical-prose m-block" style="--d: 130ms;"> <h2 id="项目简介">项目简介</h2>
+<p>该项目是一个基于 Dify 工作流架构的安全代码修复 Agent 原型，目标是让自动化代码修复过程更可控、更安全。</p>
+<h2 id="技术栈">技术栈</h2>
+<ul>
+<li>Dify Workflow</li>
+<li>OpenAPI 工具接口</li>
+<li>Docker 沙箱</li>
+<li>自动测试反馈循环</li>
+<li>Human-in-the-loop 审批</li>
+</ul>
+<h2 id="我的工作">我的工作</h2>
+<p>我完成了核心设计文档，规划了从 Issue 分析、修复迭代、测试反馈到人工确认的完整工作流。</p>
+<h2 id="方法与实现">方法与实现</h2>
+<p>工作流采用 Start -> LLM Analysis -> Iteration Fix Loop -> Human Confirm -> End 的结构。敏感的文件读写和代码执行封装为安全沙箱工具，避免 Agent 直接操作宿主机。</p>
+<h2 id="难点与解决">难点与解决</h2>
+<p>自动修复代码的风险在于误改、越权执行和不可审计。项目通过 Docker 隔离、最大重试次数和提交前人工确认降低风险。</p>
+<h2 id="复盘">复盘</h2>
+<p>这个项目适合展示你对 Agent 安全边界的理解。后续可以补充一个最小可运行 demo 和修复前后测试结果。</p> </div>  <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="7">
+← 08 // LCFC NL2SQL 智能 </button> <button class="step-link" type="button" data-jump-stratum="9"> SED // 历史沉积 [29] →
+</button> </div> </template><template id="tpl-stratum-9" data-route="/archive/" data-wide="true"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <a class="manifest-url" href="/archive/" style="text-decoration:none;">
+URL // /archive/ </a> 
+· SED </span> <button class="release-btn" type="button" data-close-manifest>
+[× 收起返回黑夜 · ESC]
+</button> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> 历史沉积记录（本科课程实验、早期试标与研究原型） </h1> <div class="manifest-spec m-block" style="--d: 85ms;">
+归档范围：29 项本科阶段课程实验、早期面试试标交付与独立研究原型。<br>
+兼容策略：全部保留原始静态路由（<code>/projects/*</code>, <code>/blog/*</code>, <code>/courses/</code>, <code>/interview/</code>）及公开演示附件（<code>/demos/*</code>, <code>/dlc</code>, <code>/dsp</code>），沉降于底层封存。
+</div> <div class="sed-grid m-block" style="--d: 130ms;"> <a class="sed-card" href="/projects/match3-interview-demo/"> <div class="sed-card-top"> <span class="sed-card-title">重庆益之趣三消关卡 Demo</span> <span class="sed-card-cat">面试项目</span> </div> <p class="sed-card-note">短周期面试交付：把目标收集型三消参考素材拆成可运行的多关卡 Demo，覆盖关卡选择、三关难度序列、9 x 9 棋盘、行李箱 HP 目标、交换回退、匹配结算、特殊棋子、通关续关、游戏内按钮层、测试和录屏验收。</p> </a><a class="sed-card" href="/projects/ai-pr-review-assistant/"> <div class="sed-card-top"> <span class="sed-card-title">AI PR Review Assistant</span> <span class="sed-card-cat">竞赛项目</span> </div> <p class="sed-card-note">面向 GitHub Pull Request 的 AI 代码评审工具，先解析 PR metadata 和 diff，再绑定新增行证据、运行低噪声规则、控制上下文预算并输出 Markdown / JSON / SARIF 报告。</p> </a><a class="sed-card" href="/projects/ccf-origin-uni-2026/"> <div class="sed-card-top"> <span class="sed-card-title">CCF Origin Uni 2026 本源杯</span> <span class="sed-card-cat">竞赛项目</span> </div> <p class="sed-card-note">2026 年度 CCF 量子计算编程挑战赛（本源杯）三等奖经历，非主导参与第三题 VQNet 训练、测试入口、实验记录和模型变体整理。</p> </a><a class="sed-card" href="/projects/echogrid-minigame/"> <div class="sed-card-top"> <span class="sed-card-title">EchoGrid 网易游戏 MiniGame</span> <span class="sed-card-cat">竞赛项目</span> </div> <p class="sed-card-note">面向 2026 网易游戏 MiniGame 高校挑战赛的独立开发项目，围绕核心玩法、交互反馈、关卡体验和提交材料完成从原型到可提交版本的闭环。</p> </a><a class="sed-card" href="/projects/marketing-agent-workbench/"> <div class="sed-card-top"> <span class="sed-card-title">商贸大模型营销智能体</span> <span class="sed-card-cat">研究原型</span> </div> <p class="sed-card-note">面向商贸场景的企业级营销智能体原型，围绕活动策略、目标人群、选品规则、ROI/参与度预测、上下文管理和工作流编排拆解 Agent 能力边界。</p> </a><a class="sed-card" href="/blog/kaiwu-sweeper-ppo-agent-retrospective/"> <div class="sed-card-top"> <span class="sed-card-title">开物扫雷 PPO 智能体项目复盘</span> <span class="sed-card-cat">项目复盘</span> </div> <p class="sed-card-note">腾讯开悟清扫大作战项目已经完成并跑通全流程：PPO 智能体、GRUSentry、BFS 路径规划、guardrail、A/B 双线、地图恢复和隐藏图评估都留下了工程证据。</p> </a><a class="sed-card" href="/blog/yolo-fd-local-reproduction-research/"> <div class="sed-card-top"> <span class="sed-card-title">YOLO-FD 病鱼检测与分割的本地复现、实验和论文整理</span> <span class="sed-card-cat">项目复盘</span> </div> <p class="sed-card-note">一次完整的病鱼检测与分割复现实验：环境适配、推理验证、阈值扫描、消融、ONNX 部署、论文材料和停止规则都留下了证据。</p> </a><a class="sed-card" href="/projects/t3-agent-rubric-delivery/"> <div class="sed-card-top"> <span class="sed-card-title">T3-Agent Rubric 试标交付包</span> <span class="sed-card-cat">面试项目</span> </div> <p class="sed-card-note">面试试标项目：把代码类 Agent 任务拆成规则理解、先做题、答案台账、rubric 原子化、自检清单和提交包装的一套可复核交付流程。</p> </a><a class="sed-card" href="/projects/yahaha-agent-arcade/"> <div class="sed-card-top"> <span class="sed-card-title">YAHAHA Agent Arcade</span> <span class="sed-card-cat">面试项目</span> </div> <p class="sed-card-note">三天面试 MVP：从 creator prompt 到 Agent 生成 playable bundle，再到对象存储、预览、发布、公开游玩、remix 和 creator dashboard 的完整闭环。</p> </a><a class="sed-card" href="/blog/junior-spring-exam-review-workflow/"> <div class="sed-card-top"> <span class="sed-card-title">从聊天式复习到可追踪复习工作流</span> <span class="sed-card-cat">项目复盘</span> </div> <p class="sed-card-note">把临时聊天式复习整理成课程目录、模块优先级、进度 tracker、错题台账、方法卡和交接记录的一套可复用学习工作流。</p> </a><a class="sed-card" href="/projects/course-archive-computer-vision/"> <div class="sed-card-top"> <span class="sed-card-title">计算机视觉课程实验归档</span> <span class="sed-card-cat">课程归档</span> </div> <p class="sed-card-note">覆盖 ResNet 图像分类、U-Net 医学图像分割、DeepPose/HRNet 姿态估计、C3D 动作识别，以及 YOLO26n 轻量目标检测结课实验。</p> </a><a class="sed-card" href="/blog/computer-vision-course-lab-retrospective/"> <div class="sed-card-top"> <span class="sed-card-title">计算机视觉课程总复盘：从分类、分割到检测与视频理解</span> <span class="sed-card-cat">项目复盘</span> </div> <p class="sed-card-note">把四个计算机视觉实验和一个 YOLO 结课报告实验抽象成一条能力路径：数据处理、模型结构、评估指标、GPU 训练、失败样本诊断和作品集叙事。</p> </a><a class="sed-card" href="/blog/course-agent-pre-ingestion-abstraction/"> <div class="sed-card-top"> <span class="sed-card-title">课程智能体的第二次工程迭代：把往届材料变成可入库的方法论</span> <span class="sed-card-cat">AI 工程实践</span> </div> <p class="sed-card-note">基于 R 语言课程智能体和 standardized-agent-workflow 的新一轮更新，复盘如何把往届学生报告从不可直接开放的原始材料，处理成可审核、可上传、可测试的抽象知识。</p> </a><a class="sed-card" href="/projects/standardized-agent-workflow/"> <div class="sed-card-top"> <span class="sed-card-title">标准化智能体工作流模板</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">从课程智能体实践中抽象出一套可复用的 Agent 项目模板，覆盖知识库治理、行为协议、发布清单、回归测试和持续维护流程，让 RAG/知识库型智能体从一次性搭建变成可交接、可迁移的工程资产。</p> </a><a class="sed-card" href="/blog/from-course-agent-to-standardized-agent-workflow/"> <div class="sed-card-top"> <span class="sed-card-title">从课程智能体到标准化 Agent 工作流：一次模板化复盘</span> <span class="sed-card-cat">AI 工程实践</span> </div> <p class="sed-card-note">把一次课程智能体实践抽象成可复用模板的复盘：为什么知识库边界、行为协议、发布清单、回归测试和维护记录，比单次 prompt 调优更重要。</p> </a><a class="sed-card" href="/projects/local-gsd-three-agent-orchestration/"> <div class="sed-card-top"> <span class="sed-card-title">本地 GSD 三 Agent 编排系统</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">在 Windows 本地把 GSD 改造成统一多 Agent 控制面，接入 Codex、Claude Code/LiteLLM、AstrBot 与 Phoenix，完成 MCP 桥接、ChatOps 通知、trace 可视化和大型仓库可行性验证。</p> </a><a class="sed-card" href="/projects/course-archive-digital-logic/"> <div class="sed-card-top"> <span class="sed-card-title">数字逻辑与计算机组成课程任务归档</span> <span class="sed-card-cat">课程归档</span> </div> <p class="sed-card-note">包含 Verilog 组合逻辑、计数器、序列检测器、触发器转换、七段数码管显示和 CPU 互认/加分任务。</p> </a><a class="sed-card" href="/projects/r-social-science-prototypes/"> <div class="sed-card-top"> <span class="sed-card-title">R 语言数据分析与计算社会科学研究原型</span> <span class="sed-card-cat">研究原型</span> </div> <p class="sed-card-note">用 R 组织课程与研究实践，覆盖财富分配 LSTM 预测、政治经济学文本量化、随机森林和 CORD-19 NLP 教学示范。</p> </a><a class="sed-card" href="/projects/unitree-robot-dog-control/"> <div class="sed-card-top"> <span class="sed-card-title">Unitree 机器狗自主导航与手势控制实践</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">围绕 Unitree 机器狗完成开发环境、运动控制、避障数据获取、路径规划、自主导航和手势识别控制的实践集合。</p> </a><a class="sed-card" href="/projects/industrial-feo-prediction/"> <div class="sed-card-top"> <span class="sed-card-title">烧结矿 FeO 含量智能预测系统</span> <span class="sed-card-cat">实习项目</span> </div> <p class="sed-card-note">面向钢铁冶金场景的工业多模态预测系统，融合机尾断面图像、红外温度场和工艺参数，用于 FeO 含量预测与质量评估。</p> </a><a class="sed-card" href="/projects/course-archive-dsp/"> <div class="sed-card-top"> <span class="sed-card-title">数字信号处理课程归档</span> <span class="sed-card-cat">课程归档</span> </div> <p class="sed-card-note">基于 MATLAB 的数字信号处理课程练习与总结，覆盖滤波、频域分析、课件整理和作业材料。</p> </a><a class="sed-card" href="/projects/scp-agent-generation-pipeline/"> <div class="sed-card-top"> <span class="sed-card-title">SCP 专家 Agent 与生成管线</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">围绕 SCP 中文维基构建离线知识库、RAG 检索、Function Calling、自主爬取和内容生成的专家智能体。</p> </a><a class="sed-card" href="/projects/mini-transformer-language-modeling/"> <div class="sed-card-top"> <span class="sed-card-title">从 Bigram 到 GPT-2 的语言模型实验</span> <span class="sed-card-cat">研究原型</span> </div> <p class="sed-card-note">智能计算系统课程实验中，从 Bigram、自注意力、Mini-Transformer 到 GPT-2 逐步实现和分析语言模型。</p> </a><a class="sed-card" href="/projects/lumina-visual-assistant/"> <div class="sed-card-top"> <span class="sed-card-title">Lumina 视障辅助与避障导航智能体</span> <span class="sed-card-cat">竞赛项目</span> </div> <p class="sed-card-note">面向视障人群的端云协同多模态智能体，结合 YOLOv8、Qwen-VL、语音交互、位置服务和安全反馈仲裁。</p> </a><a class="sed-card" href="/projects/deduction-game-paradigm/"> <div class="sed-card-top"> <span class="sed-card-title">推理解密游戏开发范式</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">将推理解密游戏拆分为数据驱动播放器与可视化编辑器，用 JSON 剧本配置驱动终端式解谜体验。</p> </a><a class="sed-card" href="/projects/reinforcement-learning-card-agents/"> <div class="sed-card-top"> <span class="sed-card-title">卡牌游戏强化学习与搜索优化实验</span> <span class="sed-card-cat">研究原型</span> </div> <p class="sed-card-note">围绕一回合击杀和德州扑克场景，尝试 DQN、模仿学习、遗传算法、Beam Search、Self-play 和 NFSP 等方法。</p> </a><a class="sed-card" href="/projects/course-archive-voyah-practice/"> <div class="sed-card-top"> <span class="sed-card-title">车载与自动化测试实践归档</span> <span class="sed-card-cat">课程归档</span> </div> <p class="sed-card-note">包含 AI 氛围灯 Coze 工作流、Android 自动化测试框架、测试用例生成器等实习/课程实践材料。</p> </a><a class="sed-card" href="/projects/gtd-ai-task-management/"> <div class="sed-card-top"> <span class="sed-card-title">GTD Pro：AI 增强个人时间管理系统</span> <span class="sed-card-cat">独立项目</span> </div> <p class="sed-card-note">基于 Capture -&gt; Organize -&gt; Engage 工作流的 AI 时间管理系统，包含 FastAPI 后端、React 前端和 LLM 辅助整理能力。</p> </a><a class="sed-card" href="/projects/course-archive-data-structure/"> <div class="sed-card-top"> <span class="sed-card-title">数据结构 C++ 练习归档</span> <span class="sed-card-cat">课程归档</span> </div> <p class="sed-card-note">包含链表、栈、队列、字符串、数组递归、课程实验、作业和考试题的 C++ 实现集合。</p> </a> </div> <div class="manifest-footer-nav m-block" style="--d: 210ms;"> <button class="step-link" type="button" data-jump-stratum="8">
+← 09 // Secure Code Fi </button> <span></span> </div> </template> <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BFFVtdyc.js"></script> </body> </html>

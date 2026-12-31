@@ -1,0 +1,50 @@
+<!DOCTYPE html><html lang="zh-CN"> <head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><title>vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复 | yourskenny</title><link rel="canonical" href="https://yourskenny.top/projects/vllm-kv-offload-and-glm-warmup/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><meta name="description" content="vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过"><meta property="og:type" content="website"><meta property="og:title" content="vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复 | yourskenny"><meta property="og:description" content="vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过"><meta property="og:url" content="https://yourskenny.top/projects/vllm-kv-offload-and-glm-warmup/"><meta property="og:image" content="https://yourskenny.top/og-image.svg"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复 | yourskenny"><meta name="twitter:description" content="vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过"><meta name="twitter:image" content="https://yourskenny.top/og-image.svg"><link rel="stylesheet" href="/_astro/BaseLayout.BcZda0Ie.css"></head> <body class="standalone-page"> <canvas id="void-canvas" aria-hidden="true"></canvas> <!-- Four-Corner Unified Darkroom Viewfinder Frame --> <header class="corner corner-tl"> <a class="brand-stamp" href="/">YOURSKENNY // 苗嘉木</a> <div class="brand-sub">WHU → YOFC · RTX 5070 Ti (12G)</div> </header> <div class="corner corner-tr"> <button id="audio-btn" class="audio-toggle" type="button">声场 : 关</button> <input id="audio-vol" class="audio-vol" type="range" min="15" max="100" value="80" title="声场增益调节" aria-label="声场增益调节"> </div> <footer class="corner corner-bl"> <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GITHUB</a> <a href="/benchmarks/">12GB-BENCH</a> <a href="/archive/">ARCHIVE</a> <a href="/faust/">FAUST</a>  </footer> <nav class="corner corner-br" aria-label="返回原点"> <div class="depth-ticks"> <a href="/" class="d-tick active">← 原点空间</a> </div> </nav>  <main class="standalone-shell"> <article class="manifest-sheet"> <div class="manifest-bar m-block" style="--d: 0ms;"> <span> <span class="manifest-url">URL // /projects/vllm-kv-offload-and-glm-warmup/</span> ·  PATCH // vLLM </span> <a class="release-btn" href="/">[← 返回原点深潜]</a> </div> <h1 class="manifest-title m-block" style="--d: 45ms;"> vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复 </h1> <p class="manifest-lead m-block" style="--d: 70ms;"> vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过 </p> <div class="manifest-spec m-block" style="--d: 95ms;"> 目标仓库：vllm-project/vllm (HEAD 82a15d0) | 测试硬件：WSL2 Ubuntu 24.04 · RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120) | 回归验证：221 项 KV Offload 单元回归 + 6 项独立子进程隔离启动单测通过  <br>
+关键词：vLLM · KV Cache Offload · CUDA · Cold Start · AI Infra </div> <div class="manifest-ext-row m-block" style="--d: 120ms;"> <a class="ext-link" href="https://github.com/vllm-project/vllm/pull/79155" target="_blank" rel="noreferrer noopener"> GitHub PR #79155 (KV Offload) ↗ </a><a class="ext-link" href="https://github.com/vllm-project/vllm/pull/79156" target="_blank" rel="noreferrer noopener"> GitHub PR #79156 (GLM Warmup Gate) ↗ </a> </div> <div class="clinical-prose m-block" style="--d: 145ms;"> <h2 id="01--异常观测-a--分级-kv-卸载-p2p-拉取死锁pr-79155">01 / 异常观测 A — 分级 KV 卸载 P2P 拉取死锁（PR #79155）</h2>
+<p>在 <code>vLLM</code> 分级 KV Cache 卸载管理器（<code>TieringOffloadingManager</code>）中，当异步提升（inflight promotion）正在落地至主层（primary tier）的块同时被请求级提示（如 <code>cpu.invalidate</code>）标记为失效（<code>invalidated</code>）时，<code>lookup</code> 主路径能够拒绝失效块，但辅助判定函数 <code>_is_landing</code> 未检查主层当前驻留状态与 <code>invalidated</code> 标记。</p>
+<p>该遗漏导致后续查询误判该块仍处于有效异步落地流程，持续挂起等待一个已被作废的传输任务，在分布式/P2P KV 拉取路径上引发流式请求阻塞直至超时。</p>
+<h3 id="处置与回归单测">处置与回归单测</h3>
+<p>在 <code>_is_landing</code> 中补齐主层块存在性与非失效守卫，确保失效块立即降级回源或触发重算。针对 <code>TieringOffloadingManager</code> 新增并发 <code>inflight + invalidate</code> 边界回归用例，全部 <code>221</code> 项 KV Offload 相关单元测试通过。</p>
+<h2 id="02--异常观测-b--非-glm-模型冷启动无条件重型导入pr-79156">02 / 异常观测 B — 非 GLM 模型冷启动无条件重型导入（PR #79156）</h2>
+<p>在本地 <code>WSL2 + RTX 5070 Ti (12,227 MiB)</code> 最小化 CUDA 环境启动 <code>Qwen/Qwen3-0.6B</code> 时观测到两项异常：</p>
+<ol>
+<li>若环境未安装可选第三方包 <code>cutlass</code>，<code>vllm serve</code> 在 <code>GPUWorker.kernel_warmup()</code> 阶段直接抛出 <code>ModuleNotFoundError</code> 并终止进程；</li>
+<li>安装可选依赖后，非 GLM 架构模型的冷启动耗时较基线增加 <code>6.77 s</code>（由 <code>31.37 s</code> 升至 <code>38.14 s</code>）。</li>
+</ol>
+<h3 id="根因定位">根因定位</h3>
+<p>上游提交 <code>#77220</code> 在 <code>gpu_worker.kernel_warmup()</code> 中新增了对 <code>glm_loop_prefill_warmup()</code> 的无条件导入与调用。无论当前加载模型是否为 <code>GLM-5.4</code> 架构，均强制加载 <code>3,375</code> 行的 <code>GlmLoopAttention</code> 模块及其顶层 <code>cutlass</code> 依赖。对比同文件内的 <code>minimax_m3</code> 预热实现，后者已通过 <code>sys.modules</code> 驻留检查规避跨架构导入开销，而 <code>glm_loop</code> 路径遗漏了同一门控。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto;" tabindex="0" data-language="diff"><code><span class="line"><span style="color:#FDAEB7"><span style="user-select: none;">-</span> from vllm.model_executor.layers.attention.glm_loop import glm_loop_prefill_warmup</span></span>
+<span class="line"><span style="color:#FDAEB7"><span style="user-select: none;">-</span> glm_loop_prefill_warmup()</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span> glm_loop_mod = sys.modules.get("vllm.model_executor.layers.attention.glm_loop")</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span> if glm_loop_mod is not None:</span></span>
+<span class="line"><span style="color:#85E89D"><span style="user-select: none;">+</span>     glm_loop_mod.glm_loop_prefill_warmup()</span></span></code></pre>
+<h3 id="实测前后对比">实测前后对比</h3>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+<table><thead><tr><th>对照项</th><th>修复前 (<code>HEAD 82a15d0</code>)</th><th>修复后 (<code>PR #79156</code>)</th><th>变化量 (<code>Δ</code>)</th></tr></thead><tbody><tr><td>最小环境（无 <code>cutlass</code>）启动 <code>Qwen3-0.6B</code></td><td><code>ModuleNotFoundError</code> 崩溃</td><td>正常启动并完成预热</td><td>消除非必要硬依赖</td></tr><tr><td><code>RTX 5070 Ti</code> 冷启动总耗时（<code>Qwen3-0.6B</code>）</td><td><code>38.14 s</code></td><td><code>31.37 s</code></td><td><code>-6.77 s (-17.8%)</code></td></tr><tr><td>子进程模块隔离单测（<code>sys.modules</code> 污染检查）</td><td>失败（强行载入 <code>glm_loop</code>）</td><td><code>6 / 6</code> 通过</td><td>零跨架构模块驻留</td></tr></tbody></table> </div> </article> </main>  <script type="module" src="/_astro/BaseLayout.astro_astro_type_script_index_0_lang.BFFVtdyc.js"></script> </body> </html>
