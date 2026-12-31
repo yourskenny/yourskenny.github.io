@@ -14,11 +14,11 @@ const { post } = Astro.props;
 const { Content } = await render(post);
 const specText =
   post.data.spec ??
-  `分类：${post.data.category} | 记录日期：${post.data.date.toISOString().slice(0, 10)}`;
+  `专栏分类：${post.data.category} | 发布日期：${post.data.date.toISOString().slice(0, 10)}`;
 ---
 
 <BaseLayout
-  title={`${post.data.title} | yourskenny`}
+  title={`${post.data.title} | 技术文章 · 苗嘉木`}
   description={post.data.description}
   type="article"
   noindex={post.data.hidden}
@@ -27,10 +27,10 @@ const specText =
     <article class="manifest-sheet">
       <div class="manifest-bar m-block" style="--d: 0ms;">
         <span>
-          <span class="manifest-url">URL // /blog/{post.id}/</span> ·{" "}
-          {post.data.code ?? post.data.category}
+          <span class="manifest-url">{post.data.category}</span> ·{" "}
+          {post.data.date.toISOString().slice(0, 10)}
         </span>
-        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+        <a class="release-btn" href="/#articles">← 返回技术文章区</a>
       </div>
 
       <h1 class="manifest-title m-block" style="--d: 45ms;">

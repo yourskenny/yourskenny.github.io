@@ -1,14 +1,13 @@
 /* ==========================================================================
- * SCP-3001 "RED REALITY" RUNTIME ENGINE (WebGL + Generative Audio + Z-Chamber)
- * - Solitary 640nm Red Recording LED PSF (<0.08ms/frame, 0 stripes/patterns)
+ * SCP-3001 "RED REALITY" PERSISTENT RUNTIME (WebGL + Tape Audio + Foley + Tools)
+ * - Compatible with Astro <ClientRouter /> (transition:persist across pages)
+ * - Solitary 640nm Red Recording LED in upper dark sky (<0.08ms/frame)
  * - Disintegrating Dream-Pop Tape Soundscape (-14 LUFS calibrated)
- * - Universal Proximate Two-Stage LSS Mechanical Latch Foley (foleyBus)
- * - Continuous 3D Z-Depth Camera + Meridian Mode + PushState In-Situ Reader
+ * - Proximate Two-Stage Mechanical Switch Foley (foleyBus) on all clickables
+ * - Interactive 12GB Benchmark Search / Quant / VRAM Filter & Copy Tool
  * ========================================================================== */
 
-let activeManifestIdx = null;
-let layoutMode = "z";
-let isStandalonePage = false;
+let isSubRoute = false;
 
 export const SoundField = (() => {
   let ctx = null;
@@ -80,12 +79,8 @@ export const SoundField = (() => {
     return buf;
   }
 
-  function isReadingMode() {
-    return isStandalonePage || activeManifestIdx !== null;
-  }
-
   function currentTargetMaster() {
-    const readingScale = isReadingMode() ? 0.65 : 1.0;
+    const readingScale = isSubRoute ? 0.68 : 1.0;
     return userVol * 0.95 * readingScale;
   }
 
@@ -310,11 +305,11 @@ export const SoundField = (() => {
       bOvertone.stop(bellOnset + 3.8);
     }
 
-    const baseWait = isReadingMode() ? 13000 : 8200;
+    const baseWait = isSubRoute ? 12500 : 8200;
     chordTimer = setTimeout(playTapeChord, baseWait + Math.random() * 3000);
   }
 
-  function latchClick(opening = true, forcePlay = false, softScale = 1.0) {
+  function latchClick(opening = true, forcePlay = false) {
     if (!ctx || (!enabled && !forcePlay) || document.hidden) return;
     const nowPerf = performance.now();
     if (nowPerf - lastLatchMs < 28) return;
@@ -329,7 +324,7 @@ export const SoundField = (() => {
     snapBP.frequency.value = opening ? 1950 : 1480;
     snapBP.Q.value = 1.15;
     const snapG = ctx.createGain();
-    snapG.gain.setValueAtTime(0.72 * softScale, now);
+    snapG.gain.setValueAtTime(0.72, now);
     snapG.gain.exponentialRampToValueAtTime(0.001, now + 0.019);
     snapSrc.connect(snapBP);
     snapBP.connect(snapG);
@@ -341,7 +336,7 @@ export const SoundField = (() => {
     edgeOsc.type = "triangle";
     edgeOsc.frequency.setValueAtTime(opening ? 920 : 680, now);
     edgeOsc.frequency.exponentialRampToValueAtTime(opening ? 360 : 240, now + 0.014);
-    edgeG.gain.setValueAtTime(0.42 * softScale, now);
+    edgeG.gain.setValueAtTime(0.42, now);
     edgeG.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
     edgeOsc.connect(edgeG);
     edgeG.connect(foleyBus);
@@ -354,7 +349,7 @@ export const SoundField = (() => {
     bodyOsc.type = "triangle";
     bodyOsc.frequency.setValueAtTime(opening ? 410 : 320, t2);
     bodyOsc.frequency.exponentialRampToValueAtTime(opening ? 175 : 132, t2 + 0.036);
-    bodyG.gain.setValueAtTime(0.54 * softScale, t2);
+    bodyG.gain.setValueAtTime(0.54, t2);
     bodyG.gain.exponentialRampToValueAtTime(0.001, t2 + 0.044);
     bodyOsc.connect(bodyG);
     bodyG.connect(foleyBus);
@@ -366,7 +361,7 @@ export const SoundField = (() => {
     catchBP.frequency.value = opening ? 1280 : 980;
     catchBP.Q.value = 1.3;
     const catchG = ctx.createGain();
-    catchG.gain.setValueAtTime(0.32 * softScale, t2);
+    catchG.gain.setValueAtTime(0.32, t2);
     catchG.gain.exponentialRampToValueAtTime(0.001, t2 + 0.016);
     catchSrc.connect(catchBP);
     catchBP.connect(catchG);
@@ -380,30 +375,6 @@ export const SoundField = (() => {
 
     bodyOsc.start(t2);
     bodyOsc.stop(t2 + 0.050);
-  }
-
-  function depthSwell(goingDeep = true) {
-    if (!ctx || !enabled || document.hidden) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const lp = ctx.createBiquadFilter();
-    const g = ctx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(goingDeep ? 196.0 : 130.81, now);
-    osc.frequency.exponentialRampToValueAtTime(goingDeep ? 110.0 : 174.61, now + 0.46);
-    lp.type = "lowpass";
-    lp.frequency.value = 520;
-
-    g.gain.setValueAtTime(0.0001, now);
-    g.gain.linearRampToValueAtTime(0.11, now + 0.08);
-    g.gain.exponentialRampToValueAtTime(0.0001, now + 0.52);
-
-    osc.connect(lp);
-    lp.connect(g);
-    g.connect(wetBus);
-    osc.start(now);
-    osc.stop(now + 0.56);
   }
 
   async function toggle() {
@@ -437,14 +408,14 @@ export const SoundField = (() => {
     }
   }
 
-  function syncPhysics(nowMs, ledPower, invZ, contactPain, depthRatio, manifestOpenVal) {
+  function syncPhysics(nowMs, ledPower, invZ, contactPain, scrollRatio, subRouteVal) {
     if (!ctx || !enabled || document.hidden) return;
     if (nowMs - lastAudioSync < 50) return;
     lastAudioSync = nowMs;
 
     const t = ctx.currentTime;
-    const submerge = Math.min(1.0, depthRatio * 0.72 + manifestOpenVal * 0.45);
-    gelFilter.frequency.setTargetAtTime(Math.max(620, 2250 - submerge * 1500), t, 0.12);
+    const submerge = Math.min(1.0, scrollRatio * 0.70 + subRouteVal * 0.42);
+    gelFilter.frequency.setTargetAtTime(Math.max(660, 2250 - submerge * 1450), t, 0.12);
     masterGain.gain.setTargetAtTime(currentTargetMaster(), t, 0.30);
 
     biasGain.gain.setTargetAtTime(0.010 + 0.036 * ledPower * invZ, t, 0.06);
@@ -464,59 +435,102 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, setVolume, latchClick, depthSwell, syncPhysics };
+  return { toggle, setVolume, latchClick, syncPhysics };
 })();
 
-/* Wire Interactive 12GB Benchmark Table Filtering & CLI Copy inside any container */
+/* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
 export function wireBenchmarkControls(root = document) {
-  const slider = root.querySelector("[data-bench-vram-slider]");
-  const valLabel = root.querySelector("[data-bench-vram-label]");
-  const rows = root.querySelectorAll("[data-bench-row]");
+  root.querySelectorAll("[data-bench-widget]").forEach((widget) => {
+    if (widget.getAttribute("data-wired") === "1") return;
+    widget.setAttribute("data-wired", "1");
 
-  if (slider && rows.length) {
-    const applyFilter = () => {
-      const limit = Number(slider.value);
+    const slider = widget.querySelector("[data-bench-vram-slider]");
+    const valLabel = widget.querySelector("[data-bench-vram-label]");
+    const searchInput = widget.querySelector("[data-bench-search]");
+    const quantBtns = widget.querySelectorAll("[data-quant-filter]");
+    const countLabel = widget.querySelector("[data-bench-count]");
+    const emptyHint = widget.querySelector("[data-bench-empty]");
+    const rows = Array.from(widget.querySelectorAll("[data-bench-row]"));
+
+    let activeQuant = "ALL";
+
+    const applyFilters = () => {
+      const limit = slider ? Number(slider.value) : 12;
+      const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
       if (valLabel) valLabel.textContent = `≤ ${limit.toFixed(1)} GB`;
+
+      let visible = 0;
       rows.forEach((tr) => {
         const vram = Number(tr.getAttribute("data-vram") || "0");
-        tr.style.display = vram <= limit ? "" : "none";
+        const modelStr = tr.getAttribute("data-model") || "";
+        const quantStr = tr.getAttribute("data-quant") || "";
+
+        const okVram = vram <= limit;
+        const okQuery = !query || modelStr.includes(query) || quantStr.toLowerCase().includes(query);
+        const okQuant = activeQuant === "ALL" || quantStr.includes(activeQuant);
+
+        const show = okVram && okQuery && okQuant;
+        tr.style.display = show ? "" : "none";
+        if (show) visible++;
       });
+
+      if (countLabel) countLabel.textContent = `匹配 ${visible} / ${rows.length} 款`;
+      if (emptyHint) emptyHint.style.display = visible === 0 ? "block" : "none";
     };
-    slider.addEventListener("input", applyFilter);
-  }
+
+    if (slider) slider.addEventListener("input", applyFilters);
+    if (searchInput) searchInput.addEventListener("input", applyFilters);
+    quantBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeQuant = btn.getAttribute("data-quant-filter") || "ALL";
+        quantBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        applyFilters();
+      });
+    });
+  });
 
   root.querySelectorAll("[data-copy-cmd]").forEach((btn) => {
+    if (btn.getAttribute("data-copy-wired") === "1") return;
+    btn.setAttribute("data-copy-wired", "1");
     btn.addEventListener("click", () => {
       const cmd = btn.getAttribute("data-copy-cmd") || "";
       if (navigator.clipboard && cmd) navigator.clipboard.writeText(cmd);
       const prev = btn.textContent;
       btn.textContent = "已复制";
-      setTimeout(() => { btn.textContent = prev || "复制参数"; }, 1200);
+      setTimeout(() => { btn.textContent = prev || "复制 vllm 命令"; }, 1200);
     });
   });
 }
 
+function syncNavHighlight() {
+  const path = window.location.pathname;
+  isSubRoute = path !== "/" && path !== "/index.html";
+  document.querySelectorAll(".nav-menu a[data-nav-match]").forEach((link) => {
+    const prefix = link.getAttribute("data-nav-match") || "";
+    const matched = isSubRoute && prefix && path.startsWith(prefix);
+    link.classList.toggle("active", Boolean(matched));
+  });
+}
+
 export function bootRedReality() {
-  const zChamberEl = document.getElementById("z-chamber");
-  const meridianEl = document.getElementById("meridian-stream");
-  const overlayEl = document.getElementById("manifest-overlay");
-  const sheetEl = document.getElementById("manifest-sheet");
-  const whisperEl = document.getElementById("z-whisper");
-  const previewEl = document.getElementById("depth-preview");
+  syncNavHighlight();
+  wireBenchmarkControls(document);
+
+  /* Re-run DOM bindings after every Astro ClientRouter page swap */
+  if (!window.__ykPageLoadListener) {
+    window.__ykPageLoadListener = true;
+    document.addEventListener("astro:page-load", () => {
+      syncNavHighlight();
+      wireBenchmarkControls(document);
+    });
+  }
+
+  /* Singleton guard for persistent audio, foley, and WebGL canvas */
+  if (window.__ykRedPersistentBooted) return;
+  window.__ykRedPersistentBooted = true;
+
   const audioBtn = document.getElementById("audio-btn");
   const audioVol = document.getElementById("audio-vol");
-  const modeBtn = document.getElementById("mode-btn");
-  const brandStamp = document.getElementById("brand-origin-link");
-
-  isStandalonePage = !zChamberEl;
-
-  /* Restore layout mode preference within session */
-  const savedMode = sessionStorage.getItem("yk_axis_mode");
-  if (!isStandalonePage && savedMode === "meridian") {
-    layoutMode = "meridian";
-    document.body.classList.add("mode-meridian");
-    if (modeBtn) modeBtn.textContent = "轴式 : 子午线";
-  }
 
   if (audioBtn) {
     audioBtn.addEventListener("click", async () => {
@@ -533,257 +547,14 @@ export function bootRedReality() {
 
   /* Universal Proximate Mechanical Latch Foley on ALL Clickable Controls */
   document.addEventListener("click", (e) => {
-    const target = e.target.closest("button, a, summary, .z-stratum.interactive, .m-node, [data-clickable]");
+    const target = e.target.closest("button, a, summary, [data-clickable]");
     if (!target || target.id === "audio-btn") return;
-    const isClosing = target.classList.contains("release-btn") || target.id === "brand-origin-link";
+    const isClosing = target.classList.contains("release-btn");
     SoundField.latchClick(!isClosing);
   });
 
   document.addEventListener("pointerdown", (e) => {
     if (e.target.closest("input[type='range']")) SoundField.latchClick(true);
-  }, { passive: true });
-
-  wireBenchmarkControls(document);
-
-  /* Chamber Z-Depth State */
-  const stratumEls = zChamberEl ? Array.from(zChamberEl.querySelectorAll(".z-stratum")) : [];
-  const tickEls = Array.from(document.querySelectorAll(".d-tick"));
-  const strataCount = stratumEls.length;
-
-  let camZ = 0.0;
-  let targetCamZ = 0.0;
-  let snapTimer = null;
-  let lastActiveTick = 0;
-  let manifestTimer = null;
-  let targetManifestOpen = isStandalonePage ? 1.0 : 0.0;
-  let manifestOpenVal = targetManifestOpen;
-  let pageScrollRatio = 0.0;
-
-  function openManifest(idx, pushUrl = true) {
-    if (!overlayEl || !sheetEl) return;
-    const tpl = document.getElementById(`tpl-stratum-${idx}`);
-    if (!tpl) return;
-    if (manifestTimer) clearTimeout(manifestTimer);
-
-    const wasOpen = activeManifestIdx !== null;
-    activeManifestIdx = idx;
-    targetCamZ = idx;
-    targetManifestOpen = 1.0;
-    document.body.classList.add("has-manifest");
-    SoundField.depthSwell(true);
-
-    const route = tpl.getAttribute("data-route") || "/";
-    if (pushUrl && window.location.pathname !== route) {
-      try { window.history.pushState({ stratumIdx: idx }, "", route); } catch (_) {}
-    }
-
-    const mount = () => {
-      overlayEl.classList.add("visible");
-      sheetEl.classList.remove("exiting", "entering");
-      sheetEl.innerHTML = tpl.innerHTML;
-      const isWide = tpl.getAttribute("data-wide") === "true";
-      sheetEl.classList.toggle("wide", isWide);
-      wireManifestButtons(sheetEl);
-      wireBenchmarkControls(sheetEl);
-      overlayEl.scrollTo({ top: 0, behavior: "instant" });
-      void sheetEl.offsetWidth;
-      sheetEl.classList.add("entering");
-    };
-
-    if (wasOpen) {
-      sheetEl.classList.remove("entering");
-      sheetEl.classList.add("exiting");
-      manifestTimer = setTimeout(mount, 180);
-    } else {
-      mount();
-    }
-  }
-
-  function closeManifest(pushHome = true) {
-    if (activeManifestIdx === null || !overlayEl || !sheetEl) return;
-    if (manifestTimer) clearTimeout(manifestTimer);
-
-    activeManifestIdx = null;
-    targetManifestOpen = 0.0;
-    document.body.classList.remove("has-manifest");
-    SoundField.depthSwell(false);
-
-    if (pushHome && window.location.pathname !== "/") {
-      try { window.history.pushState(null, "", "/"); } catch (_) {}
-    }
-
-    sheetEl.classList.remove("entering");
-    sheetEl.classList.add("exiting");
-    manifestTimer = setTimeout(() => {
-      overlayEl.classList.remove("visible");
-      sheetEl.classList.remove("exiting", "wide");
-      sheetEl.innerHTML = "";
-    }, 220);
-  }
-
-  function wireManifestButtons(container) {
-    container.querySelectorAll("[data-close-manifest]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        closeManifest(true);
-      });
-    });
-    container.querySelectorAll("[data-jump-stratum]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        const nextIdx = Number(btn.getAttribute("data-jump-stratum"));
-        if (!Number.isNaN(nextIdx)) openManifest(nextIdx, true);
-      });
-    });
-  }
-
-  if (!isStandalonePage) {
-    /* Home Z-Chamber & Meridian Event Wiring */
-    stratumEls.forEach((el, idx) => {
-      el.addEventListener("click", (e) => {
-        e.preventDefault();
-        const focalIdx = Math.round(camZ);
-        if (idx !== focalIdx) {
-          targetCamZ = idx;
-        } else {
-          openManifest(idx, true);
-        }
-      });
-    });
-
-    if (meridianEl) {
-      meridianEl.querySelectorAll(".m-node").forEach((node, idx) => {
-        node.addEventListener("click", (e) => {
-          e.preventDefault();
-          openManifest(idx, true);
-        });
-      });
-
-      if ("IntersectionObserver" in window) {
-        const io = new IntersectionObserver((entries) => {
-          entries.forEach((ent) => ent.target.classList.toggle("in-band", ent.isIntersecting));
-        }, { rootMargin: "-18% 0px -18% 0px", threshold: 0.2 });
-        meridianEl.querySelectorAll(".m-node").forEach((el) => io.observe(el));
-      }
-    }
-
-    tickEls.forEach((tick, idx) => {
-      tick.addEventListener("mouseenter", () => {
-        if (previewEl) {
-          previewEl.textContent = tick.getAttribute("data-short") || "";
-          previewEl.classList.add("show");
-        }
-      });
-      tick.addEventListener("mouseleave", () => {
-        if (previewEl) previewEl.classList.remove("show");
-      });
-      tick.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (activeManifestIdx !== null) {
-          openManifest(idx, true);
-        } else if (layoutMode === "z") {
-          targetCamZ = idx;
-        } else if (meridianEl) {
-          const nodes = meridianEl.querySelectorAll(".m-node");
-          if (nodes[idx]) nodes[idx].scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
-    });
-
-    if (modeBtn) {
-      modeBtn.addEventListener("click", () => {
-        if (activeManifestIdx !== null) closeManifest(true);
-        layoutMode = layoutMode === "z" ? "meridian" : "z";
-        sessionStorage.setItem("yk_axis_mode", layoutMode);
-        document.body.classList.toggle("mode-meridian", layoutMode === "meridian");
-        modeBtn.textContent = layoutMode === "z" ? "轴式 : Z-深潜" : "轴式 : 子午线";
-        window.scrollTo({ top: 0, behavior: "instant" });
-      });
-    }
-
-    if (brandStamp) {
-      brandStamp.addEventListener("click", (e) => {
-        e.preventDefault();
-        if (activeManifestIdx !== null) closeManifest(true);
-        targetCamZ = 0.0;
-        if (layoutMode === "meridian") window.scrollTo({ top: 0, behavior: "smooth" });
-      });
-    }
-
-    if (overlayEl) {
-      overlayEl.addEventListener("click", (e) => {
-        if (e.target === overlayEl && activeManifestIdx !== null) {
-          SoundField.latchClick(false);
-          closeManifest(true);
-        }
-      });
-    }
-
-    window.addEventListener("popstate", (e) => {
-      if (e.state && typeof e.state.stratumIdx === "number") {
-        openManifest(e.state.stratumIdx, false);
-      } else if (activeManifestIdx !== null) {
-        closeManifest(false);
-      }
-    });
-
-    window.addEventListener("wheel", (e) => {
-      if (layoutMode !== "z" || activeManifestIdx !== null || strataCount === 0) return;
-      const maxIdx = strataCount - 1;
-      const base = Math.round(targetCamZ);
-      targetCamZ = Math.max(0, Math.min(maxIdx, targetCamZ + e.deltaY * 0.0072));
-
-      if (snapTimer) clearTimeout(snapTimer);
-      const dir = e.deltaY > 0 ? 1 : -1;
-      snapTimer = setTimeout(() => {
-        const diff = targetCamZ - base;
-        if (dir > 0 && diff > 0.18) targetCamZ = Math.min(maxIdx, Math.ceil(targetCamZ));
-        else if (dir < 0 && diff < -0.18) targetCamZ = Math.max(0, Math.floor(targetCamZ));
-        else targetCamZ = Math.round(targetCamZ);
-      }, 170);
-    }, { passive: true });
-
-    window.addEventListener("keydown", (e) => {
-      if (e.key === "Escape" && activeManifestIdx !== null) {
-        SoundField.latchClick(false);
-        closeManifest(true);
-        return;
-      }
-      if (layoutMode === "z" && activeManifestIdx === null && strataCount > 0) {
-        const maxIdx = strataCount - 1;
-        if (e.key === "ArrowDown" || e.key === "PageDown") {
-          e.preventDefault();
-          targetCamZ = Math.min(maxIdx, Math.round(targetCamZ) + 1);
-          SoundField.latchClick(true, false, 0.55);
-        } else if (e.key === "ArrowUp" || e.key === "PageUp") {
-          e.preventDefault();
-          targetCamZ = Math.max(0, Math.round(targetCamZ) - 1);
-          SoundField.latchClick(false, false, 0.55);
-        } else if (e.key === "Enter") {
-          e.preventDefault();
-          SoundField.latchClick(true);
-          openManifest(Math.round(camZ), true);
-        }
-      }
-    });
-
-    let touchStartY = 0;
-    window.addEventListener("touchstart", (e) => {
-      if (e.touches.length) touchStartY = e.touches[0].clientY;
-    }, { passive: true });
-    window.addEventListener("touchend", (e) => {
-      if (layoutMode !== "z" || activeManifestIdx !== null || !e.changedTouches.length || strataCount === 0) return;
-      const dy = touchStartY - e.changedTouches[0].clientY;
-      if (Math.abs(dy) > 42) {
-        const maxIdx = strataCount - 1;
-        targetCamZ = Math.max(0, Math.min(maxIdx, Math.round(targetCamZ) + (dy > 0 ? 1 : -1)));
-      }
-    }, { passive: true });
-  }
-
-  window.addEventListener("scroll", () => {
-    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-    pageScrollRatio = window.scrollY / maxS;
   }, { passive: true });
 
   /* ================= WEBGL SCP-3001 RED LIGHT RENDERER ================= */
@@ -812,8 +583,11 @@ export function bootRedReality() {
   let pulsePhase = 0.0;
   let contactPain = 0.0;
   let waveRadius = 2.0;
-  let originPos = { x: 0.50, y: isStandalonePage ? 0.80 : 0.66 };
-  let auraLag = { x: 0.50, y: originPos.y };
+  let pageScrollRatio = 0.0;
+  let subRouteSmooth = isSubRoute ? 1.0 : 0.0;
+  /* uv.y = 0.81 places the Red Light cleanly in the open dark sky ~19% from top above the hero title */
+  let originPos = { x: 0.50, y: 0.81 };
+  let auraLag = { x: 0.50, y: 0.81 };
 
   window.addEventListener("pointermove", (e) => {
     pointer.tx = e.clientX / Math.max(1, window.innerWidth);
@@ -826,6 +600,11 @@ export function bootRedReality() {
   }, { passive: true });
   window.addEventListener("pointerup", () => { isPressed = false; }, { passive: true });
   window.addEventListener("pointercancel", () => { isPressed = false; }, { passive: true });
+
+  window.addEventListener("scroll", () => {
+    const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    pageScrollRatio = Math.min(1, Math.max(0, window.scrollY / maxS));
+  }, { passive: true });
 
   const prefersReducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!gl) return;
@@ -952,71 +731,20 @@ export function bootRedReality() {
     lastTime = now;
     const sec = (now - t0) * 0.001;
 
-    camZ += (targetCamZ - camZ) * (1.0 - Math.exp(-dt * 6.2));
-    manifestOpenVal += (targetManifestOpen - manifestOpenVal) * (1.0 - Math.exp(-dt * 3.5));
-
-    if (!isStandalonePage && strataCount > 0) {
-      const nearestIdx = Math.round(camZ);
-      if (nearestIdx !== lastActiveTick) {
-        if (layoutMode === "z" && activeManifestIdx === null) {
-          SoundField.latchClick(nearestIdx > lastActiveTick, false, 0.42);
-        }
-        lastActiveTick = nearestIdx;
-        tickEls.forEach((b, i) => b.classList.toggle("active", i === nearestIdx));
-      }
-
-      if (whisperEl) whisperEl.style.opacity = camZ < 0.35 ? "1" : "0";
-
-      if (layoutMode === "z") {
-        for (let i = 0; i < stratumEls.length; i++) {
-          const el = stratumEls[i];
-          const dz = i - camZ;
-          if (dz < -0.78 || dz > 2.35) {
-            el.style.opacity = "0";
-            el.classList.remove("interactive", "focal");
-            continue;
-          }
-
-          let op = 0.0;
-          let sc = 1.0;
-          let yOff = 0.0;
-
-          if (dz >= 0) {
-            sc = 1.0 / (1.0 + dz * 0.34);
-            yOff = dz * 112.0;
-            op = Math.exp(-dz * 2.15);
-            if (dz > 0.45) op *= 0.65;
-          } else {
-            sc = 1.0 + (-dz) * 0.28;
-            yOff = dz * 145.0;
-            op = Math.max(0, 1.0 + dz * 1.45);
-          }
-
-          el.style.opacity = op.toFixed(3);
-          el.style.transform = `translate3d(-50%, calc(-50% + ${yOff.toFixed(1)}px), 0) scale(${sc.toFixed(3)})`;
-          el.classList.toggle("focal", Math.abs(dz) < 0.38);
-          el.classList.toggle("interactive", dz > -0.35 && dz < 1.35);
-        }
-      }
-    }
-
-    const depthRatio = (!isStandalonePage && layoutMode === "z" && strataCount > 1)
-      ? (camZ / (strataCount - 1))
-      : pageScrollRatio;
-
+    subRouteSmooth += ((isSubRoute ? 1.0 : 0.0) - subRouteSmooth) * (1.0 - Math.exp(-dt * 3.5));
     pointer.x += (pointer.tx - pointer.x) * (1.0 - Math.exp(-dt * 7.0));
     pointer.y += (pointer.ty - pointer.y) * (1.0 - Math.exp(-dt * 7.0));
 
     const aspect = canvas.width / Math.max(1, canvas.height);
-    const zDepth = 1.0 + depthRatio * 1.85 + manifestOpenVal * 2.25;
+    /* Sinking down the page or opening a reading sub-route smoothly recedes the Red Light in Z-depth */
+    const zDepth = 1.0 + pageScrollRatio * 2.1 + subRouteSmooth * 1.65;
     const invZ = 1.0 / zDepth;
 
     const driftX = Math.sin(sec * 0.29) * 0.007 * invZ;
     const driftY = Math.cos(sec * 0.23 + 1.1) * 0.006 * invZ;
 
-    const baseY = (!isStandalonePage && layoutMode === "z") ? 0.66 : 0.60;
-    const targetOx = 0.50 + driftX;
-    const targetOy = baseY + depthRatio * 0.08 + manifestOpenVal * 0.14 + driftY;
+    const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
+    const targetOy = 0.81 + pageScrollRatio * 0.08 + subRouteSmooth * 0.05 + driftY;
 
     originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 4.0));
     originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 4.0));
@@ -1028,18 +756,18 @@ export function bootRedReality() {
     const dy = pointer.y - originPos.y;
     const distToRed = Math.hypot(dx, dy);
 
-    const proximity = Math.max(0, 1.0 - distToRed / (0.18 * Math.max(0.45, invZ)));
-    const pressingLight = isPressed && distToRed < 0.25 && !isStandalonePage && activeManifestIdx === null;
+    const proximity = Math.max(0, 1.0 - distToRed / (0.16 * Math.max(0.45, invZ)));
+    const pressingLight = isPressed && distToRed < 0.18;
     const targetPain = Math.min(1.0, proximity * proximity * 1.15 + (pressingLight ? 0.78 : 0.0));
     contactPain += (targetPain - contactPain) * (1.0 - Math.exp(-dt * 5.0));
 
     if (contactPain > 0.38 && waveRadius > 0.75) waveRadius = 0.0;
     if (waveRadius < 1.5) waveRadius += dt * 0.38;
 
-    if (!prefersReducedMotion && contactPain > 0.45) {
-      const intensity = (contactPain - 0.45) * 2.4;
-      const jx = ((Math.sin(sec * 97.3) + Math.cos(sec * 61.7)) * 0.55 * intensity).toFixed(2);
-      const op = (1.0 - Math.max(0, Math.sin(sec * 43.0)) * 0.09 * intensity).toFixed(3);
+    if (!prefersReducedMotion && contactPain > 0.50) {
+      const intensity = (contactPain - 0.50) * 2.0;
+      const jx = ((Math.sin(sec * 97.3) + Math.cos(sec * 61.7)) * 0.45 * intensity).toFixed(2);
+      const op = (1.0 - Math.max(0, Math.sin(sec * 43.0)) * 0.07 * intensity).toFixed(3);
       rootStyle.setProperty("--hume-jitter-x", `${jx}px`);
       rootStyle.setProperty("--hume-static-op", op);
     } else {
@@ -1070,7 +798,7 @@ export function bootRedReality() {
 
     const ledPower = 0.15 + 0.85 * env;
 
-    SoundField.syncPhysics(now, ledPower, invZ, contactPain, depthRatio, manifestOpenVal);
+    SoundField.syncPhysics(now, ledPower, invZ, contactPain, pageScrollRatio, subRouteSmooth);
 
     gl.uniform2f(uRes, canvas.width, canvas.height);
     gl.uniform1f(uTime, sec);

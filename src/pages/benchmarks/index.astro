@@ -4,18 +4,21 @@ import BenchmarkMatrix from "../../components/BenchmarkMatrix.astro";
 ---
 
 <BaseLayout
-  title="12GB 显存物理边界与流式工具调用基准测试 | yourskenny"
-  description="基于 WSL2 Ubuntu 24.04 与 NVIDIA RTX 5070 Ti (12,227 MiB, sm_120) 的 vLLM 量化模型 OOM 临界上下文、吞吐与 30 轮流式 JSON Schema 工具调用实测数据矩阵。"
+  title="12GB 显存本地跑大模型实测速查表 | 苗嘉木 (yourskenny)"
+  description="基于 WSL2 Ubuntu 24.04 与 NVIDIA RTX 5070 Ti (12,227 MiB, sm_120) 的 vLLM 量化模型爆显存临界上下文、生成速度与 30 轮流式工具调用实测速查工具。"
 >
   <main class="standalone-shell">
     <article class="manifest-sheet wide">
       <div class="manifest-bar m-block" style="--d: 0ms;">
-        <span><span class="manifest-url">URL // /benchmarks/</span> · LIVE APPARATUS // 12GB-VRAM</span>
-        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+        <span><span class="manifest-url">在线工具</span> · 12GB 消费级显卡本地大模型推理实测表</span>
+        <a class="release-btn" href="/">← 返回首页</a>
       </div>
       <h1 class="manifest-title m-block" style="--d: 45ms;">
-        12GB 显存物理边界与流式工具调用持续基准矩阵
+        12GB 显存本地跑大模型与流式工具调用实测速查台
       </h1>
+      <p class="manifest-lead m-block" style="--d: 75ms;">
+        针对 12GB 消费级显卡用户，实测整理各主流 8B–14B 量化模型在 <code>vLLM</code> 下不爆显存（OOM）的最大上下文上限、并发生成速度与流式 Function Calling 稳定性。
+      </p>
       <BenchmarkMatrix />
     </article>
   </main>

@@ -3,37 +3,48 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="终端归属说明 | yourskenny"
-  description="苗嘉木（yourskenny）工程记录终端归属与实验环境基线说明。"
+  title="关于本站与作者 | 苗嘉木 (yourskenny)"
+  description="苗嘉木（yourskenny）背景介绍、主攻技术方向与本站功能说明。"
 >
   <main class="standalone-shell">
     <article class="manifest-sheet">
       <div class="manifest-bar m-block" style="--d: 0ms;">
-        <span><span class="manifest-url">URL // /about/</span> · OPERATOR METADATA</span>
-        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+        <span><span class="manifest-url">关于本站</span> · 作者与站点功能说明</span>
+        <a class="release-btn" href="/">← 返回首页</a>
       </div>
 
       <h1 class="manifest-title m-block" style="--d: 45ms;">
-        终端归属与实验环境基线
+        关于苗嘉木 (yourskenny) 与本站功能
       </h1>
 
       <div class="manifest-spec m-block" style="--d: 85ms;">
-        记录维护人：苗嘉木 (yourskenny)<br />
-        学术与工业履历：武汉大学 · 人工智能专业 (2023–2027) → 长飞光纤 (YOFC)<br />
-        本地基准节点：WSL2 Ubuntu 24.04 · NVIDIA GeForce RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120)
+        作者：苗嘉木 (yourskenny)<br />
+        背景：武汉大学 · 人工智能专业（2023–2027）→ 长飞光纤（YOFC）<br />
+        主攻方向：大模型推理系统（vLLM / KV Cache / RDMA 传输底座）与受控多智能体工程<br />
+        本地实验主机：WSL2 Ubuntu 24.04 · NVIDIA GeForce RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120)
       </div>
 
       <div class="clinical-prose m-block" style="--d: 130ms;">
-        <h2>01 / 记录范围</h2>
-        <p>
-          本站点用于归档经自动化测试或真机实验验证的开源推理引擎上游补丁（<code>vLLM</code>）、12GB 消费级显存边界流式工具调用基准测试数据、跨源零信任多智能体协同协议及工程技术报告。早期本科课程实验与试标原型统一折叠封存于 <a href="/archive/">/archive/</a>。
-        </p>
+        <h2>01 / 这个网站提供什么</h2>
+        <ul>
+          <li>
+            <strong>12GB 显存本地大模型实测速查工具（<a href="/benchmarks/">/benchmarks/</a>）</strong>：基于本机 12GB 显卡持续实测主流开源量化模型在 <code>vLLM</code> 下的不爆显存最大上下文、生成速度与流式 Function Calling 合规率，提供一键可复制启动命令。
+          </li>
+          <li>
+            <strong>核心开源贡献与系统项目档案（<a href="/#projects">/#projects</a>）</strong>：归档向 <code>vLLM</code>、<code>Mooncake</code>、<code>Cognizant Neuro-SAN</code> 等上游仓库提交的修复补丁与企业级智能体系统实践。
+          </li>
+          <li>
+            <strong>工程技术文章专栏（<a href="/blog/">/blog/</a>）</strong>：记录底层排障过程、多智能体协同机制与复盘长文（与个人小红书技术专栏同源更新）。
+          </li>
+          <li>
+            <strong>早期归档（<a href="/archive/">/archive/</a>）</strong>：折叠保存本科课程实验与早期试标 Demo，确保历史公开链接长期有效。
+          </li>
+        </ul>
 
-        <h2>02 / 外部联络与公开链接</h2>
+        <h2>02 / 公开联络方式</h2>
         <ul>
           <li>GitHub：<a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">https://github.com/yourskenny</a></li>
-          <li>基准数据矩阵：<a href="/benchmarks/">https://yourskenny.top/benchmarks/</a></li>
-          <li>RSS 订阅源：<a href="/rss.xml">https://yourskenny.top/rss.xml</a></li>
+          <li>RSS 订阅：<a href="/rss.xml" data-astro-reload>https://yourskenny.top/rss.xml</a></li>
         </ul>
       </div>
     </article>

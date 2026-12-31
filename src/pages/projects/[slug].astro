@@ -14,11 +14,11 @@ const { project } = Astro.props;
 const { Content } = await render(project);
 const specText =
   project.data.spec ??
-  `类别：${project.data.category} | 角色：${project.data.role} | 归档日期：${project.data.date.toISOString().slice(0, 10)}`;
+  `项目类别：${project.data.category} | 角色：${project.data.role} | 日期：${project.data.date.toISOString().slice(0, 10)}`;
 ---
 
 <BaseLayout
-  title={`${project.data.title} | yourskenny`}
+  title={`${project.data.title} | 苗嘉木 (yourskenny)`}
   description={project.data.summary}
   noindex={project.data.hidden}
 >
@@ -26,10 +26,10 @@ const specText =
     <article class="manifest-sheet">
       <div class="manifest-bar m-block" style="--d: 0ms;">
         <span>
-          <span class="manifest-url">URL // /projects/{project.id}/</span> ·{" "}
-          {project.data.code ?? project.data.category}
+          <span class="manifest-url">{project.data.category}</span> ·{" "}
+          {project.data.date.toISOString().slice(0, 10)}
         </span>
-        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+        <a class="release-btn" href="/#projects">← 返回首页项目区</a>
       </div>
 
       <h1 class="manifest-title m-block" style="--d: 45ms;">
@@ -44,7 +44,7 @@ const specText =
         {project.data.tags.length > 0 && (
           <>
             <br />
-            关键词：{project.data.tags.join(" · ")}
+            技术标签：{project.data.tags.join(" · ")}
           </>
         )}
       </div>
@@ -52,11 +52,20 @@ const specText =
       {
         project.data.links.length > 0 && (
           <div class="manifest-ext-row m-block" style="--d: 120ms;">
-            {project.data.links.map((link) => (
-              <a class="ext-link" href={link.url} target={link.url.startsWith("http") ? "_blank" : undefined} rel="noreferrer noopener">
-                {link.label}
-              </a>
-            ))}
+            {project.data.links.map((link) => {
+              const isLocalDemo = link.url.startsWith("/demos/");
+              return (
+                <a
+                  class="ext-link"
+                  href={link.url}
+                  target={link.url.startsWith("http") ? "_blank" : undefined}
+                  rel="noreferrer noopener"
+                  data-astro-reload={isLocalDemo ? true : undefined}
+                >
+                  {link.label}
+                </a>
+              );
+            })}
           </div>
         )
       }

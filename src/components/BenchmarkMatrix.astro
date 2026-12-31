@@ -4,86 +4,107 @@ import benchData from "../data/benchmarks/rtx5070ti-12g.json";
 const { platform, cloudOverflowSlots, entries } = benchData;
 ---
 
-<div class="manifest-spec m-block" style="--d: 85ms;">
-  固定测试基线：{platform.os} · {platform.gpu} ({platform.vramTotalMiB.toLocaleString()} MiB, {platform.arch})<br />
-  推理引擎：{platform.engine} · 校验协议：{platform.protocol}
-</div>
-
-<div class="bench-toolbar m-block" style="--d: 120ms;">
-  <span>RECORDS: {entries.length} · BOUNDARY: ≤ 12,227 MiB</span>
-  <div class="bench-filter-group">
-    <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
-      <span>显存峰值过滤:</span>
-      <input
-        type="range"
-        min="3"
-        max="12"
-        step="0.5"
-        value="12"
-        data-bench-vram-slider
-        style="accent-color:#CC2424;"
-      />
-      <span data-bench-vram-label>≤ 12.0 GB</span>
-    </label>
+<div data-bench-widget>
+  <div class="manifest-spec" style="margin-top: 18px;">
+    实测硬件基线：{platform.os} · {platform.gpu}（物理显存 {platform.vramTotalMiB.toLocaleString()} MiB, {platform.arch}）· 推理引擎：{platform.engine}
   </div>
-</div>
 
-<div class="m-block" style="--d: 155ms; overflow-x:auto;">
-  <table class="bench-table">
-    <thead>
-      <tr>
-        <th>MODEL_ID</th>
-        <th>QUANT</th>
-        <th>PEAK_VRAM</th>
-        <th>MAX_LEN</th>
-        <th>THROUGHPUT</th>
-        <th>SCHEMA_PASS</th>
-        <th>STATUS</th>
-        <th>CLI</th>
-      </tr>
-    </thead>
-    <tbody>
+  <div class="bench-toolbar">
+    <div class="bench-search-wrap">
+      <input
+        type="search"
+        class="bench-search-input"
+        placeholder="搜模型 (如 Qwen3 / 14B / DeepSeek)..."
+        aria-label="按模型名称过滤"
+        data-bench-search
+      />
+      <div class="quant-pills" role="group" aria-label="按量化精度过滤">
+        <button type="button" class="quant-pill active" data-quant-filter="ALL">全部</button>
+        <button type="button" class="quant-pill" data-quant-filter="INT4">INT4</button>
+        <button type="button" class="quant-pill" data-quant-filter="FP8">FP8</button>
+        <button type="button" class="quant-pill" data-quant-filter="BF16">BF16</button>
+      </div>
+    </div>
+
+    <div class="bench-filter-group">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <span>我的显存上限:</span>
+        <input
+          type="range"
+          min="3"
+          max="12"
+          step="0.5"
+          value="12"
+          data-bench-vram-slider
+          style="accent-color:#DC2828;"
+        />
+        <span data-bench-vram-label style="color:#F2F2F7; min-width:68px;">≤ 12.0 GB</span>
+      </label>
+      <span data-bench-count style="color:rgba(186,188,198,0.52);">
+        匹配 {entries.length} / {entries.length} 款
+      </span>
+    </div>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table class="bench-table">
+      <thead>
+        <tr>
+          <th>模型名称 (点击查看边界详情)</th>
+          <th>量化精度</th>
+          <th>实测显存峰值</th>
+          <th>最大不爆显存上下文</th>
+          <th>生成速度</th>
+          <th>工具调用通过率</th>
+          <th>一键启动参数</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          entries.map((m) => (
+            <tr
+              data-bench-row
+              data-vram={m.peakVramGiB}
+              data-model={m.modelId.toLowerCase()}
+              data-quant={m.quant.toUpperCase()}
+            >
+              <td>
+                <a class="bench-model-link" href={`/benchmarks/${m.slug}/`}>
+                  {m.modelId}
+                </a>
+              </td>
+              <td style="color:rgba(196,198,208,0.65);">{m.quant}</td>
+              <td>{m.peakVramMiB.toLocaleString()} MiB ({m.peakVramGiB}G)</td>
+              <td>{m.maxModelLen.toLocaleString()} tokens</td>
+              <td style="color:#EF5652;">{m.throughputTokPerSec.toFixed(1)} tok/s</td>
+              <td>{m.schemaPassRate}</td>
+              <td>
+                <button class="cmd-copy" type="button" data-copy-cmd={m.launchCmd}>
+                  复制 vllm 命令
+                </button>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+    <div class="bench-empty" data-bench-empty>
+      当前筛选条件下无匹配模型，请调高显存上限滑块或切换量化精度。
+    </div>
+  </div>
+
+  <div class="cloud-slot-bar">
+    <p>
+      <strong>12GB 显存临界提示</strong>：<code>Qwen3-14B-AWQ</code> 在上下文调至 <code>14,336</code> 时触发 KV Cache 显存溢出（CUDA OOM），<code>12,288</code> 为单卡 12GB 安全上界；<code>32B / 70B</code> 或超长上下文需求建议借用云端单卡：
+    </p>
+    <div class="cloud-slot-links">
       {
-        entries.map((m) => (
-          <tr data-bench-row data-vram={m.peakVramGiB}>
-            <td>
-              <a class="bench-model-link" href={`/benchmarks/${m.slug}/`}>
-                {m.modelId}
-              </a>
-            </td>
-            <td style="color:rgba(186,188,196,0.58);">{m.quant}</td>
-            <td>{m.peakVramMiB.toLocaleString()} MiB</td>
-            <td>{m.maxModelLen.toLocaleString()}</td>
-            <td style="color:#E44C48;">{m.throughputTokPerSec.toFixed(1)} tok/s</td>
-            <td>{m.schemaPassRate}</td>
-            <td>
-              <span class={`status-tag ${m.status === "VERIFIED_LOCAL" ? "" : "ref"}`}>
-                {m.status === "VERIFIED_LOCAL" ? "VERIFIED" : "12G-BASE"}
-              </span>
-            </td>
-            <td>
-              <button class="cmd-copy" type="button" data-copy-cmd={m.launchCmd}>
-                复制参数
-              </button>
-            </td>
-          </tr>
+        cloudOverflowSlots.map((slot) => (
+          <a class="ext-link" href={slot.url} target="_blank" rel="noreferrer noopener">
+            [{slot.tier}] {slot.label}
+          </a>
         ))
       }
-    </tbody>
-  </table>
-</div>
-
-<div class="cloud-slot-bar m-block" style="--d: 195ms;">
-  <p>
-    物理边界说明：Qwen3-14B-AWQ 在 <code>max_model_len</code> 上调至 14,336 时触发 KV Cache 块分配耗尽（CUDA OOM），12,288 为本机 12,227 MiB 稳定上界；参数规模 ≥ 32B 或长上下文需求超出单卡 12GB 物理上限。
-  </p>
-  <div class="cloud-slot-links">
-    {
-      cloudOverflowSlots.map((slot) => (
-        <a class="ext-link" href={slot.url} target="_blank" rel="noreferrer noopener">
-          [{slot.tier}] {slot.label}
-        </a>
-      ))
-    }
+    </div>
   </div>
 </div>

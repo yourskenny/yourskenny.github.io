@@ -1,278 +1,237 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import BenchmarkMatrix from "../components/BenchmarkMatrix.astro";
 import SedimentVault from "../components/SedimentVault.astro";
-import benchData from "../data/benchmarks/rtx5070ti-12g.json";
 
 const allProjects = (await getCollection("projects")).filter((p) => !p.data.hidden);
 const allPosts = (await getCollection("blog")).filter((b) => !b.data.hidden);
 
-const CUTOFF_RECENT = new Date("2026-12-01T00:00:00Z").valueOf();
+/* 1. Core Open-Source & Flagship Engineering Projects */
+const featuredProjects = allProjects
+  .filter((p) => typeof p.data.stratumOrder === "number" || p.data.highlight)
+  .filter((p) => p.data.category !== "课程归档" && p.data.category !== "面试项目")
+  .sort(
+    (a, b) =>
+      (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
+      b.data.date.valueOf() - a.data.date.valueOf()
+  )
+  .slice(0, 7);
 
-function isSurfaceEntry(entry: { data: { stratumOrder?: number; date: Date; category: string } }) {
-  if (typeof entry.data.stratumOrder === "number") return true;
-  if (entry.data.category === "课程归档" || entry.data.category === "面试项目") return false;
-  return entry.data.date.valueOf() >= CUTOFF_RECENT;
-}
+const featuredProjectIds = new Set(featuredProjects.map((p) => p.id));
 
-const surfaceRaw = [
-  ...allProjects.filter(isSurfaceEntry).map((entry) => ({ kind: "project" as const, entry })),
-  ...allPosts.filter(isSurfaceEntry).map((entry) => ({ kind: "blog" as const, entry }))
-].sort((a, b) => {
-  const oa = a.entry.data.stratumOrder ?? 50;
-  const ob = b.entry.data.stratumOrder ?? 50;
-  if (oa !== ob) return oa - ob;
-  return b.entry.data.date.valueOf() - a.entry.data.date.valueOf();
-});
-
-const renderedSurface = await Promise.all(
-  surfaceRaw.map(async (item) => {
-    const { Content } = await render(item.entry);
-    const isProj = item.kind === "project";
-    const route = isProj ? `/projects/${item.entry.id}/` : `/blog/${item.entry.id}/`;
-    const summary = isProj ? item.entry.data.summary : item.entry.data.description;
-    const code = item.entry.data.code ?? (isProj ? "ENGINEERING" : "TECHNICAL REPORT");
-    const metric = item.entry.data.metric ?? item.entry.data.date.toISOString().slice(0, 10);
-    const spec =
-      item.entry.data.spec ??
-      `类别：${item.entry.data.category} | 归档日期：${item.entry.data.date.toISOString().slice(0, 10)}`;
-    const links = isProj ? item.entry.data.links : [];
-
-    return {
-      type: "content" as const,
-      orderHint: item.entry.data.stratumOrder ?? 50,
-      title: item.entry.data.title,
-      summary,
-      code,
-      metric,
-      spec,
-      route,
-      links,
-      Content
-    };
-  })
+/* 2. Technical Articles & Engineering Essays (All non-template posts, newest first) */
+const articles = allPosts.sort(
+  (a, b) =>
+    (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
+    b.data.date.valueOf() - a.data.date.valueOf()
 );
 
-const sedimentItems = [
-  ...allProjects
-    .filter((p) => !isSurfaceEntry(p))
-    .map((p) => ({
-      title: p.data.title,
-      summary: p.data.summary,
-      category: p.data.category,
-      href: `/projects/${p.id}/`,
-      date: p.data.date
-    })),
-  ...allPosts
-    .filter((b) => !isSurfaceEntry(b))
-    .map((b) => ({
-      title: b.data.title,
-      summary: b.data.description,
-      category: b.data.category,
-      href: `/blog/${b.id}/`,
-      date: b.data.date
-    }))
-].sort((a, b) => b.date.valueOf() - a.date.valueOf());
+/* 3. Historical Sediments (Courses, Interview Trials & Remaining Early Prototypes) */
+const archiveItems = allProjects
+  .filter((p) => !featuredProjectIds.has(p.id))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .map((p) => ({
+    title: p.data.title,
+    summary: p.data.summary,
+    category: p.data.category,
+    href: `/projects/${p.id}/`,
+    date: p.data.date
+  }));
 
-/* Weave Live 12GB Benchmark Apparatus at Stratum 02, and Historical Sediments at the bottom */
-const beforeBench = renderedSurface.filter((x) => x.orderHint < 2);
-const afterBench = renderedSurface.filter((x) => x.orderHint >= 2);
-
-type StratumNode =
-  | ((typeof renderedSurface)[number] & { tick: string; short: string; meta: string; cue: string; wide?: boolean })
-  | {
-      type: "benchmark" | "sediment";
-      tick: string;
-      short: string;
-      meta: string;
-      title: string;
-      summary: string;
-      cue: string;
-      route: string;
-      wide: boolean;
-    };
-
-const totalCore = renderedSurface.length + 1;
-let counter = 0;
-const nextTick = () => {
-  counter += 1;
-  return String(counter).padStart(2, "0");
-};
-
-const strata: StratumNode[] = [
-  ...beforeBench.map((item) => {
-    const tk = nextTick();
-    return {
-      ...item,
-      tick: tk,
-      short: `${tk} // ${item.title.slice(0, 14)}`,
-      meta: `${tk} / ${String(totalCore).padStart(2, "0")}  ·  ${item.code}  ·  ${item.metric}`,
-      cue: "+ 访问记录 · ENTER"
-    };
-  }),
-  (() => {
-    const tk = nextTick();
-    return {
-      type: "benchmark" as const,
-      tick: tk,
-      short: `${tk} // 12GB 显存基准台`,
-      meta: `${tk} / ${String(totalCore).padStart(2, "0")}  ·  LIVE APPARATUS  ·  12,227 MiB BOUNDARY`,
-      title: "12GB 显存物理边界与流式工具调用持续基准矩阵",
-      summary: `RTX 5070 Ti (sm_120) · ${benchData.platform.engine} · ${benchData.entries.length} 组量化模型 OOM 临界与 Schema 合规实测`,
-      cue: "+ 开启基准测量台 · ENTER",
-      route: "/benchmarks/",
-      wide: true
-    };
-  })(),
-  ...afterBench.map((item) => {
-    const tk = nextTick();
-    return {
-      ...item,
-      tick: tk,
-      short: `${tk} // ${item.title.slice(0, 14)}`,
-      meta: `${tk} / ${String(totalCore).padStart(2, "0")}  ·  ${item.code}  ·  ${item.metric}`,
-      cue: "+ 访问记录 · ENTER"
-    };
-  }),
-  {
-    type: "sediment" as const,
-    tick: "SED",
-    short: `SED // 历史沉积 [${sedimentItems.length}]`,
-    meta: `HUME < 0.08  ·  HISTORICAL SEDIMENTS  ·  ${sedimentItems.length} ARCHIVED RECORDS`,
-    title: "历史沉积记录（本科课程实验、早期试标与研究原型）",
-    summary: "全部保留原始静态 URL 路由与公开演示页兼容，沉降于底层封存",
-    cue: `+ 展开全部 ${sedimentItems.length} 项沉积目录 · ENTER`,
-    route: "/archive/",
-    wide: true
-  }
-];
-
-const depthTicks = strata.map((s) => ({
-  tick: s.tick,
-  short: s.short,
-  route: s.route
-}));
+function friendlyBadge(code?: string, category?: string) {
+  if (!code) return category ?? "工程项目";
+  if (code.includes("PATCH")) return "开源核心仓补丁";
+  if (code.includes("PROTOCOL")) return "跨源系统协议 (已合入)";
+  if (code.includes("INDUSTRIAL")) return "工业级问数系统";
+  if (code.includes("SECURITY")) return "安全沙箱工作流";
+  return category ?? "工程项目";
+}
 ---
 
 <BaseLayout
-  title="yourskenny // 人工智能系统与推理工程记录"
-  description="苗嘉木的个人工程与实验记录终端：归档 vLLM 推理引擎上游补丁、12GB 显存边界自动化基准测试数据、跨源零信任多智能体协议及技术报告。"
-  isHomeChamber={true}
-  depthTicks={depthTicks}
+  title="苗嘉木 (yourskenny) | 大模型推理系统、12GB 显存实测工具与智能体工程"
+  description="苗嘉木的个人技术站：提供 RTX 5070 Ti (12GB) 本地大模型推理与工具调用实测速查台、vLLM 与 Mooncake 核心开源补丁记录，以及 AI 工程实战专栏。"
 >
-  <!-- Mode 1 (Default): Unified Central Z-Axis 3D Depth Strata -->
-  <main id="z-chamber" class="z-chamber" aria-label="深度层记录场">
-    {
-      strata.map((s) => (
-        <article class="z-stratum">
-          <div class="z-meta">{s.meta}</div>
-          <h2 class="z-title">{s.title}</h2>
-          <p class="z-summary">{s.summary}</p>
-          <a class="z-enter-cue" href={s.route}>
-            {s.cue}
+  <main class="portal-container">
+    <!-- FIRST SCREEN: Unobstructed Red Light Sky + Clear Human Positioning + 3-Pillar Directory -->
+    <section class="hero-portal">
+      <div class="hero-intro">
+        <p class="hero-kicker">YOURSKENNY.TOP · AI INFRA &amp; AGENT ENGINEERING</p>
+        <h1 class="hero-heading">苗嘉木 · 大模型推理系统与智能体工程</h1>
+        <p class="hero-desc">
+          武汉大学人工智能（2027 届）→ 长飞光纤。主攻 <code>vLLM</code> / <code>RDMA</code> 推理传输底层与受控多智能体架构。本站提供<strong>消费级 12GB 显卡本地跑大模型实测速查工具</strong>，并归档我的<strong>核心开源贡献</strong>与<strong>工程实战文章</strong>。
+        </p>
+        <div class="hero-meta-links">
+          <span>测试主机：WSL2 + RTX 5070 Ti (12GB)</span>
+          <span>·</span>
+          <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
+            GitHub (@yourskenny) ↗
           </a>
-        </article>
-      ))
-    }
-  </main>
+          <span>·</span>
+          <a href="/rss.xml" data-astro-reload>RSS 订阅</a>
+        </div>
+      </div>
 
-  <div id="z-whisper" class="z-scroll-whisper">SCROLL TO DESCEND // 滚轮向深处潜入</div>
-
-  <!-- Mode 2: Central Meridian Wide-Breathing Alternating Stream -->
-  <section id="meridian-stream" class="meridian-stream" aria-label="子午线序列">
-    {
-      strata.map((s, idx) => (
-        <article class={`m-node ${idx < 2 ? "in-band" : ""}`}>
-          <div class="m-node-code">
-            {s.tick} //{" "}
-            {s.type === "benchmark"
-              ? "LIVE APPARATUS"
-              : s.type === "sediment"
-                ? `SEDIMENTS [${sedimentItems.length}]`
-                : s.code}
+      <!-- 3-Column Functional Directory Strip (1-Second Clarity Above the Fold) -->
+      <div class="pillar-strip" aria-label="站点三大核心功能">
+        <a class="pillar-item" href="#benchmarks">
+          <div>
+            <div class="pillar-num">01 / 在线实用工具</div>
+            <h2 class="pillar-title">12GB 显存大模型实测速查台</h2>
+            <p class="pillar-desc">
+              真机实测 8B–14B 量化模型在 12GB 显存跑 vLLM 的爆显存临界上下文、速度与工具调用成功率，一键复制启动命令。
+            </p>
           </div>
-          <h2 class="m-node-title">{s.title}</h2>
-          <div class="m-node-delta">{s.summary}</div>
-        </article>
-      ))
-    }
-  </section>
+          <span class="pillar-cta">立即筛选查询 ↓</span>
+        </a>
 
-  <!-- Centered Symmetrical Darkroom Manifest Reader Overlay -->
-  <div id="manifest-overlay" class="manifest-overlay">
-    <article id="manifest-sheet" class="manifest-sheet"></article>
-  </div>
-
-  <!-- Pre-rendered Build-Time Manifest Templates (0ms In-Situ Materialization, Single Source of Truth) -->
-  {
-    strata.map((s, idx) => {
-      const prev = idx > 0 ? strata[idx - 1] : null;
-      const next = idx < strata.length - 1 ? strata[idx + 1] : null;
-      return (
-        <template
-          id={`tpl-stratum-${idx}`}
-          data-route={s.route}
-          data-wide={s.wide ? "true" : "false"}
-        >
-          <div class="manifest-bar m-block" style="--d: 0ms;">
-            <span>
-              <a class="manifest-url" href={s.route} style="text-decoration:none;">
-                URL // {s.route}
-              </a>{" "}
-              · {s.tick}
-            </span>
-            <button class="release-btn" type="button" data-close-manifest>
-              [× 收起返回黑夜 · ESC]
-            </button>
+        <a class="pillar-item" href="#projects">
+          <div>
+            <div class="pillar-num">02 / 核心开源与代表作</div>
+            <h2 class="pillar-title">上游推理补丁与系统项目</h2>
+            <p class="pillar-desc">
+              收录提交至 vLLM、Mooncake (C++20 RDMA)、Cognizant Neuro-SAN 的真实修复补丁与企业级智能体落地记录。
+            </p>
           </div>
+          <span class="pillar-cta">浏览 {featuredProjects.length} 项代表作 ↓</span>
+        </a>
 
-          <h1 class="manifest-title m-block" style="--d: 45ms;">
-            {s.title}
-          </h1>
+        <a class="pillar-item" href="#articles">
+          <div>
+            <div class="pillar-num">03 / 技术专栏与复盘</div>
+            <h2 class="pillar-title">AI 工程实战文章库</h2>
+            <p class="pillar-desc">
+              沉淀推理引擎排障过程、多智能体共享知识库防写坏机制与系统工程复盘（与小红书图文专栏同源更新）。
+            </p>
+          </div>
+          <span class="pillar-cta">阅读 {articles.length} 篇长文 ↓</span>
+        </a>
+      </div>
+    </section>
 
-          {s.type === "benchmark" ? (
-            <BenchmarkMatrix />
-          ) : s.type === "sediment" ? (
-            <SedimentVault items={sedimentItems} />
-          ) : (
-            <>
-              <div class="manifest-spec m-block" style="--d: 85ms;">
-                {s.spec}
-              </div>
-              <div class="clinical-prose m-block" style="--d: 130ms;">
-                <s.Content />
-              </div>
-              {s.links.length > 0 && (
-                <div class="manifest-ext-row m-block" style="--d: 175ms;">
-                  {s.links.map((link: { label: string; url: string }) => (
-                    <a class="ext-link" href={link.url} target="_blank" rel="noreferrer noopener">
-                      {link.label}
-                    </a>
-                  ))}
+    <!-- SECTION 01: LIVE INTERACTIVE 12GB GPU BENCHMARK UTILITY -->
+    <section id="benchmarks" class="portal-section">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <span class="sec-eyebrow">01 / INTERACTIVE UTILITY · 实用查询工具</span>
+          <h2 class="sec-title">12GB 显存本地跑大模型实测速查台</h2>
+        </div>
+        <a class="sec-more-link" href="/benchmarks/">打开独立全屏工具页 →</a>
+      </div>
+      <p class="sec-sub">
+        按你的显卡显存上限或模型关键词直接筛选，查看每款模型在 <code>vLLM</code> 下<strong>不爆显存（OOM）的最大上下文长度</strong>与 <strong>30 轮流式工具调用（Function Calling）通过率</strong>，点击右侧按钮直接复制可用启动参数。
+      </p>
+
+      <BenchmarkMatrix />
+    </section>
+
+    <!-- SECTION 02: CORE OPEN-SOURCE CONTRIBUTIONS & REPRESENTATIVE PROJECTS -->
+    <section id="projects" class="portal-section">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <span class="sec-eyebrow">02 / SELECTED WORK · 核心开源与代表项目</span>
+          <h2 class="sec-title">开源推理底座贡献与系统工程档案</h2>
+        </div>
+        <a class="sec-more-link" href="/projects/">查看全部项目目录 →</a>
+      </div>
+
+      <div class="work-list">
+        {
+          featuredProjects.map((proj) => (
+            <article class="work-row">
+              <div class="work-top">
+                <div class="work-title-group">
+                  <span class="work-badge">
+                    {friendlyBadge(proj.data.code, proj.data.category)}
+                  </span>
+                  <a class="work-title" href={`/projects/${proj.id}/`}>
+                    {proj.data.title}
+                  </a>
                 </div>
-              )}
-            </>
-          )}
+                <span class="work-metric">
+                  {proj.data.metric ?? proj.data.date.toISOString().slice(0, 10)}
+                </span>
+              </div>
 
-          <div class="manifest-footer-nav m-block" style="--d: 210ms;">
-            {prev ? (
-              <button class="step-link" type="button" data-jump-stratum={idx - 1}>
-                ← {prev.short}
-              </button>
-            ) : (
-              <span />
-            )}
-            {next ? (
-              <button class="step-link" type="button" data-jump-stratum={idx + 1}>
-                {next.short} →
-              </button>
-            ) : (
-              <span />
-            )}
-          </div>
-        </template>
-      );
-    })
-  }
+              <p class="work-summary">{proj.data.summary}</p>
+
+              <div class="work-actions">
+                <a class="work-link-primary" href={`/projects/${proj.id}/`}>
+                  查看详细记录 →
+                </a>
+                {proj.data.links.map((lk) => (
+                  <a
+                    class="ext-link"
+                    href={lk.url}
+                    target={lk.url.startsWith("http") ? "_blank" : undefined}
+                    rel="noreferrer noopener"
+                  >
+                    {lk.label}
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- SECTION 03: TECHNICAL ARTICLES & ESSAYS -->
+    <section id="articles" class="portal-section">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <span class="sec-eyebrow">03 / TECHNICAL ARTICLES · 工程技术专栏</span>
+          <h2 class="sec-title">技术文章与排障复盘</h2>
+        </div>
+        <a class="sec-more-link" href="/blog/">全部文章列表 →</a>
+      </div>
+
+      <div class="article-list">
+        {
+          articles.map((post) => (
+            <a class="article-row" href={`/blog/${post.id}/`}>
+              <span class="article-date">{post.data.date.toISOString().slice(0, 10)}</span>
+              <div class="article-main">
+                <h3 class="article-title">{post.data.title}</h3>
+                <p class="article-desc">{post.data.description}</p>
+              </div>
+              <span class="article-cat">{post.data.category} →</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- SECTION 04: FOLDED HISTORICAL ARCHIVE (Courses, Interview Trials & Early Prototypes) -->
+    <section id="archive" class="portal-section">
+      <div class="sec-head">
+        <div class="sec-head-left">
+          <span class="sec-eyebrow">04 / HISTORICAL ARCHIVE · 早期历史归档</span>
+          <h2 class="sec-title">本科课程实验、面试试标与早期研究原型</h2>
+        </div>
+        <a class="sec-more-link" href="/archive/">独立归档页 →</a>
+      </div>
+
+      <details class="archive-drawer">
+        <summary>
+          <span>+ 点击展开早期归档列表（共 {archiveItems.length} 项，保留全部原始链接与在线 Demo）</span>
+          <span>展开 / 收起</span>
+        </summary>
+        <SedimentVault items={archiveItems} />
+      </details>
+    </section>
+
+    <footer class="portal-footer">
+      <span>© 2026–2027 苗嘉木 (yourskenny) · WSL2 + RTX 5070 Ti (12GB)</span>
+      <div class="portal-footer-links">
+        <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GitHub ↗</a>
+        <a href="/benchmarks/">12GB 显存实测表</a>
+        <a href="/blog/">技术文章</a>
+        <a href="/archive/">历史归档</a>
+        <a href="/rss.xml" data-astro-reload>RSS</a>
+        <a href="/faust/" data-astro-reload>远程终端 (Faust)</a>
+      </div>
+    </footer>
+  </main>
 </BaseLayout>
