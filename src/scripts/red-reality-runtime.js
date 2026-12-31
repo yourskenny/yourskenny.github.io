@@ -1,11 +1,12 @@
 /* ==========================================================================
  * SCP-3001 "RED REALITY" PERSISTENT RUNTIME (WebGL + Tape Audio + Intro + Tools)
- * - Cinematic Entry Sequence on initial `/` load:
- *   0.00s-0.45s: Pure pitch black (#010102)
- *   0.45s-2.05s: Solitary 640nm Red Dot slowly ignites at dead center (0.50, 0.50)
- *                with swelling Dream-Pop tape score
- *   2.05s-3.35s: Red Dot glides smoothly upward to resting sky position (0.50, 0.81)
- *   3.25s-4.30s: Typography & navigation emerge in staggered waves
+ * - Slow Darkroom Film-Opening Sequence on initial `/` load:
+ *   0.00s-0.95s: Pure pitch black (#010102) stillness
+ *   0.95s-3.85s: Solitary 640nm Red Dot slowly ignites from faint ember at (0.50, 0.50)
+ *                with ultra-slow swelling Dream-Pop tape score
+ *   3.85s-4.30s: Brief suspended gaze at center
+ *   4.30s-6.90s: Red Dot drifts upward through viscous gel to resting sky (0.50, 0.81)
+ *   6.75s-10.5s: Typography & navigation develop slowly in darkroom waves
  * ========================================================================== */
 
 let isSubRoute = false;
@@ -399,11 +400,11 @@ export const SoundField = (() => {
     if (chordTimer) { clearTimeout(chordTimer); chordTimer = null; }
 
     masterGain.gain.cancelScheduledValues(now);
-    masterGain.gain.setValueAtTime(Math.max(0.001, masterGain.gain.value), now);
-    /* Smooth cinematic fade-in accompanying the emerging Red Dot */
-    masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.18 : 0.72);
+    masterGain.gain.setValueAtTime(Math.max(0.0005, masterGain.gain.value), now);
+    /* Slow darkroom swell accompanying the emerging Red Dot (1.45s time constant -> ~4.5s full bloom) */
+    masterGain.gain.setTargetAtTime(currentTargetMaster(), now, withLatch ? 0.22 : 1.45);
     if (withLatch) latchClick(true, true);
-    chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 120);
+    chordTimer = setTimeout(playTapeChord, withLatch ? 200 : 260);
     syncAudioUI(true);
 
     const whisper = document.getElementById("audio-unlock-whisper");
@@ -643,8 +644,8 @@ export function bootRedReality() {
 
   /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
   window.addEventListener("wheel", () => {
-    if (runIntro && !introTextRevealed && introElapsed < 2.95) {
-      introElapsed = 2.95;
+    if (runIntro && !introTextRevealed && introElapsed < 6.35) {
+      introElapsed = 6.35;
     }
   }, { passive: true });
 
@@ -839,34 +840,37 @@ export function bootRedReality() {
     if (runIntro) {
       introElapsed += dt;
 
-      /* Trigger Dream-Pop tape soundscape swell right as the Red Dot begins to emerge */
-      if (!introAudioTriggered && introElapsed >= 0.35) {
+      /* Trigger Dream-Pop tape soundscape swell right before the Red Dot ember ignites */
+      if (!introAudioTriggered && introElapsed >= 0.75) {
         introAudioTriggered = true;
         SoundField.tryEntranceAutoStart().then((autoPlaying) => {
           if (!autoPlaying && whisperEl && sessionStorage.getItem("yk_audio_pref") !== "off") {
             whisperEl.classList.add("show");
-            setTimeout(() => whisperEl.classList.remove("show"), 4200);
+            setTimeout(() => whisperEl.classList.remove("show"), 6200);
           }
         });
       }
 
-      /* Phase 1 (0.00s - 0.45s): Pitch black
-       * Phase 2 (0.45s - 2.00s): Red Dot slowly emerges at center (0.50, 0.50) */
-      if (introElapsed < 0.45) {
+      /* Phase 1 (0.00s - 0.95s): Pure pitch-black stillness
+       * Phase 2 (0.95s - 3.85s): Slow ember-to-ruby ignition at dead center (0.50, 0.50)
+       * Phase 2.5 (3.85s - 4.30s): Suspended still gaze at center before moving */
+      if (introElapsed < 0.95) {
         introScale = 0.0;
-      } else if (introElapsed < 2.00) {
-        const p = (introElapsed - 0.45) / 1.55;
-        introScale = p * p * (3.0 - 2.0 * p);
+      } else if (introElapsed < 3.85) {
+        const p = (introElapsed - 0.95) / 2.90;
+        const s = p * p * (3.0 - 2.0 * p);
+        /* Gentle power curve lingers longer in faint ember range before blooming */
+        introScale = Math.pow(s, 1.35);
       } else {
         introScale = 1.0;
       }
 
-      /* Phase 3 (2.00s - 3.32s): Red Dot slowly glides from center (0.50) to upper sky (0.81) */
-      if (introElapsed < 2.00) {
+      /* Phase 3 (4.30s - 6.90s): Slow viscous upward drift from center (0.50) to upper sky (0.81) */
+      if (introElapsed < 4.30) {
         introY = 0.50;
         introZoom = 1.18;
-      } else if (introElapsed < 3.32) {
-        const g = quinticInOut((introElapsed - 2.00) / 1.32);
+      } else if (introElapsed < 6.90) {
+        const g = quinticInOut((introElapsed - 4.30) / 2.60);
         introY = 0.50 + (0.81 - 0.50) * g;
         introZoom = 1.18 + (1.00 - 1.18) * g;
       } else {
@@ -874,8 +878,8 @@ export function bootRedReality() {
         introZoom = 1.0;
       }
 
-      /* Phase 4 (3.22s): Reveal typography & navigation smoothly */
-      if (!introTextRevealed && introElapsed >= 3.22) {
+      /* Phase 4 (6.75s): Develop typography & navigation in slow darkroom waves */
+      if (!introTextRevealed && introElapsed >= 6.75) {
         introTextRevealed = true;
         window.scrollTo(0, 0);
         htmlEl.classList.add("intro-reveal");
@@ -886,7 +890,7 @@ export function bootRedReality() {
             history.scrollRestoration = "auto";
           }
           runIntro = false;
-        }, 1600);
+        }, 4000);
       }
     }
 
@@ -897,9 +901,9 @@ export function bootRedReality() {
     const driftX = Math.sin(sec * 0.29) * 0.007 * invZ;
     const driftY = Math.cos(sec * 0.23 + 1.1) * 0.006 * invZ;
 
-    if (runIntro && introElapsed < 3.35) {
-      originPos.x = 0.50 + driftX * 0.4;
-      originPos.y = introY + driftY * 0.4;
+    if (runIntro && introElapsed < 6.90) {
+      originPos.x = 0.50 + driftX * 0.35;
+      originPos.y = introY + driftY * 0.35;
     } else {
       const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
       const targetOy = 0.81 + pageScrollRatio * 0.08 + subRouteSmooth * 0.05 + driftY;
@@ -907,8 +911,9 @@ export function bootRedReality() {
       originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 4.0));
     }
 
-    auraLag.x += (originPos.x - auraLag.x) * (1.0 - Math.exp(-dt * 1.8));
-    auraLag.y += (originPos.y - auraLag.y) * (1.0 - Math.exp(-dt * 1.8));
+    const auraRate = (runIntro && introElapsed < 6.90) ? 1.25 : 1.8;
+    auraLag.x += (originPos.x - auraLag.x) * (1.0 - Math.exp(-dt * auraRate));
+    auraLag.y += (originPos.y - auraLag.y) * (1.0 - Math.exp(-dt * auraRate));
 
     const dx = (pointer.x - originPos.x) * aspect;
     const dy = pointer.y - originPos.y;
@@ -936,7 +941,7 @@ export function bootRedReality() {
     }
 
     const freqHz = 0.23 + contactPain * 0.82;
-    if (runIntro && introElapsed < 3.32) {
+    if (runIntro && introElapsed < 6.90) {
       /* Anchor inside the full-radiance plateau (0.10..0.56) during ignition & glide so handoff to breathing is C1-continuous */
       pulsePhase = 0.18;
     } else {
