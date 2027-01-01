@@ -8,6 +8,8 @@ export async function GET({ site }) {
 
   const paths = [
     "/",
+    "/notes/",
+    "/nocturne/",
     "/benchmarks/",
     "/archive/",
     "/projects/",

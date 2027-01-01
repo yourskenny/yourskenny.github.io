@@ -1,0 +1,75 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+const rawNotes = (await getCollection("notes"))
+  .filter((n) => !n.data.hidden)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const renderedNotes = await Promise.all(
+  rawNotes.map(async (note) => {
+    const { Content } = await render(note);
+    return { note, Content };
+  })
+);
+
+const posts = (await getCollection("blog"))
+  .filter((b) => !b.data.hidden)
+  .sort(
+    (a, b) =>
+      (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
+      b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10).replace(/-/g, ".");
+}
+---
+
+<BaseLayout title="札记 · yourskenny" description="随手短章、阅读记录与长文。">
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="quiet-head m-block" style="--d: 0ms;">
+        <h1 class="quiet-sec-title">札记 · 短章</h1>
+        <a class="quiet-more" href="/">返回</a>
+      </div>
+
+      <div class="fragment-stream m-block" style="--d: 45ms;">
+        {
+          renderedNotes.map(({ note, Content }) =>
+            note.data.kind === "essay" && note.data.title ? (
+              <a class="index-line" href={`/notes/${note.id}/`}>
+                <span class="index-line-title">{note.data.title}</span>
+                <span class="index-line-meta">{fmtDate(note.data.date)}</span>
+              </a>
+            ) : (
+              <article class="fragment-item">
+                <time class="fragment-date">{fmtDate(note.data.date)}</time>
+                <div class="fragment-body">
+                  <Content />
+                </div>
+              </article>
+            )
+          )
+        }
+      </div>
+
+      <div class="portal-section m-block" style="--d: 90ms;">
+        <div class="quiet-head">
+          <h2 class="quiet-sec-title">长文与记录</h2>
+        </div>
+
+        <div class="index-list">
+          {
+            posts.map((post) => (
+              <a class="index-line" href={`/blog/${post.id}/`}>
+                <span class="index-line-title">{post.data.title}</span>
+                <span class="index-line-meta">{fmtDate(post.data.date)}</span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </article>
+  </main>
+</BaseLayout>

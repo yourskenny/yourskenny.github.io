@@ -1,23 +1,23 @@
 ---
 title: "vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复"
-summary: "vllm-project/vllm · PR #79155, #79156 · 冷启动 Δ -6.77 s · 221 项单元回归测试通过"
-date: 2026-12-31
+summary: "vllm-project/vllm · PR #79155 (Merged, 08177c8), #79156 · 冷启动 Δ -6.77 s"
+date: 2027-01-01
 tags: ["vLLM", "KV Cache Offload", "CUDA", "Cold Start", "AI Infra"]
 role: "上游推理引擎缺陷定位与回归补丁"
 category: "独立项目"
 highlight: true
 stratumOrder: 1
 code: "PATCH // vLLM"
-metric: "PR #79155, #79156 · Δ -6.77 s"
+metric: "vLLM #79155 Merged · #79156"
 spec: "目标仓库：vllm-project/vllm (HEAD 82a15d0) | 测试硬件：WSL2 Ubuntu 24.04 · RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120) | 回归验证：221 项 KV Offload 单元回归 + 6 项独立子进程隔离启动单测通过"
 links:
-  - label: "GitHub PR #79155 (KV Offload) ↗"
+  - label: "GitHub PR #79155 (Merged) ↗"
     url: "https://github.com/vllm-project/vllm/pull/79155"
   - label: "GitHub PR #79156 (GLM Warmup Gate) ↗"
     url: "https://github.com/vllm-project/vllm/pull/79156"
 ---
 
-## 01 / 异常观测 A — 分级 KV 卸载 P2P 拉取死锁（PR #79155）
+## 分级 KV 卸载 P2P 拉取死锁（PR #79155 · Merged）
 
 在 `vLLM` 分级 KV Cache 卸载管理器（`TieringOffloadingManager`）中，当异步提升（inflight promotion）正在落地至主层（primary tier）的块同时被请求级提示（如 `cpu.invalidate`）标记为失效（`invalidated`）时，`lookup` 主路径能够拒绝失效块，但辅助判定函数 `_is_landing` 未检查主层当前驻留状态与 `invalidated` 标记。
 
@@ -25,9 +25,9 @@ links:
 
 ### 处置与回归单测
 
-在 `_is_landing` 中补齐主层块存在性与非失效守卫，确保失效块立即降级回源或触发重算。针对 `TieringOffloadingManager` 新增并发 `inflight + invalidate` 边界回归用例，全部 `221` 项 KV Offload 相关单元测试通过。
+在 `_is_landing` 中补齐主层块存在性与非失效守卫，确保失效块立即降级回源或触发重算。针对 `TieringOffloadingManager` 新增并发 `inflight + invalidate` 边界回归用例，全部 `221` 项 KV Offload 单元测试与上游 Buildkite `78/78` CI 均通过，已由核心维护者合入 `vLLM` 主干（Commit `08177c8`）。
 
-## 02 / 异常观测 B — 非 GLM 模型冷启动无条件重型导入（PR #79156）
+## 非 GLM 模型冷启动无条件重型导入（PR #79156）
 
 在本地 `WSL2 + RTX 5070 Ti (12,227 MiB)` 最小化 CUDA 环境启动 `Qwen/Qwen3-0.6B` 时观测到两项异常：
 

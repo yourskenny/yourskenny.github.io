@@ -1,29 +1,57 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import SedimentVault from "../../components/SedimentVault.astro";
 
-const projects = (await getCollection("projects"))
-  .filter((p) => !p.data.hidden)
-  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) || b.data.date.valueOf() - a.data.date.valueOf())
-  .map((p) => ({
-    title: p.data.title,
-    summary: p.data.summary,
-    category: p.data.code ?? p.data.category,
-    href: `/projects/${p.id}/`,
-    date: p.data.date
-  }));
+const allProjects = (await getCollection("projects")).filter((p) => !p.data.hidden);
+
+const primaryProjects = allProjects
+  .filter((p) => typeof p.data.stratumOrder === "number" || p.data.highlight)
+  .filter((p) => p.data.category !== "课程归档" && p.data.category !== "面试项目")
+  .sort(
+    (a, b) =>
+      (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
+      b.data.date.valueOf() - a.data.date.valueOf()
+  );
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10).replace(/-/g, ".");
+}
 ---
 
-<BaseLayout title="工程项目全集 | yourskenny" description="全部公开工程补丁、系统实现与历史项目索引。">
+<BaseLayout title="工程 · yourskenny" description="公开开源补丁与系统工程记录。">
   <main class="standalone-shell">
-    <article class="manifest-sheet wide">
-      <div class="manifest-bar m-block" style="--d: 0ms;">
-        <span><span class="manifest-url">URL // /projects/</span> · ALL ENGINEERING RECORDS</span>
-        <a class="release-btn" href="/">[← 返回原点深潜]</a>
+    <article class="manifest-sheet">
+      <div class="quiet-head m-block" style="--d: 0ms;">
+        <h1 class="quiet-sec-title">工程记录</h1>
+        <a class="quiet-more" href="/">返回</a>
       </div>
-      <h1 class="manifest-title m-block" style="--d: 45ms;">工程与实验项目全集</h1>
-      <SedimentVault items={projects} />
+
+      <div class="index-list m-block" style="--d: 45ms;">
+        {
+          primaryProjects.map((p) => (
+            <a class="index-line" href={`/projects/${p.id}/`}>
+              <span class="index-line-title">{p.data.title}</span>
+              <span class="index-line-meta">{p.data.metric ?? fmtDate(p.data.date)}</span>
+            </a>
+          ))
+        }
+      </div>
+
+      <div class="portal-section m-block" style="--d: 90ms;">
+        <div class="quiet-head">
+          <h2 class="quiet-sec-title">附属实验与旧档</h2>
+        </div>
+        <div class="index-list">
+          <a class="index-line" href="/benchmarks/">
+            <span class="index-line-title">RTX 5070 Ti (12GB) 本地推理实测表</span>
+            <span class="index-line-meta">vLLM</span>
+          </a>
+          <a class="index-line" href="/archive/">
+            <span class="index-line-title">早期课程实验、面试试标与原型归档</span>
+            <span class="index-line-meta">2024–2026</span>
+          </a>
+        </div>
+      </div>
     </article>
   </main>
 </BaseLayout>

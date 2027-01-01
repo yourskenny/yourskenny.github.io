@@ -10,6 +10,9 @@
  * ========================================================================== */
 
 let isSubRoute = false;
+let isNocturneRoute = false;
+let customDepthOffset = 0.0;
+let customTapeFlutter = 0.0;
 
 export const SoundField = (() => {
   let ctx = null;
@@ -86,7 +89,7 @@ export const SoundField = (() => {
   }
 
   function currentTargetMaster() {
-    const readingScale = isSubRoute ? 0.68 : 1.0;
+    const readingScale = (isSubRoute && !isNocturneRoute) ? 0.68 : 1.0;
     return userVol * 0.95 * readingScale;
   }
 
@@ -516,13 +519,17 @@ export const SoundField = (() => {
     lastAudioSync = nowMs;
 
     const t = ctx.currentTime;
-    const submerge = Math.min(1.0, scrollRatio * 0.70 + subRouteVal * 0.42);
-    gelFilter.frequency.setTargetAtTime(Math.max(660, 2250 - submerge * 1450), t, 0.12);
+    const submerge = Math.min(1.0, scrollRatio * 0.70 + subRouteVal * 0.42 + customTapeFlutter * 0.55);
+    gelFilter.frequency.setTargetAtTime(Math.max(540, 2250 - submerge * 1550), t, 0.12);
     masterGain.gain.setTargetAtTime(currentTargetMaster(), t, 0.30);
 
-    biasGain.gain.setTargetAtTime(0.010 + 0.036 * ledPower * invZ, t, 0.06);
+    biasGain.gain.setTargetAtTime(0.010 + 0.036 * ledPower * invZ + customTapeFlutter * 0.022, t, 0.06);
     painHumGain.gain.setTargetAtTime(contactPain > 0.03 ? (contactPain * (0.09 + 0.18 * ledPower)) : 0.0, t, 0.06);
-    staticGain.gain.setTargetAtTime(contactPain > 0.35 ? ((contactPain - 0.35) * 0.22) : 0.0, t, 0.05);
+    staticGain.gain.setTargetAtTime(
+      contactPain > 0.35 ? ((contactPain - 0.35) * 0.22) : (customTapeFlutter * 0.045),
+      t,
+      0.05
+    );
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -537,7 +544,19 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, bootForSession, disarmIntroAutoWake, setVolume, latchClick, syncPhysics };
+  async function wakeIfUnmuted() {
+    if (userMutedInSession || enabled) return enabled;
+    init();
+    if (!ctx) return false;
+    try { await ctx.resume(); } catch (_) {}
+    if (ctx.state === "running") {
+      startSwellIn(false, 0);
+      return true;
+    }
+    return false;
+  }
+
+  return { toggle, bootForSession, disarmIntroAutoWake, wakeIfUnmuted, setVolume, latchClick, syncPhysics };
 })();
 
 /* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
@@ -604,12 +623,53 @@ export function wireBenchmarkControls(root = document) {
   });
 }
 
+function wireNocturneControls(root = document) {
+  const lightsBtn = root.querySelector("[data-lights-out-btn]");
+  if (lightsBtn && lightsBtn.getAttribute("data-wired") !== "1") {
+    lightsBtn.setAttribute("data-wired", "1");
+    lightsBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      SoundField.wakeIfUnmuted();
+      setTimeout(() => {
+        document.documentElement.classList.add("lights-out");
+      }, 30);
+    });
+  }
+
+  const depthInput = root.querySelector("[data-nocturne-depth]");
+  if (depthInput && depthInput.getAttribute("data-wired") !== "1") {
+    depthInput.setAttribute("data-wired", "1");
+    depthInput.value = String(Math.round((0.5 - customDepthOffset) * 100));
+    depthInput.addEventListener("input", () => {
+      customDepthOffset = 0.5 - Number(depthInput.value) / 100;
+    });
+  }
+
+  const flutterInput = root.querySelector("[data-nocturne-flutter]");
+  if (flutterInput && flutterInput.getAttribute("data-wired") !== "1") {
+    flutterInput.setAttribute("data-wired", "1");
+    flutterInput.value = String(Math.round(customTapeFlutter * 100));
+    flutterInput.addEventListener("input", () => {
+      customTapeFlutter = Math.max(0, Math.min(1, Number(flutterInput.value) / 100));
+    });
+  }
+}
+
 function syncNavHighlight() {
   const path = window.location.pathname;
   isSubRoute = path !== "/" && path !== "/index.html";
+  isNocturneRoute = path.startsWith("/nocturne");
+  if (!isNocturneRoute) {
+    document.documentElement.classList.remove("lights-out");
+    customDepthOffset = 0.0;
+    customTapeFlutter = 0.0;
+  }
   document.querySelectorAll(".nav-menu a[data-nav-match]").forEach((link) => {
     const prefix = link.getAttribute("data-nav-match") || "";
-    const matched = isSubRoute && prefix && path.startsWith(prefix);
+    const matched =
+      isSubRoute &&
+      prefix &&
+      (path.startsWith(prefix) || (prefix === "/notes" && path.startsWith("/blog")));
     link.classList.toggle("active", Boolean(matched));
   });
 }
@@ -622,12 +682,14 @@ function quinticInOut(t) {
 export function bootRedReality() {
   syncNavHighlight();
   wireBenchmarkControls(document);
+  wireNocturneControls(document);
 
   if (!window.__ykPageLoadListener) {
     window.__ykPageLoadListener = true;
     document.addEventListener("astro:page-load", () => {
       syncNavHighlight();
       wireBenchmarkControls(document);
+      wireNocturneControls(document);
     });
   }
 
@@ -676,6 +738,22 @@ export function bootRedReality() {
     introSwellDelayMs: runIntro ? 750 : 80
   });
 
+  /* Exit Pure Darkroom "Lights Out" mode on click or Escape/Space */
+  window.addEventListener("click", () => {
+    if (document.documentElement.classList.contains("lights-out")) {
+      document.documentElement.classList.remove("lights-out");
+      SoundField.latchClick(false);
+    }
+  });
+  window.addEventListener("keydown", (e) => {
+    if (
+      document.documentElement.classList.contains("lights-out") &&
+      (e.key === "Escape" || e.key === " " || e.key === "Enter")
+    ) {
+      document.documentElement.classList.remove("lights-out");
+      SoundField.latchClick(false);
+    }
+  });
   /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
   window.addEventListener("wheel", () => {
     if (runIntro && !introTextRevealed && introElapsed < 6.35) {
@@ -712,8 +790,24 @@ export function bootRedReality() {
   let pulsePhase = 0.0;
   let contactPain = 0.0;
   let waveRadius = 2.0;
+  let hoveringRedLight = false;
+  window.addEventListener("click", (e) => {
+    if (document.documentElement.classList.contains("lights-out")) return;
+    if (!isSubRoute && (!runIntro || introTextRevealed) && hoveringRedLight) {
+      const hitInteractive = e.target && e.target.closest && e.target.closest("a, button, input, summary");
+      if (!hitInteractive) {
+        const portalLink = document.getElementById("red-light-threshold");
+        if (portalLink) {
+          SoundField.latchClick(true);
+          portalLink.click();
+        }
+      }
+    }
+  });
   let pageScrollRatio = 0.0;
-  let subRouteSmooth = isSubRoute ? 1.0 : 0.0;
+  let subRouteSmooth = (isSubRoute && !isNocturneRoute) ? 1.0 : 0.0;
+  let nocturneSmooth = isNocturneRoute ? 1.0 : 0.0;
+  let lightsOutSmooth = 0.0;
 
   /* Start dead-center (0.50, 0.50) during entrance, or at resting sky (0.50, 0.81) otherwise */
   let originPos = { x: 0.50, y: runIntro ? 0.50 : 0.81 };
@@ -863,7 +957,11 @@ export function bootRedReality() {
     lastTime = now;
     const sec = (now - t0) * 0.001;
 
-    subRouteSmooth += ((isSubRoute ? 1.0 : 0.0) - subRouteSmooth) * (1.0 - Math.exp(-dt * 3.5));
+    const isLightsOut = htmlEl.classList.contains("lights-out");
+    const targetSub = (isSubRoute && !isNocturneRoute) ? 1.0 : 0.0;
+    subRouteSmooth += (targetSub - subRouteSmooth) * (1.0 - Math.exp(-dt * 3.5));
+    nocturneSmooth += ((isNocturneRoute ? 1.0 : 0.0) - nocturneSmooth) * (1.0 - Math.exp(-dt * 3.2));
+    lightsOutSmooth += ((isLightsOut ? 1.0 : 0.0) - lightsOutSmooth) * (1.0 - Math.exp(-dt * 2.4));
     pointer.x += (pointer.tx - pointer.x) * (1.0 - Math.exp(-dt * 7.0));
     pointer.y += (pointer.ty - pointer.y) * (1.0 - Math.exp(-dt * 7.0));
 
@@ -920,7 +1018,14 @@ export function bootRedReality() {
     }
 
     const aspect = canvas.width / Math.max(1, canvas.height);
-    const zDepth = (1.0 + pageScrollRatio * 2.1 + subRouteSmooth * 1.65) / introZoom;
+    const baseDepth =
+      1.0 +
+      pageScrollRatio * (1.8 * (1.0 - lightsOutSmooth)) +
+      subRouteSmooth * 1.65 -
+      nocturneSmooth * 0.16 -
+      lightsOutSmooth * 0.18 +
+      customDepthOffset * 0.75;
+    const zDepth = Math.max(0.48, baseDepth) / introZoom;
     const invZ = 1.0 / zDepth;
 
     const driftX = Math.sin(sec * 0.29) * 0.007 * invZ;
@@ -931,9 +1036,10 @@ export function bootRedReality() {
       originPos.y = introY + driftY * 0.35;
     } else {
       const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
-      const targetOy = 0.81 + pageScrollRatio * 0.08 + subRouteSmooth * 0.05 + driftY;
-      originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 4.0));
-      originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 4.0));
+      const baseOy = 0.81 - nocturneSmooth * 0.04 - lightsOutSmooth * 0.23;
+      const targetOy = baseOy + pageScrollRatio * 0.08 * (1.0 - lightsOutSmooth) + subRouteSmooth * 0.05 + driftY;
+      originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 3.2));
+      originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 3.2));
     }
 
     const auraRate = (runIntro && introElapsed < 6.90) ? 1.25 : 1.8;
@@ -943,6 +1049,12 @@ export function bootRedReality() {
     const dx = (pointer.x - originPos.x) * aspect;
     const dy = pointer.y - originPos.y;
     const distToRed = Math.hypot(dx, dy);
+
+    const canClickLight = !isSubRoute && (!runIntro || introTextRevealed) && !isLightsOut && distToRed < 0.042;
+    if (canClickLight !== hoveringRedLight) {
+      hoveringRedLight = canClickLight;
+      document.body.style.cursor = canClickLight ? "pointer" : "";
+    }
 
     const proximity = (!runIntro || introTextRevealed)
       ? Math.max(0, 1.0 - distToRed / (0.16 * Math.max(0.45, invZ)))

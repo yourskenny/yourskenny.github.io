@@ -12,24 +12,19 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await render(project);
-const specText =
-  project.data.spec ??
-  `项目类别：${project.data.category} | 角色：${project.data.role} | 日期：${project.data.date.toISOString().slice(0, 10)}`;
+const dateStr = project.data.date.toISOString().slice(0, 10).replace(/-/g, ".");
 ---
 
 <BaseLayout
-  title={`${project.data.title} | 苗嘉木 (yourskenny)`}
+  title={`${project.data.title} · yourskenny`}
   description={project.data.summary}
   noindex={project.data.hidden}
 >
   <main class="standalone-shell">
     <article class="manifest-sheet">
       <div class="manifest-bar m-block" style="--d: 0ms;">
-        <span>
-          <span class="manifest-url">{project.data.category}</span> ·{" "}
-          {project.data.date.toISOString().slice(0, 10)}
-        </span>
-        <a class="release-btn" href="/#projects">← 返回首页项目区</a>
+        <span>{dateStr}</span>
+        <a class="release-btn" href="/projects/">← 工程</a>
       </div>
 
       <h1 class="manifest-title m-block" style="--d: 45ms;">
@@ -39,19 +34,9 @@ const specText =
         {project.data.summary}
       </p>
 
-      <div class="manifest-spec m-block" style="--d: 95ms;">
-        {specText}
-        {project.data.tags.length > 0 && (
-          <>
-            <br />
-            技术标签：{project.data.tags.join(" · ")}
-          </>
-        )}
-      </div>
-
       {
         project.data.links.length > 0 && (
-          <div class="manifest-ext-row m-block" style="--d: 120ms;">
+          <div class="manifest-ext-row m-block" style="--d: 95ms;">
             {project.data.links.map((link) => {
               const isLocalDemo = link.url.startsWith("/demos/");
               return (
@@ -70,7 +55,7 @@ const specText =
         )
       }
 
-      <div class="clinical-prose m-block" style="--d: 145ms;">
+      <div class="clinical-prose m-block" style="--d: 125ms;">
         <Content />
       </div>
     </article>

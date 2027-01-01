@@ -1,0 +1,88 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+
+<BaseLayout
+  title="暗房 · yourskenny"
+  description="640nm 红现实光源、无字熄灯观测与私人精神坐标。"
+>
+  <main class="portal-container nocturne-stage">
+    <section class="first-section">
+      <div class="quiet-head">
+        <h1 class="quiet-sec-title">暗房</h1>
+        <span class="index-line-meta">3001 · 640 nm</span>
+      </div>
+
+      <div class="nocturne-controls">
+        <button class="lights-out-btn" type="button" data-lights-out-btn>
+          熄灯观测
+        </button>
+
+        <div class="nocturne-sliders">
+          <label class="nocturne-slider-label">
+            <span>距离</span>
+            <input
+              class="nocturne-range"
+              type="range"
+              min="15"
+              max="95"
+              value="50"
+              data-nocturne-depth
+            />
+          </label>
+          <label class="nocturne-slider-label">
+            <span>磁带损耗</span>
+            <input
+              class="nocturne-range"
+              type="range"
+              min="0"
+              max="100"
+              value="0"
+              data-nocturne-flutter
+            />
+          </label>
+        </div>
+      </div>
+
+      <p class="quiet-epigraph" style="margin-top: 14px;">
+        熄灯后隐去页面全部文字与顶栏，仅保留光源、鼠标逼近时的休谟脉冲与磁带声场。点击任意处或按 Esc 恢复。
+      </p>
+    </section>
+
+    <section id="coordinates" class="portal-section">
+      <div class="quiet-head">
+        <h2 class="quiet-sec-title">偏爱谱系</h2>
+      </div>
+
+      <div class="canon-table">
+        <div class="canon-row">
+          <span class="canon-domain">文本</span>
+          <div class="canon-works">
+            莱蒙托夫《当代英雄》 · 爱伦·坡 · 安布罗斯·比尔斯《鹰溪桥上》 · 杰夫·范德米尔《遗落的南境》 · SCP-3001《红现实》
+          </div>
+        </div>
+
+        <div class="canon-row">
+          <span class="canon-domain">交互</span>
+          <div class="canon-works">
+            Disco Elysium（极乐迪斯科） · Pentiment · Noita
+          </div>
+        </div>
+
+        <div class="canon-row">
+          <span class="canon-domain">视觉与影像</span>
+          <div class="canon-works">
+            Edward Hopper · Caspar David Friedrich · Lars von Trier《Antichrist》
+          </div>
+        </div>
+
+        <div class="canon-row">
+          <span class="canon-domain">声响与思想</span>
+          <div class="canon-works">
+            Dream Pop · William James
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

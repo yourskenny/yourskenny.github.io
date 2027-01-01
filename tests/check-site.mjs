@@ -14,6 +14,9 @@ const requiredPaths = [
   "src/components/README.md",
   "src/data/benchmarks/rtx5070ti-12g.json",
   "src/pages/index.astro",
+  "src/pages/nocturne/index.astro",
+  "src/pages/notes/index.astro",
+  "src/pages/notes/[slug].astro",
   "src/pages/404.astro",
   "src/pages/archive/index.astro",
   "src/pages/benchmarks/index.astro",
@@ -87,10 +90,10 @@ assert.match(layout, /id="audio-btn"/);
 assert.match(layout, /intro-pending/);
 assert.match(layout, /class="icon-unmuted"/);
 assert.match(layout, /class="icon-muted"/);
-assert.match(layout, /12GB 显存实测表/);
-assert.match(layout, /开源与项目/);
-assert.match(layout, /技术文章/);
-assert.match(layout, /早期归档/);
+assert.match(layout, /href="\/notes\/"/);
+assert.match(layout, /href="\/nocturne\/"/);
+assert.match(layout, /href="\/projects\/"/);
+assert.match(layout, /href="\/about\/"/);
 assert.doesNotMatch(layout, /fonts\.googleapis\.com/);
 assert.doesNotMatch(layout, /15527787296/);
 assert.doesNotMatch(layout, /2023302111391@whu\.edu\.cn/);
@@ -101,14 +104,18 @@ assert.match(seo, /twitter:card/);
 assert.match(seo, /canonical/);
 
 const home = readFileSync("src/pages/index.astro", "utf8");
+const nocturne = readFileSync("src/pages/nocturne/index.astro", "utf8");
+const notesPage = readFileSync("src/pages/notes/index.astro", "utf8");
 const about = readFileSync("src/pages/about.astro", "utf8");
-assert.match(home, /class="pillar-strip"/);
-assert.match(home, /id="benchmarks"/);
-assert.match(home, /id="projects"/);
-assert.match(home, /id="articles"/);
-assert.match(home, /BenchmarkMatrix/);
-assert.match(home, /SedimentVault/);
+assert.match(home, /id="notes"/);
+assert.match(home, /id="nocturne"/);
+assert.match(home, /id="engineering"/);
 assert.match(home, /\/faust\//);
+assert.doesNotMatch(home, /BenchmarkMatrix/);
+assert.doesNotMatch(home, /pillar-strip/);
+assert.match(nocturne, /data-lights-out-btn/);
+assert.match(nocturne, /极乐迪斯科/);
+assert.match(notesPage, /札记/);
 assert.doesNotMatch(home, /15527787296/);
 assert.doesNotMatch(home, /2023302111391@whu\.edu\.cn/);
 assert.doesNotMatch(about, /15527787296/);
@@ -117,13 +124,14 @@ assert.doesNotMatch(about, /2023302111391@whu\.edu\.cn/);
 const runtime = readFileSync("src/scripts/red-reality-runtime.js", "utf8");
 assert.match(runtime, /foleyBus/);
 assert.match(runtime, /latchClick/);
+assert.match(runtime, /lights-out/);
 assert.match(runtime, /bootRedReality/);
 
 const css = readFileSync("src/styles/global.css", "utf8");
 assert.match(css, /\.top-nav/);
-assert.match(css, /\.pillar-strip/);
-assert.match(css, /\.work-row/);
-assert.match(css, /\.article-row/);
+assert.match(css, /\.fragment-item/);
+assert.match(css, /\.index-line/);
+assert.match(css, /html\.lights-out/);
 assert.match(css, /\.bench-table/);
 assert.match(css, /\.sed-grid/);
 assert.match(css, /font-variant-numeric:\s*tabular-nums/);

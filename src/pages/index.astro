@@ -1,236 +1,133 @@
 ---
-import { getCollection } from "astro:content";
+import { getCollection, render } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
-import BenchmarkMatrix from "../components/BenchmarkMatrix.astro";
-import SedimentVault from "../components/SedimentVault.astro";
 
-const allProjects = (await getCollection("projects")).filter((p) => !p.data.hidden);
-const allPosts = (await getCollection("blog")).filter((b) => !b.data.hidden);
+const rawNotes = (await getCollection("notes"))
+  .filter((n) => !n.data.hidden)
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 4);
 
-/* 1. Core Open-Source & Flagship Engineering Projects */
-const featuredProjects = allProjects
-  .filter((p) => typeof p.data.stratumOrder === "number" || p.data.highlight)
-  .filter((p) => p.data.category !== "课程归档" && p.data.category !== "面试项目")
-  .sort(
-    (a, b) =>
-      (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
-      b.data.date.valueOf() - a.data.date.valueOf()
-  )
-  .slice(0, 7);
-
-const featuredProjectIds = new Set(featuredProjects.map((p) => p.id));
-
-/* 2. Technical Articles & Engineering Essays (All non-template posts, newest first) */
-const articles = allPosts.sort(
-  (a, b) =>
-    (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
-    b.data.date.valueOf() - a.data.date.valueOf()
+const renderedNotes = await Promise.all(
+  rawNotes.map(async (note) => {
+    const { Content } = await render(note);
+    return { note, Content };
+  })
 );
 
-/* 3. Historical Sediments (Courses, Interview Trials & Remaining Early Prototypes) */
-const archiveItems = allProjects
-  .filter((p) => !featuredProjectIds.has(p.id))
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .map((p) => ({
-    title: p.data.title,
-    summary: p.data.summary,
-    category: p.data.category,
-    href: `/projects/${p.id}/`,
-    date: p.data.date
-  }));
+const allPosts = (await getCollection("blog")).filter((b) => !b.data.hidden);
+const selectedEssays = allPosts
+  .filter((b) => typeof b.data.stratumOrder === "number")
+  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99))
+  .slice(0, 2);
 
-function friendlyBadge(code?: string, category?: string) {
-  if (!code) return category ?? "工程项目";
-  if (code.includes("PATCH")) return "开源核心仓补丁";
-  if (code.includes("PROTOCOL")) return "跨源系统协议 (已合入)";
-  if (code.includes("INDUSTRIAL")) return "工业级问数系统";
-  if (code.includes("SECURITY")) return "安全沙箱工作流";
-  return category ?? "工程项目";
+const allProjects = (await getCollection("projects")).filter((p) => !p.data.hidden);
+const selectedWorks = allProjects
+  .filter((p) => typeof p.data.stratumOrder === "number" && (p.data.stratumOrder ?? 99) <= 5)
+  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99))
+  .slice(0, 4);
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10).replace(/-/g, ".");
 }
 ---
 
 <BaseLayout
-  title="苗嘉木 (yourskenny) | 大模型推理系统、12GB 显存实测工具与智能体工程"
-  description="苗嘉木的个人技术站：提供 RTX 5070 Ti (12GB) 本地大模型推理与工具调用实测速查台、vLLM 与 Mooncake 核心开源补丁记录，以及 AI 工程实战专栏。"
+  title="yourskenny"
+  description="苗嘉木的个人空间：夜间札记、暗房与少量底层工程留档。"
 >
   <main class="portal-container">
-    <!-- FIRST SCREEN: Unobstructed Red Light Sky + Clear Human Positioning + 3-Pillar Directory -->
     <section class="hero-portal">
       <div class="hero-intro">
-        <p class="hero-kicker">YOURSKENNY.TOP · AI INFRA &amp; AGENT ENGINEERING</p>
-        <h1 class="hero-heading">苗嘉木 · 大模型推理系统与智能体工程</h1>
-        <p class="hero-desc">
-          武汉大学人工智能（2027 届）→ 长飞光纤。主攻 <code>vLLM</code> / <code>RDMA</code> 推理传输底层与受控多智能体架构。本站提供<strong>消费级 12GB 显卡本地跑大模型实测速查工具</strong>，并归档我的<strong>核心开源贡献</strong>与<strong>工程实战文章</strong>。
-        </p>
-        <div class="hero-meta-links">
-          <span>测试主机：WSL2 + RTX 5070 Ti (12GB)</span>
-          <span>·</span>
-          <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
-            GitHub (@yourskenny) ↗
-          </a>
-          <span>·</span>
-          <a href="/rss.xml" data-astro-reload>RSS 订阅</a>
-        </div>
-      </div>
-
-      <!-- 3-Column Functional Directory Strip (1-Second Clarity Above the Fold) -->
-      <div class="pillar-strip" aria-label="站点三大核心功能">
-        <a class="pillar-item" href="#benchmarks">
-          <div>
-            <div class="pillar-num">01 / 在线实用工具</div>
-            <h2 class="pillar-title">12GB 显存大模型实测速查台</h2>
-            <p class="pillar-desc">
-              真机实测 8B–14B 量化模型在 12GB 显存跑 vLLM 的爆显存临界上下文、速度与工具调用成功率，一键复制启动命令。
-            </p>
-          </div>
-          <span class="pillar-cta">立即筛选查询 ↓</span>
-        </a>
-
-        <a class="pillar-item" href="#projects">
-          <div>
-            <div class="pillar-num">02 / 核心开源与代表作</div>
-            <h2 class="pillar-title">上游推理补丁与系统项目</h2>
-            <p class="pillar-desc">
-              收录提交至 vLLM、Mooncake (C++20 RDMA)、Cognizant Neuro-SAN 的真实修复补丁与企业级智能体落地记录。
-            </p>
-          </div>
-          <span class="pillar-cta">浏览 {featuredProjects.length} 项代表作 ↓</span>
-        </a>
-
-        <a class="pillar-item" href="#articles">
-          <div>
-            <div class="pillar-num">03 / 技术专栏与复盘</div>
-            <h2 class="pillar-title">AI 工程实战文章库</h2>
-            <p class="pillar-desc">
-              沉淀推理引擎排障过程、多智能体共享知识库防写坏机制与系统工程复盘（与小红书图文专栏同源更新）。
-            </p>
-          </div>
-          <span class="pillar-cta">阅读 {articles.length} 篇长文 ↓</span>
-        </a>
+        <h1 class="quiet-name">苗嘉木</h1>
+        <p class="quiet-epigraph">夜间自留地与随手札记，兼存少量系统底层工程记录。</p>
       </div>
     </section>
 
-    <!-- SECTION 01: LIVE INTERACTIVE 12GB GPU BENCHMARK UTILITY -->
-    <section id="benchmarks" class="portal-section">
-      <div class="sec-head">
-        <div class="sec-head-left">
-          <span class="sec-eyebrow">01 / INTERACTIVE UTILITY · 实用查询工具</span>
-          <h2 class="sec-title">12GB 显存本地跑大模型实测速查台</h2>
-        </div>
-        <a class="sec-more-link" href="/benchmarks/">打开独立全屏工具页 →</a>
-      </div>
-      <p class="sec-sub">
-        按你的显卡显存上限或模型关键词直接筛选，查看每款模型在 <code>vLLM</code> 下<strong>不爆显存（OOM）的最大上下文长度</strong>与 <strong>30 轮流式工具调用（Function Calling）通过率</strong>，点击右侧按钮直接复制可用启动参数。
-      </p>
-
-      <BenchmarkMatrix />
-    </section>
-
-    <!-- SECTION 02: CORE OPEN-SOURCE CONTRIBUTIONS & REPRESENTATIVE PROJECTS -->
-    <section id="projects" class="portal-section">
-      <div class="sec-head">
-        <div class="sec-head-left">
-          <span class="sec-eyebrow">02 / SELECTED WORK · 核心开源与代表项目</span>
-          <h2 class="sec-title">开源推理底座贡献与系统工程档案</h2>
-        </div>
-        <a class="sec-more-link" href="/projects/">查看全部项目目录 →</a>
+    <section id="notes" class="portal-section first-section">
+      <div class="quiet-head">
+        <h2 class="quiet-sec-title">札记</h2>
+        <a class="quiet-more" href="/notes/">全部</a>
       </div>
 
-      <div class="work-list">
+      <div class="fragment-stream">
         {
-          featuredProjects.map((proj) => (
-            <article class="work-row">
-              <div class="work-top">
-                <div class="work-title-group">
-                  <span class="work-badge">
-                    {friendlyBadge(proj.data.code, proj.data.category)}
-                  </span>
-                  <a class="work-title" href={`/projects/${proj.id}/`}>
-                    {proj.data.title}
-                  </a>
+          renderedNotes.map(({ note, Content }) =>
+            note.data.kind === "essay" && note.data.title ? (
+              <a class="index-line" href={`/notes/${note.id}/`}>
+                <span class="index-line-title">{note.data.title}</span>
+                <span class="index-line-meta">{fmtDate(note.data.date)}</span>
+              </a>
+            ) : (
+              <article class="fragment-item">
+                <time class="fragment-date">{fmtDate(note.data.date)}</time>
+                <div class="fragment-body">
+                  <Content />
                 </div>
-                <span class="work-metric">
-                  {proj.data.metric ?? proj.data.date.toISOString().slice(0, 10)}
-                </span>
-              </div>
-
-              <p class="work-summary">{proj.data.summary}</p>
-
-              <div class="work-actions">
-                <a class="work-link-primary" href={`/projects/${proj.id}/`}>
-                  查看详细记录 →
-                </a>
-                {proj.data.links.map((lk) => (
-                  <a
-                    class="ext-link"
-                    href={lk.url}
-                    target={lk.url.startsWith("http") ? "_blank" : undefined}
-                    rel="noreferrer noopener"
-                  >
-                    {lk.label}
-                  </a>
-                ))}
-              </div>
-            </article>
-          ))
+              </article>
+            )
+          )
         }
       </div>
+
+      {
+        selectedEssays.length > 0 && (
+          <div class="essay-sublist">
+            {selectedEssays.map((post) => (
+              <a class="index-line" href={`/blog/${post.id}/`}>
+                <span class="index-line-title">{post.data.title}</span>
+                <span class="index-line-meta">{fmtDate(post.data.date)}</span>
+              </a>
+            ))}
+          </div>
+        )
+      }
     </section>
 
-    <!-- SECTION 03: TECHNICAL ARTICLES & ESSAYS -->
-    <section id="articles" class="portal-section">
-      <div class="sec-head">
-        <div class="sec-head-left">
-          <span class="sec-eyebrow">03 / TECHNICAL ARTICLES · 工程技术专栏</span>
-          <h2 class="sec-title">技术文章与排障复盘</h2>
-        </div>
-        <a class="sec-more-link" href="/blog/">全部文章列表 →</a>
+    <section id="nocturne" class="portal-section">
+      <div class="quiet-head">
+        <h2 class="quiet-sec-title">暗房</h2>
+        <a class="quiet-more" href="/nocturne/">进入</a>
       </div>
 
-      <div class="article-list">
+      <div class="index-list">
+        <a class="index-line" href="/nocturne/">
+          <span class="index-line-title">红现实 · 无字熄灯观测与声场调制</span>
+          <span class="index-line-meta">640 nm</span>
+        </a>
+        <a class="index-line" href="/nocturne/#coordinates">
+          <span class="index-line-title">私人精神坐标与偏爱谱系</span>
+          <span class="index-line-meta">谱系</span>
+        </a>
+      </div>
+    </section>
+
+    <section id="engineering" class="portal-section">
+      <div class="quiet-head">
+        <h2 class="quiet-sec-title">工程</h2>
+        <a class="quiet-more" href="/projects/">目录</a>
+      </div>
+
+      <div class="index-list">
         {
-          articles.map((post) => (
-            <a class="article-row" href={`/blog/${post.id}/`}>
-              <span class="article-date">{post.data.date.toISOString().slice(0, 10)}</span>
-              <div class="article-main">
-                <h3 class="article-title">{post.data.title}</h3>
-                <p class="article-desc">{post.data.description}</p>
-              </div>
-              <span class="article-cat">{post.data.category} →</span>
+          selectedWorks.map((proj) => (
+            <a class="index-line" href={`/projects/${proj.id}/`}>
+              <span class="index-line-title">{proj.data.title}</span>
+              <span class="index-line-meta">
+                {proj.data.metric ?? fmtDate(proj.data.date)}
+              </span>
             </a>
           ))
         }
       </div>
     </section>
 
-    <!-- SECTION 04: FOLDED HISTORICAL ARCHIVE (Courses, Interview Trials & Early Prototypes) -->
-    <section id="archive" class="portal-section">
-      <div class="sec-head">
-        <div class="sec-head-left">
-          <span class="sec-eyebrow">04 / HISTORICAL ARCHIVE · 早期历史归档</span>
-          <h2 class="sec-title">本科课程实验、面试试标与早期研究原型</h2>
-        </div>
-        <a class="sec-more-link" href="/archive/">独立归档页 →</a>
-      </div>
-
-      <details class="archive-drawer">
-        <summary>
-          <span>+ 点击展开早期归档列表（共 {archiveItems.length} 项，保留全部原始链接与在线 Demo）</span>
-          <span>展开 / 收起</span>
-        </summary>
-        <SedimentVault items={archiveItems} />
-      </details>
-    </section>
-
     <footer class="portal-footer">
-      <span>© 2026–2027 苗嘉木 (yourskenny) · WSL2 + RTX 5070 Ti (12GB)</span>
+      <span>yourskenny</span>
       <div class="portal-footer-links">
-        <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GitHub ↗</a>
-        <a href="/benchmarks/">12GB 显存实测表</a>
-        <a href="/blog/">技术文章</a>
-        <a href="/archive/">历史归档</a>
+        <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GitHub</a>
         <a href="/rss.xml" data-astro-reload>RSS</a>
-        <a href="/faust/" data-astro-reload>远程终端 (Faust)</a>
+        <a href="/archive/">归档</a>
+        <a href="/faust/" data-astro-reload>Faust</a>
       </div>
     </footer>
   </main>

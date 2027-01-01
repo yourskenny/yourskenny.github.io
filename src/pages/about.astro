@@ -3,49 +3,51 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="关于本站与作者 | 苗嘉木 (yourskenny)"
-  description="苗嘉木（yourskenny）背景介绍、主攻技术方向与本站功能说明。"
+  title="关于 · yourskenny"
+  description="关于苗嘉木（yourskenny）。"
 >
   <main class="standalone-shell">
     <article class="manifest-sheet">
-      <div class="manifest-bar m-block" style="--d: 0ms;">
-        <span><span class="manifest-url">关于本站</span> · 作者与站点功能说明</span>
-        <a class="release-btn" href="/">← 返回首页</a>
+      <div class="quiet-head m-block" style="--d: 0ms;">
+        <h1 class="quiet-sec-title">关于</h1>
+        <a class="quiet-more" href="/">返回</a>
       </div>
 
-      <h1 class="manifest-title m-block" style="--d: 45ms;">
-        关于苗嘉木 (yourskenny) 与本站功能
-      </h1>
-
-      <div class="manifest-spec m-block" style="--d: 85ms;">
-        作者：苗嘉木 (yourskenny)<br />
-        背景：武汉大学 · 人工智能专业（2023–2027）→ 长飞光纤（YOFC）<br />
-        主攻方向：大模型推理系统（vLLM / KV Cache / RDMA 传输底座）与受控多智能体工程<br />
-        本地实验主机：WSL2 Ubuntu 24.04 · NVIDIA GeForce RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120)
+      <div class="clinical-prose m-block" style="--d: 45ms;">
+        <p>
+          苗嘉木（yourskenny），常驻武汉。武汉大学人工智能本科（2027），毕业后入职长飞光纤。
+        </p>
+        <p>
+          平时偏好俄国与十九世纪小说、慢节奏的叙事或模拟游戏，晚上常出去骑车。日常工程工作集中在大模型推理底层（<code>vLLM</code> / <code>RDMA</code> 传输）与带确定性约束的智能体系统。
+        </p>
+        <p>
+          这个域名首先是个人的夜间自留地，放一点私人的随手札记和暗房实验；其次归档一部分公开的开源补丁与工程记录。
+        </p>
       </div>
 
-      <div class="clinical-prose m-block" style="--d: 130ms;">
-        <h2>01 / 这个网站提供什么</h2>
-        <ul>
-          <li>
-            <strong>12GB 显存本地大模型实测速查工具（<a href="/benchmarks/">/benchmarks/</a>）</strong>：基于本机 12GB 显卡持续实测主流开源量化模型在 <code>vLLM</code> 下的不爆显存最大上下文、生成速度与流式 Function Calling 合规率，提供一键可复制启动命令。
-          </li>
-          <li>
-            <strong>核心开源贡献与系统项目档案（<a href="/#projects">/#projects</a>）</strong>：归档向 <code>vLLM</code>、<code>Mooncake</code>、<code>Cognizant Neuro-SAN</code> 等上游仓库提交的修复补丁与企业级智能体系统实践。
-          </li>
-          <li>
-            <strong>工程技术文章专栏（<a href="/blog/">/blog/</a>）</strong>：记录底层排障过程、多智能体协同机制与复盘长文（与个人小红书技术专栏同源更新）。
-          </li>
-          <li>
-            <strong>早期归档（<a href="/archive/">/archive/</a>）</strong>：折叠保存本科课程实验与早期试标 Demo，确保历史公开链接长期有效。
-          </li>
-        </ul>
+      <div class="portal-section m-block" style="--d: 90ms;">
+        <div class="quiet-head">
+          <h2 class="quiet-sec-title">链接与索引</h2>
+        </div>
 
-        <h2>02 / 公开联络方式</h2>
-        <ul>
-          <li>GitHub：<a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">https://github.com/yourskenny</a></li>
-          <li>RSS 订阅：<a href="/rss.xml" data-astro-reload>https://yourskenny.top/rss.xml</a></li>
-        </ul>
+        <div class="index-list">
+          <a class="index-line" href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
+            <span class="index-line-title">GitHub</span>
+            <span class="index-line-meta">@yourskenny ↗</span>
+          </a>
+          <a class="index-line" href="/rss.xml" data-astro-reload>
+            <span class="index-line-title">RSS</span>
+            <span class="index-line-meta">/rss.xml</span>
+          </a>
+          <a class="index-line" href="/benchmarks/">
+            <span class="index-line-title">12GB 显卡本地推理实测记录</span>
+            <span class="index-line-meta">/benchmarks</span>
+          </a>
+          <a class="index-line" href="/archive/">
+            <span class="index-line-title">早期课程与原型归档</span>
+            <span class="index-line-meta">2024–2026</span>
+          </a>
+        </div>
       </div>
     </article>
   </main>

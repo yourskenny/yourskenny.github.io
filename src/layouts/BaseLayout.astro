@@ -9,8 +9,8 @@ import "../styles/global.css";
 import Seo from "../components/Seo.astro";
 
 const {
-  title = "苗嘉木 (yourskenny) | 大模型推理系统与智能体工程",
-  description = "包含 12GB 消费级显卡本地跑大模型实测速查工具、vLLM / Mooncake 核心开源贡献项目档案以及 AI 工程技术专栏。",
+  title = "yourskenny",
+  description = "苗嘉木的个人空间：夜间札记、暗房与少量系统工程留档。",
   image = "/og-image.svg",
   type = "website",
   noindex = false
@@ -58,20 +58,19 @@ const {
   <body>
     <!-- Persistent Red-Reality 640nm WebGL Canvas across all page navigations -->
     <canvas id="void-canvas" transition:persist="void-canvas" aria-hidden="true"></canvas>
+    <a id="red-light-threshold" href="/nocturne/" tabindex="-1" aria-hidden="true" hidden></a>
 
-    <!-- Clear, Human-Readable Top Bar (Persists so audio never cuts out on navigation) -->
+    <!-- Quiet Top Bar (Persists so audio never cuts out on navigation) -->
     <header class="top-nav" transition:persist="top-nav">
       <div class="top-nav-inner">
         <a class="brand-link" href="/">
           <span class="brand-main">yourskenny</span>
-          <span class="brand-tag">苗嘉木 · 推理系统与智能体工程</span>
         </a>
 
         <nav class="nav-menu" aria-label="主导航">
-          <a href="/#benchmarks" data-nav-match="/benchmarks">12GB 显存实测表</a>
-          <a href="/#projects" data-nav-match="/projects">开源与项目</a>
-          <a href="/#articles" data-nav-match="/blog">技术文章</a>
-          <a href="/archive/" data-nav-match="/archive">早期归档</a>
+          <a href="/notes/" data-nav-match="/notes">札记</a>
+          <a href="/nocturne/" data-nav-match="/nocturne">暗房</a>
+          <a href="/projects/" data-nav-match="/projects">工程</a>
           <a href="/about/" data-nav-match="/about">关于</a>
           <span class="audio-ctl">
             <button

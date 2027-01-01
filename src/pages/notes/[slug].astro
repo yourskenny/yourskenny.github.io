@@ -1,0 +1,44 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+
+export async function getStaticPaths() {
+  const notes = await getCollection("notes");
+  return notes.map((note) => ({
+    params: { slug: note.id },
+    props: { note }
+  }));
+}
+
+const { note } = Astro.props;
+const { Content } = await render(note);
+const dateStr = note.data.date.toISOString().slice(0, 10).replace(/-/g, ".");
+---
+
+<BaseLayout
+  title={`${note.data.title ?? dateStr} · yourskenny`}
+  description="私人札记。"
+  type="article"
+  noindex={note.data.hidden}
+>
+  <main class="standalone-shell">
+    <article class="manifest-sheet">
+      <div class="manifest-bar m-block" style="--d: 0ms;">
+        <span>{dateStr}</span>
+        <a class="release-btn" href="/notes/">← 札记</a>
+      </div>
+
+      {
+        note.data.title && (
+          <h1 class="manifest-title m-block" style="--d: 45ms;">
+            {note.data.title}
+          </h1>
+        )
+      }
+
+      <div class="clinical-prose m-block" style="--d: 85ms;">
+        <Content />
+      </div>
+    </article>
+  </main>
+</BaseLayout>
