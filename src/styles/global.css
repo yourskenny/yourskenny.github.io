@@ -1,7 +1,8 @@
 /* ==========================================================================
- * YOURSKENNY.TOP — SCP-3001 "RED REALITY" INTUITIVE CLINICAL PORTAL
- * Atmosphere: #010102 Void + 640nm Central Red Recording LED + Tactile Foley
- * Usability: 1-Second Functional Clarity, Native Scroll, Plain-Chinese Navigation
+ * YOURSKENNY.TOP — DARKROOM OPTICAL ENGINEERING MONOGRAPH
+ * Substance: 100% Real Systems, Upstream OSS, Stack Topology & Technical Writing
+ * Craft: Non-Resume Atmospheric Threshold, Chapter-Coupled 640nm Light,
+ *        Physical Cursor-Tracked Grazing Rim-Light, Tactile Mechanical Foley
  * ========================================================================== */
 
 :root {
@@ -11,13 +12,13 @@
 
   /* Core tokens + compatibility aliases for /faust/ */
   --bg: #010102;
-  --surface: #08080c;
+  --surface: #07070b;
   --text: #f0f0f5;
-  --muted: rgba(192, 194, 204, 0.62);
+  --muted: rgba(192, 194, 204, 0.58);
   --accent: #dc2828;
   --accent-soft: rgba(226, 66, 62, 0.88);
-  --hairline: rgba(255, 255, 255, 0.08);
-  --hairline-subtle: rgba(255, 255, 255, 0.045);
+  --hairline: rgba(255, 255, 255, 0.075);
+  --hairline-subtle: rgba(255, 255, 255, 0.042);
 
   --hume-jitter-x: 0px;
   --hume-static-op: 1;
@@ -94,50 +95,29 @@ html.intro-pending body {
 }
 
 html.intro-pending .top-nav,
-html.intro-pending .hero-intro,
-html.intro-pending .pillar-strip,
+html.intro-pending .chapter-rail,
+html.intro-pending .threshold-horizon,
 html.intro-pending .portal-section,
 html.intro-pending .portal-footer {
   opacity: 0 !important;
   pointer-events: none !important;
 }
 
-html.intro-reveal .hero-intro {
+html.intro-reveal .threshold-horizon {
   animation: introTextRise 2200ms cubic-bezier(0.22, 1, 0.36, 1) 0ms both;
 }
 
-html.intro-reveal .first-section,
-html.intro-reveal .pillar-strip {
-  animation: introTextRise 2200ms cubic-bezier(0.22, 1, 0.36, 1) 580ms both;
+html.intro-reveal .chapter-rail {
+  animation: introFadeOnly 2200ms ease 520ms both;
 }
 
 html.intro-reveal .top-nav {
-  animation: introFadeOnly 2000ms ease 980ms both;
+  animation: introFadeOnly 2000ms ease 880ms both;
 }
 
-html.intro-reveal .portal-section:not(.first-section),
+html.intro-reveal .portal-section,
 html.intro-reveal .portal-footer {
-  animation: introTextRise 2400ms cubic-bezier(0.22, 1, 0.36, 1) 1280ms both;
-}
-
-/* Pure Darkroom "Lights Out" Contemplation Mode */
-.top-nav,
-.portal-container,
-.standalone-shell {
-  transition: opacity 1100ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.lights-out,
-html.lights-out body {
-  cursor: crosshair;
-}
-
-html.lights-out .top-nav,
-html.lights-out .portal-container,
-html.lights-out .standalone-shell {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  user-select: none;
+  animation: introTextRise 2400ms cubic-bezier(0.22, 1, 0.36, 1) 1150ms both;
 }
 
 @keyframes introTextRise {
@@ -156,32 +136,31 @@ html.lights-out .standalone-shell {
   100% { opacity: 1; }
 }
 
-/* ================= CLEAR TOP NAVIGATION BAR ================= */
+/* ================= MINIMALIST TOP NAVIGATION ================= */
 .top-nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 40;
-  background: linear-gradient(180deg, rgba(1, 1, 2, 0.94) 0%, rgba(1, 1, 2, 0.78) 72%, rgba(1, 1, 2, 0) 100%);
+  background: linear-gradient(180deg, rgba(1, 1, 2, 0.90) 0%, rgba(1, 1, 2, 0.65) 68%, rgba(1, 1, 2, 0) 100%);
   backdrop-filter: blur(4px);
 }
 
 .top-nav-inner {
-  max-width: 680px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 22px 24px;
+  padding: 20px 28px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 20px;
+  gap: 12px 24px;
 }
 
 .brand-link {
   display: inline-flex;
   align-items: baseline;
-  gap: 10px;
   text-decoration: none;
   cursor: pointer;
 }
@@ -190,13 +169,13 @@ html.lights-out .standalone-shell {
   font-family: var(--font-mono);
   font-size: 13px;
   font-weight: 400;
-  letter-spacing: 0.12em;
-  color: #f2f2f7;
+  letter-spacing: 0.14em;
+  color: rgba(242, 242, 247, 0.92);
+  transition: color 220ms ease;
 }
 
-.brand-tag {
-  font-size: 12px;
-  color: rgba(186, 188, 198, 0.48);
+.brand-link:hover .brand-main {
+  color: #ffffff;
 }
 
 .nav-menu {
@@ -204,13 +183,13 @@ html.lights-out .standalone-shell {
   flex-wrap: wrap;
   align-items: center;
   gap: 22px;
-  font-size: 13px;
-  letter-spacing: 0.03em;
+  font-size: 12.5px;
+  letter-spacing: 0.05em;
 }
 
 .nav-menu a {
   text-decoration: none;
-  color: rgba(206, 208, 218, 0.62);
+  color: rgba(198, 200, 210, 0.54);
   padding: 3px 0;
   position: relative;
   transition: color 240ms ease;
@@ -233,10 +212,9 @@ html.lights-out .standalone-shell {
 
 .audio-ctl {
   padding-left: 16px;
-  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  border-left: 1px solid rgba(255, 255, 255, 0.09);
   display: inline-flex;
   align-items: center;
-  gap: 0;
 }
 
 .audio-toggle {
@@ -294,118 +272,821 @@ html.lights-out .standalone-shell {
   pointer-events: auto;
 }
 
-/* ================= PORTAL CONTAINER & PERSONAL EDITORIAL LAYOUT ================= */
+/* ================= FIXED PRECISION CHAPTER CALIBRATION RAIL ================= */
+.chapter-rail {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 35;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 16px;
+}
+
+.rail-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  padding: 3px 0;
+  cursor: pointer;
+}
+
+.rail-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(182, 184, 196, 0);
+  transform: translateX(4px);
+  transition: color 260ms ease, transform 260ms ease;
+  white-space: nowrap;
+}
+
+.chapter-rail:hover .rail-label,
+.rail-item.active .rail-label {
+  color: rgba(202, 204, 214, 0.56);
+  transform: translateX(0);
+}
+
+.rail-item.active .rail-label,
+.rail-item:hover .rail-label {
+  color: rgba(242, 242, 248, 0.92);
+}
+
+.rail-tick {
+  display: block;
+  width: 10px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 260ms ease;
+}
+
+.rail-item:hover .rail-tick {
+  width: 16px;
+  background: rgba(255, 255, 255, 0.55);
+}
+
+.rail-item.active .rail-tick {
+  width: 24px;
+  background: var(--accent);
+}
+
+/* ================= PORTAL STAGE & NON-RESUME OPENING THRESHOLD ================= */
 .portal-container {
   position: relative;
   z-index: 10;
-  max-width: 680px;
+  max-width: 960px;
   margin: 0 auto;
-  padding: 0 24px 128px;
+  padding: 0 28px 136px;
   opacity: var(--hume-static-op);
   transform: translate3d(var(--hume-jitter-x), 0, 0);
 }
 
-/* Leaves vast unobstructed dark sky (~35vh) for the solitary 640nm Red Light */
-.hero-portal {
-  padding-top: min(35vh, 308px);
-  padding-bottom: 18px;
-}
-
-.hero-intro {
-  max-width: 640px;
-}
-
-.quiet-name {
-  font-family: var(--font-heading);
-  font-size: 18px;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: rgba(240, 240, 245, 0.92);
-}
-
-.quiet-epigraph {
-  margin-top: 8px;
-  font-size: 13.5px;
-  line-height: 1.85;
-  color: rgba(186, 188, 198, 0.52);
-}
-
-/* Quiet Editorial Sections (Zero AI Eyebrow Numbers, Zero Marketing Badges) */
-.portal-section {
-  margin-top: 64px;
-  scroll-margin-top: 84px;
-}
-
-.portal-section.first-section {
-  margin-top: 44px;
-}
-
-.quiet-head {
+/* First Screen: Vast unobstructed nocturnal space for the 640nm Red Light + lower horizon calibration */
+.threshold-stage {
+  min-height: 86vh;
   display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-top: 38vh;
+  padding-bottom: 6vh;
+}
+
+.threshold-horizon {
+  border-top: 1px solid rgba(255, 255, 255, 0.075);
+  padding-top: 22px;
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  align-items: start;
+  gap: 24px 40px;
+}
+
+.threshold-domain {
+  font-family: var(--font-heading);
+  font-size: clamp(16px, 1.85vw, 20px);
+  font-weight: 300;
+  line-height: 1.55;
+  letter-spacing: 0.04em;
+  color: rgba(238, 238, 244, 0.90);
+}
+
+.threshold-sub {
+  margin-top: 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.07em;
+  color: rgba(176, 178, 190, 0.44);
+}
+
+.threshold-telemetry {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 24px;
+}
+
+.telemetry-link {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  text-decoration: none;
+  padding: 2px 0;
+  transition: transform 240ms ease;
+}
+
+.telemetry-link:hover {
+  transform: translate3d(3px, 0, 0);
+}
+
+.telemetry-val {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(234, 235, 242, 0.86);
+  transition: color 220ms ease;
+}
+
+.telemetry-link:hover .telemetry-val {
+  color: #ffffff;
+}
+
+.telemetry-key {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(174, 176, 188, 0.42);
+}
+
+/* ================= PHYSICAL 640NM GRAZING RIM-LIGHT SURFACES ================= */
+.grazing-card {
+  --gx: -999px;
+  --gy: -999px;
+  position: relative;
+  background: rgba(255, 255, 255, 0.011);
+  border: 1px solid rgba(255, 255, 255, 0.052);
+  transition:
+    opacity 320ms ease,
+    border-color 280ms ease,
+    background-color 280ms ease,
+    transform 320ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.grazing-card::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  background: radial-gradient(
+    250px circle at var(--gx) var(--gy),
+    rgba(228, 50, 46, 0.58),
+    rgba(255, 255, 255, 0.12) 44%,
+    transparent 76%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.grazing-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--gx) var(--gy),
+    rgba(212, 34, 34, 0.042),
+    transparent 72%
+  );
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 280ms ease;
+}
+
+.grazing-card[data-lit="1"]::before,
+.grazing-card[data-lit="1"]::after {
+  opacity: 1;
+}
+
+.grazing-card.is-stack-match {
+  border-color: rgba(220, 48, 44, 0.48);
+  background: rgba(214, 36, 36, 0.032);
+}
+
+.grazing-card.is-stack-dim {
+  opacity: 0.25;
+}
+
+.grazing-card.is-pulse-focus {
+  border-color: rgba(238, 72, 68, 0.85);
+}
+
+/* ================= CHAPTER SECTIONS ================= */
+.portal-section {
+  margin-top: 112px;
+  scroll-margin-top: 86px;
+}
+
+.chapter-head {
+  display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.065);
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--hairline);
 }
 
-.quiet-sec-title {
-  font-family: var(--font-heading);
-  font-size: 13px;
-  font-weight: 400;
-  letter-spacing: 0.12em;
-  color: rgba(196, 198, 208, 0.54);
+.chapter-title-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
 }
 
-.quiet-more {
+.chapter-idx {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: rgba(176, 178, 188, 0.42);
+  letter-spacing: 0.10em;
+  color: rgba(222, 68, 64, 0.78);
+}
+
+.chapter-title {
+  font-family: var(--font-heading);
+  font-size: clamp(18px, 2vw, 22px);
+  font-weight: 400;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+.chapter-action {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(190, 192, 204, 0.50);
   text-decoration: none;
   transition: color 220ms ease;
 }
 
-.quiet-more:hover {
-  color: rgba(240, 240, 246, 0.92);
+.chapter-action:hover {
+  color: #ffffff;
 }
 
-/* Inline Personal Fragments (Short Nocturnal Notes) */
-.fragment-stream {
+/* ================= CHAPTER 01: UPSTREAM CORE CONTRIBUTIONS ================= */
+.upstream-stack {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.specimen-card {
+  padding: 22px 24px;
+}
+
+.specimen-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.repo-sig {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  color: rgba(212, 214, 224, 0.78);
+}
+
+.pr-state {
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  padding: 1px 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(214, 216, 226, 0.72);
+}
+
+.pr-state.merged {
+  border-color: rgba(224, 58, 54, 0.52);
+  color: rgba(244, 114, 110, 0.95);
+  background: rgba(214, 38, 38, 0.10);
+}
+
+.specimen-delta {
+  color: rgba(236, 236, 242, 0.86);
+}
+
+.specimen-heading {
+  margin-top: 10px;
+  font-family: var(--font-heading);
+  font-size: clamp(16.5px, 1.8vw, 19px);
+  font-weight: 400;
+  line-height: 1.45;
+  color: #f2f2f7;
+}
+
+.specimen-heading a {
+  text-decoration: none;
+  transition: color 220ms ease;
+}
+
+.specimen-heading a:hover {
+  color: #ffffff;
+}
+
+.specimen-summary {
   margin-top: 8px;
+  font-size: 13.5px;
+  line-height: 1.82;
+  color: rgba(196, 198, 208, 0.66);
+  max-width: 78ch;
+}
+
+.specimen-foot {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+
+.inline-stack-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.stack-chip {
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.075);
+  color: rgba(186, 188, 198, 0.54);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: color 200ms ease, border-color 200ms ease, background-color 200ms ease;
+}
+
+.stack-chip:hover,
+.stack-chip.is-lit {
+  color: #ffffff;
+  border-color: rgba(224, 58, 54, 0.62);
+  background: rgba(214, 38, 38, 0.12);
+}
+
+.specimen-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.specimen-links a {
+  color: rgba(222, 224, 232, 0.74);
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.specimen-links a:hover {
+  color: #ff6e6a;
+}
+
+/* In-Place Darkroom Technical Anatomy Drawer */
+.anatomy-drawer {
+  margin-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  padding-top: 10px;
+}
+
+.anatomy-drawer summary {
+  list-style: none;
+  cursor: pointer;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(188, 190, 202, 0.52);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  user-select: none;
+  transition: color 200ms ease;
+}
+
+.anatomy-drawer summary::-webkit-details-marker {
+  display: none;
+}
+
+.anatomy-drawer summary:hover,
+.anatomy-drawer[open] summary {
+  color: rgba(238, 108, 104, 0.94);
+}
+
+.anatomy-drawer summary::before {
+  content: "+";
+  font-family: var(--font-mono);
+  display: inline-block;
+  width: 10px;
+}
+
+.anatomy-drawer[open] summary::before {
+  content: "−";
+}
+
+.anatomy-body {
+  margin-top: 12px;
+  padding: 14px 16px;
+  background: rgba(0, 0, 0, 0.42);
+  border-left: 1px solid rgba(220, 48, 44, 0.52);
+  font-size: 12.5px;
+  line-height: 1.78;
+  color: rgba(208, 210, 220, 0.78);
+}
+
+.anatomy-code {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.022);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: rgba(228, 230, 238, 0.86);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* ================= CHAPTER 02: SYSTEMS & MULTIMODAL GRID ================= */
+.systems-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.system-card {
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.system-card.span-full {
+  grid-column: 1 / -1;
+}
+
+.system-top-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(182, 184, 196, 0.48);
+}
+
+.system-highlight-tag {
+  color: rgba(232, 98, 94, 0.86);
+}
+
+/* ================= CHAPTER 03: INTERACTIVE TECH STACK TOPOLOGY ================= */
+.stack-console {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.stack-layers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 14px;
+}
+
+.stack-layer-box {
+  padding: 18px 20px;
+}
+
+.stack-layer-name {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.08em;
+  color: rgba(196, 198, 210, 0.56);
+  margin-bottom: 12px;
+}
+
+.stack-node-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stack-node {
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  color: rgba(220, 222, 230, 0.78);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 11px;
+  cursor: pointer;
+  transition:
+    color 200ms ease,
+    border-color 200ms ease,
+    background-color 200ms ease,
+    transform 200ms ease;
+}
+
+.stack-node:hover,
+.stack-node.is-peer-lit {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.34);
+}
+
+.stack-node.is-active,
+.stack-node.is-locked {
+  color: #ffffff;
+  border-color: rgba(228, 54, 50, 0.85);
+  background: rgba(214, 36, 36, 0.16);
+}
+
+.stack-readout {
+  padding: 18px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  background: rgba(255, 255, 255, 0.012);
+}
+
+.stack-readout-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.stack-readout-title {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: rgba(240, 240, 246, 0.90);
+}
+
+.stack-clear-btn {
+  background: none;
+  border: 1px solid rgba(224, 58, 54, 0.45);
+  color: rgba(238, 108, 104, 0.92);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.stack-clear-btn:hover {
+  color: #ffffff;
+  border-color: #ffffff;
+}
+
+.stack-readout-desc {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.75;
+  color: rgba(190, 192, 204, 0.58);
+}
+
+.stack-readout-list {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.stack-readout-list:empty {
+  margin-top: 0;
+}
+
+.readout-jump {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  color: rgba(230, 232, 240, 0.88);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  padding: 6px 11px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  transition: border-color 200ms ease, color 200ms ease, background-color 200ms ease;
+}
+
+.readout-jump:hover {
+  color: #ffffff;
+  border-color: rgba(228, 58, 54, 0.72);
+  background: rgba(214, 38, 38, 0.12);
+}
+
+.readout-jump-kind {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgba(232, 98, 94, 0.88);
+}
+
+.readout-jump-metric {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(182, 184, 196, 0.54);
+}
+
+/* ================= CHAPTER 04: BENCHMARK LAB & TECHNICAL WRITING ================= */
+.bench-feature-bar {
+  margin-top: 20px;
+  padding: 20px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 24px;
+}
+
+.bench-feature-info {
+  max-width: 64ch;
+}
+
+.bench-feature-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: rgba(232, 98, 94, 0.86);
+}
+
+.bench-feature-title {
+  margin-top: 4px;
+  font-family: var(--font-heading);
+  font-size: 17px;
+  font-weight: 400;
+  color: #f2f2f7;
+}
+
+.bench-feature-desc {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.76;
+  color: rgba(192, 194, 204, 0.60);
+}
+
+.bench-open-link {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(240, 240, 246, 0.88);
+  text-decoration: none;
+  padding: 7px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+  transition: color 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.bench-open-link:hover {
+  color: #ffffff;
+  border-color: rgba(226, 56, 52, 0.78);
+  background: rgba(214, 38, 38, 0.12);
+}
+
+.writing-list {
+  margin-top: 14px;
   display: flex;
   flex-direction: column;
 }
 
-.fragment-item {
-  padding: 20px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.038);
+.writing-row {
+  display: grid;
+  grid-template-columns: 102px 1fr auto;
+  align-items: baseline;
+  gap: 16px;
+  padding: 16px 14px;
+  border-bottom: 1px solid var(--hairline-subtle);
+  text-decoration: none;
+  transition: background-color 220ms ease, opacity 280ms ease;
 }
 
-.fragment-date {
-  display: block;
+.writing-row:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.writing-row.is-stack-match {
+  background: rgba(214, 36, 36, 0.045);
+  border-bottom-color: rgba(224, 54, 50, 0.35);
+}
+
+.writing-row.is-stack-dim {
+  opacity: 0.25;
+}
+
+.writing-date {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  letter-spacing: 0.06em;
-  color: rgba(172, 174, 184, 0.38);
-  margin-bottom: 8px;
+  color: rgba(176, 178, 190, 0.44);
 }
 
-.fragment-body {
+.writing-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.writing-title {
+  font-size: 15px;
+  font-weight: 400;
+  color: rgba(234, 235, 242, 0.90);
+  transition: color 200ms ease;
+}
+
+.writing-row:hover .writing-title {
+  color: #ffffff;
+}
+
+.writing-desc {
+  font-size: 12.5px;
+  line-height: 1.72;
+  color: rgba(186, 188, 198, 0.52);
+  max-width: 68ch;
+}
+
+.writing-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: rgba(184, 186, 198, 0.46);
+  white-space: nowrap;
+}
+
+/* ================= CHAPTER 05: TRAJECTORY & SIGNATURE (DEFERRED BIO) ================= */
+.trajectory-layout {
+  margin-top: 22px;
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 28px 44px;
+}
+
+.timeline-list {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.timeline-item {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  align-items: baseline;
+  gap: 14px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--hairline-subtle);
+}
+
+.timeline-period {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(180, 182, 194, 0.46);
+}
+
+.timeline-role {
   font-size: 14.5px;
-  line-height: 1.95;
-  color: rgba(226, 228, 234, 0.86);
+  font-weight: 400;
+  color: rgba(238, 238, 244, 0.90);
 }
 
-.fragment-body p + p {
-  margin-top: 10px;
+.timeline-detail {
+  margin-top: 5px;
+  font-size: 13px;
+  line-height: 1.78;
+  color: rgba(188, 190, 202, 0.56);
 }
 
-.essay-sublist {
-  margin-top: 4px;
+.signature-card {
+  padding: 22px 24px;
+  align-self: start;
 }
 
-/* Clean Single-Line Index Rows */
+.signature-name {
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 400;
+  color: #f2f2f7;
+}
+
+.signature-line {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.78;
+  color: rgba(190, 192, 204, 0.58);
+}
+
+.signature-links {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Clean Single-Line Index Rows (Subpages & Signature Links) */
 .index-list {
   margin-top: 4px;
   display: flex;
@@ -417,14 +1098,14 @@ html.lights-out .standalone-shell {
   align-items: baseline;
   justify-content: space-between;
   gap: 18px;
-  padding: 13px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.038);
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.042);
   text-decoration: none;
   transition: color 220ms ease;
 }
 
 .index-line-title {
-  font-size: 14.5px;
+  font-size: 14px;
   line-height: 1.65;
   color: rgba(224, 226, 234, 0.84);
   transition: color 220ms ease;
@@ -437,154 +1118,47 @@ html.lights-out .standalone-shell {
 .index-line-meta {
   font-family: var(--font-mono);
   font-size: 11.5px;
-  color: rgba(174, 176, 186, 0.42);
+  color: rgba(174, 176, 186, 0.44);
   white-space: nowrap;
   flex-shrink: 0;
   transition: color 220ms ease;
 }
 
 .index-line:hover .index-line-meta {
-  color: rgba(222, 76, 72, 0.86);
+  color: rgba(226, 82, 78, 0.90);
 }
 
-/* Nocturne Darkroom Page Elements */
-.nocturne-stage {
-  padding-top: min(34vh, 295px);
-}
-
-.nocturne-controls {
-  margin-top: 18px;
-  padding: 18px 0;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+/* ================= SUBPAGE & BENCHMARK TABLE STYLES ================= */
+.quiet-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 16px 24px;
-}
-
-.lights-out-btn {
-  background: none;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  color: rgba(232, 234, 240, 0.86);
-  font-family: var(--font-body);
-  font-size: 12.5px;
-  letter-spacing: 0.10em;
-  padding: 6px 14px;
-  cursor: pointer;
-  transition: color 240ms ease, border-color 240ms ease, background-color 240ms ease;
-}
-
-.lights-out-btn:hover {
-  color: #ffffff;
-  border-color: rgba(220, 46, 44, 0.72);
-  background: rgba(214, 38, 38, 0.10);
-}
-
-.nocturne-sliders {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 18px 24px;
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: rgba(182, 184, 194, 0.50);
-}
-
-.nocturne-slider-label {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.nocturne-range {
-  width: 76px;
-  height: 2px;
-  accent-color: #d42626;
-  cursor: pointer;
-}
-
-.canon-table {
-  margin-top: 10px;
-  display: flex;
-  flex-direction: column;
-}
-
-.canon-row {
-  display: grid;
-  grid-template-columns: 96px 1fr;
-  align-items: baseline;
-  gap: 16px;
-  padding: 15px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.038);
-}
-
-.canon-domain {
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-  color: rgba(174, 176, 186, 0.44);
-}
-
-.canon-works {
-  font-size: 14px;
-  line-height: 1.88;
-  color: rgba(222, 224, 232, 0.82);
-}
-
-/* Legacy utility classes preserved for standalone /benchmarks/ subpage */
-.sec-head {
-  display: flex;
-  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--hairline);
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
 }
 
-.sec-head-left {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.sec-eyebrow {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: var(--accent-soft);
-}
-
-.sec-title {
+.quiet-sec-title {
   font-family: var(--font-heading);
-  font-size: clamp(19px, 2.2vw, 24px);
+  font-size: 14px;
   font-weight: 400;
-  color: var(--text);
-  letter-spacing: 0.02em;
+  letter-spacing: 0.10em;
+  color: rgba(214, 216, 226, 0.72);
 }
 
-.sec-sub {
-  margin-top: 10px;
-  font-size: 13.5px;
-  line-height: 1.8;
-  color: rgba(192, 194, 204, 0.58);
-  max-width: 72ch;
-}
-
-.sec-more-link {
+.quiet-more {
   font-family: var(--font-mono);
-  font-size: 12px;
-  color: rgba(212, 214, 224, 0.62);
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  color: rgba(176, 178, 188, 0.48);
   text-decoration: none;
   transition: color 220ms ease;
 }
 
-.sec-more-link:hover {
+.quiet-more:hover {
   color: #ffffff;
 }
 
-/* ================= SECTION 1: 12GB INTERACTIVE BENCHMARK TOOL ================= */
 .bench-toolbar {
   margin-top: 20px;
   padding: 14px 0;
@@ -687,10 +1261,6 @@ html.lights-out .standalone-shell {
   font-size: 12px;
 }
 
-.bench-table tbody tr {
-  transition: background-color 200ms ease;
-}
-
 .bench-table tbody tr:hover {
   background: rgba(255, 255, 255, 0.024);
 }
@@ -754,183 +1324,6 @@ html.lights-out .standalone-shell {
   font-size: 11.5px;
 }
 
-/* ================= SECTION 2: CORE OPEN-SOURCE & PROJECTS ================= */
-.work-list {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-}
-
-.work-row {
-  padding: 22px 0;
-  border-bottom: 1px solid var(--hairline-subtle);
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.work-row:hover {
-  transform: translate3d(4px, 0, 0);
-}
-
-.work-top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 8px 16px;
-}
-
-.work-title-group {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.work-badge {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.06em;
-  color: var(--accent-soft);
-  padding: 1px 6px;
-  border: 1px solid rgba(218, 56, 52, 0.32);
-}
-
-.work-title {
-  font-family: var(--font-heading);
-  font-size: clamp(16.5px, 1.8vw, 19.5px);
-  font-weight: 400;
-  color: #f2f2f7;
-  text-decoration: none;
-  transition: color 220ms ease;
-}
-
-.work-title:hover {
-  color: #ffffff;
-}
-
-.work-metric {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: rgba(226, 228, 236, 0.78);
-}
-
-.work-summary {
-  font-size: 13.5px;
-  line-height: 1.82;
-  color: rgba(196, 198, 208, 0.64);
-  max-width: 76ch;
-}
-
-.work-actions {
-  margin-top: 2px;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 18px;
-  font-family: var(--font-mono);
-  font-size: 12px;
-}
-
-.work-link-primary {
-  color: rgba(236, 236, 242, 0.84);
-  text-decoration: none;
-  transition: color 220ms ease;
-}
-
-.work-link-primary:hover {
-  color: #ff6460;
-}
-
-/* ================= SECTION 3: TECHNICAL ARTICLES COLUMN ================= */
-.article-list {
-  margin-top: 8px;
-  display: flex;
-  flex-direction: column;
-}
-
-.article-row {
-  display: grid;
-  grid-template-columns: 110px 1fr auto;
-  align-items: baseline;
-  gap: 16px;
-  padding: 18px 0;
-  border-bottom: 1px solid var(--hairline-subtle);
-  text-decoration: none;
-  transition: transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.article-row:hover {
-  transform: translate3d(4px, 0, 0);
-}
-
-.article-date {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  color: rgba(180, 182, 192, 0.46);
-}
-
-.article-main {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
-.article-title {
-  font-family: var(--font-heading);
-  font-size: 16.5px;
-  font-weight: 400;
-  color: #f0f0f5;
-  transition: color 220ms ease;
-}
-
-.article-row:hover .article-title {
-  color: #ffffff;
-}
-
-.article-desc {
-  font-size: 13px;
-  line-height: 1.76;
-  color: rgba(190, 192, 202, 0.56);
-  max-width: 70ch;
-}
-
-.article-cat {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: rgba(218, 66, 62, 0.78);
-  white-space: nowrap;
-}
-
-/* ================= SECTION 4: FOLDED HISTORICAL ARCHIVE & FOOTER ================= */
-.archive-drawer {
-  margin-top: 22px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: rgba(255, 255, 255, 0.012);
-  padding: 16px 20px;
-}
-
-.archive-drawer summary {
-  cursor: pointer;
-  font-family: var(--font-mono);
-  font-size: 12.5px;
-  color: rgba(214, 216, 226, 0.76);
-  list-style: none;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.archive-drawer summary::-webkit-details-marker {
-  display: none;
-}
-
-.archive-drawer summary:hover {
-  color: #ffffff;
-}
-
 .sed-grid {
   margin-top: 20px;
   display: grid;
@@ -982,7 +1375,7 @@ html.lights-out .standalone-shell {
 }
 
 .portal-footer {
-  margin-top: 84px;
+  margin-top: 96px;
   padding-top: 22px;
   border-top: 1px solid var(--hairline);
   display: flex;
@@ -1019,7 +1412,7 @@ html.lights-out .standalone-shell {
 }
 
 .manifest-sheet {
-  max-width: 632px;
+  max-width: 720px;
   margin: 0 auto;
 }
 
@@ -1223,17 +1616,20 @@ html.lights-out .standalone-shell {
 }
 
 /* ================= RESPONSIVE & REDUCED MOTION ================= */
-@media (max-width: 760px) {
+@media (max-width: 1180px) {
+  .chapter-rail {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
   .top-nav-inner {
     padding: 14px 18px;
     gap: 10px 14px;
   }
-  .brand-tag {
-    display: none;
-  }
   .nav-menu {
     gap: 14px;
-    font-size: 12.5px;
+    font-size: 12px;
   }
   .audio-ctl {
     padding-left: 12px;
@@ -1243,20 +1639,20 @@ html.lights-out .standalone-shell {
     padding-left: 18px;
     padding-right: 18px;
   }
-  .hero-portal {
-    padding-top: 210px;
+  .threshold-stage {
+    min-height: 76vh;
+    padding-top: 32vh;
   }
-  .pillar-strip {
+  .threshold-horizon,
+  .systems-grid,
+  .stack-layers,
+  .trajectory-layout {
     grid-template-columns: 1fr;
-    gap: 18px;
   }
-  .article-row {
+  .writing-row,
+  .timeline-item {
     grid-template-columns: 1fr;
-    gap: 6px;
-  }
-  .canon-row {
-    grid-template-columns: 1fr;
-    gap: 4px;
+    gap: 5px;
   }
   .index-line {
     flex-direction: column;
@@ -1272,8 +1668,8 @@ html.lights-out .standalone-shell {
     scroll-behavior: auto;
   }
   .m-block,
-  html.intro-reveal .hero-intro,
-  html.intro-reveal .first-section,
+  html.intro-reveal .threshold-horizon,
+  html.intro-reveal .chapter-rail,
   html.intro-reveal .top-nav,
   html.intro-reveal .portal-section,
   html.intro-reveal .portal-footer {

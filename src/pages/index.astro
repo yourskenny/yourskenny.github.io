@@ -1,132 +1,918 @@
 ---
-import { getCollection, render } from "astro:content";
+import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
 
-const rawNotes = (await getCollection("notes"))
-  .filter((n) => !n.data.hidden)
-  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
-  .slice(0, 4);
+const allPosts = (await getCollection("blog"))
+  .filter((b) => !b.data.hidden)
+  .sort(
+    (a, b) =>
+      (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
+      b.data.date.valueOf() - a.data.date.valueOf()
+  )
+  .slice(0, 7);
 
-const renderedNotes = await Promise.all(
-  rawNotes.map(async (note) => {
-    const { Content } = await render(note);
-    return { note, Content };
-  })
-);
+const postStackMap: Record<string, string> = {
+  "single-writer-agent-kb-and-stop-rules": "multi-agent,guardrails,python",
+  "yolo-fd-local-reproduction-research": "pytorch,yolo-onnx,vision",
+  "kaiwu-sweeper-ppo-agent-retrospective": "pytorch,rl-ppo,guardrails,python",
+  "local-gsd-three-agent-engineering-retrospective": "mcp,multi-agent,otel,typescript",
+  "codex-autoresearch-windows-skill": "multi-agent,guardrails,python",
+  "from-course-agent-to-standardized-agent-workflow": "multi-agent,guardrails,rag-ir",
+  "course-agent-pre-ingestion-abstraction": "rag-ir,python",
+  "junior-spring-exam-review-workflow": "multi-agent,guardrails",
+  "computer-vision-course-lab-retrospective": "pytorch,vision"
+};
 
-const allPosts = (await getCollection("blog")).filter((b) => !b.data.hidden);
-const selectedEssays = allPosts
-  .filter((b) => typeof b.data.stratumOrder === "number")
-  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99))
-  .slice(0, 2);
-
-const allProjects = (await getCollection("projects")).filter((p) => !p.data.hidden);
-const selectedWorks = allProjects
-  .filter((p) => typeof p.data.stratumOrder === "number" && (p.data.stratumOrder ?? 99) <= 5)
-  .sort((a, b) => (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99))
-  .slice(0, 4);
+const stackLayers = [
+  {
+    name: "01 · 推理引擎与高速传输底座",
+    nodes: [
+      {
+        id: "vllm",
+        label: "vLLM",
+        desc: "大模型高吞吐推理引擎源码级排障与上游核心补丁贡献（分级 KV 卸载状态机、Worker 冷启动架构门控）。"
+      },
+      {
+        id: "kv-cache",
+        label: "KV Cache & Offload",
+        desc: "多级存储 KV 块生命周期管理、并发失效守卫、分离式 KVCache 远端段寻址与显存预算控制。"
+      },
+      {
+        id: "cpp20",
+        label: "C++20",
+        desc: "高性能传输层并发状态机修复、原子版本锚点与 GoogleTest 零抖动并发回归测试。"
+      },
+      {
+        id: "rdma",
+        label: "RDMA / TENT",
+        desc: "Mooncake 高速互连传输引擎远端内存段注册、拓扑版本同步与异步负缓存穿透治理。"
+      },
+      {
+        id: "cuda",
+        label: "CUDA / WSL2",
+        desc: "RTX 5070 Ti (sm_120) 本地编译调试链、Kernel 预热耗时剖析与显存峰值遥测。"
+      },
+      {
+        id: "quantization",
+        label: "AWQ / FP8 量化",
+        desc: "消费级 12GB 显存约束下 BF16 / FP8 / INT4-AWQ 权重量化吞吐与强约束 JSON Schema 工具调用稳定性实测。"
+      }
+    ]
+  },
+  {
+    name: "02 · 受控多智能体与编排控制面",
+    nodes: [
+      {
+        id: "guardrails",
+        label: "确定性状态机 / 护栏",
+        desc: "核心工程准则：用 Schema、变更集（ChangeSet）、只读编译器与硬停机契约兜底，拒绝裸模型无边界执行。"
+      },
+      {
+        id: "mcp",
+        label: "MCP 协议网关",
+        desc: "Model Context Protocol 工具桥接、权限写门控（Write-Gate）与企业内部系统安全接入。"
+      },
+      {
+        id: "multi-agent",
+        label: "Multi-Agent 协同",
+        desc: "跨独立信任域（Cross-Origin）零明文外泄协同协议，以及主执行 / 独立复核 / ChatOps 多智能体职责隔离。"
+      },
+      {
+        id: "langgraph",
+        label: "LangGraph",
+        desc: "有状态业务工作流图编排，支持与原生 Agent Kernel 在同一回归集下做可解释性与维护成本对比。"
+      },
+      {
+        id: "rag-ir",
+        label: "结构化 IR / RAG",
+        desc: "自然语言转中间表示（Intermediate Representation）、Schema Linker 与受控知识边界检索。"
+      },
+      {
+        id: "otel",
+        label: "OpenTelemetry / Phoenix",
+        desc: "多智能体执行阶段 Span 追踪、耗时与退出码审计，以及 GitHub Diff 行级 SARIF 证据链绑定。"
+      }
+    ]
+  },
+  {
+    name: "03 · 多模态视觉与深度学习",
+    nodes: [
+      {
+        id: "pytorch",
+        label: "PyTorch",
+        desc: "工业多模态回归、目标检测本地复现与强化学习策略网络训练主力框架。"
+      },
+      {
+        id: "vision",
+        label: "Swin / 多模态融合",
+        desc: "可见光断面图像、红外温度场与工业工况参数异构特征融合、置信区间估计与漂移补偿。"
+      },
+      {
+        id: "yolo-onnx",
+        label: "YOLO / ONNX Runtime",
+        desc: "工业机尾断面实时检测、轻量化目标检测复现及 ONNX Runtime 本地推理部署验证。"
+      },
+      {
+        id: "rl-ppo",
+        label: "PPO 强化学习",
+        desc: "基于腾讯开悟框架的 GRUSentry 特征记忆、动作掩码护栏与奖励塑形训练闭环。"
+      }
+    ]
+  },
+  {
+    name: "04 · 后端服务与交互可视化",
+    nodes: [
+      {
+        id: "python",
+        label: "Python / FastAPI",
+        desc: "推理评测脚本、异步智能体服务网关、结构化 CLI 工具链与单写者校验底座。"
+      },
+      {
+        id: "typescript",
+        label: "TypeScript / Node",
+        desc: "MCP Server 桥接服务、状态机规则引擎、Vitest 自动化测试套件与静态构建管线。"
+      },
+      {
+        id: "three-react",
+        label: "React / Three.js",
+        desc: "数据中心网络拓扑可视化工作台、变更集交互预览与工程状态看板。"
+      },
+      {
+        id: "pixi",
+        label: "PixiJS / WebGL",
+        desc: "规则真值与表现层严格解耦的 2D 交互渲染引擎，以及零纹理低开销 GLSL 光学着色器。"
+      },
+      {
+        id: "sql-compiler",
+        label: "SQL Compiler / SQLite",
+        desc: "制造业问数场景下的受控 SQL 编译、Join 路径校验与结果集真实性门禁。"
+      }
+    ]
+  }
+];
 
 function fmtDate(d: Date) {
   return d.toISOString().slice(0, 10).replace(/-/g, ".");
 }
+
+const stackLabelLookup: Record<string, string> = {};
+for (const layer of stackLayers) {
+  for (const n of layer.nodes) {
+    stackLabelLookup[n.id] = n.label;
+  }
+}
 ---
 
-<BaseLayout
-  title="yourskenny"
-  description="苗嘉木的个人空间：夜间札记、暗房与少量底层工程留档。"
->
+<BaseLayout>
+  <!-- Fixed Right-Margin Precision Calibration Rail (Desktop) -->
+  <aside class="chapter-rail" aria-label="章节刻度导航">
+    <a class="rail-item active" href="#threshold" data-rail-target="threshold">
+      <span class="rail-label">序</span>
+      <span class="rail-tick"></span>
+    </a>
+    <a class="rail-item" href="#upstream" data-rail-target="upstream">
+      <span class="rail-label">01 开源底座</span>
+      <span class="rail-tick"></span>
+    </a>
+    <a class="rail-item" href="#systems" data-rail-target="systems">
+      <span class="rail-label">02 系统工程</span>
+      <span class="rail-tick"></span>
+    </a>
+    <a class="rail-item" href="#stack" data-rail-target="stack">
+      <span class="rail-label">03 技术栈拓扑</span>
+      <span class="rail-tick"></span>
+    </a>
+    <a class="rail-item" href="#writing" data-rail-target="writing">
+      <span class="rail-label">04 实验与文章</span>
+      <span class="rail-tick"></span>
+    </a>
+    <a class="rail-item" href="#trajectory" data-rail-target="trajectory">
+      <span class="rail-label">05 履历</span>
+      <span class="rail-tick"></span>
+    </a>
+  </aside>
+
   <main class="portal-container">
-    <section class="hero-portal">
-      <div class="hero-intro">
-        <h1 class="quiet-name">苗嘉木</h1>
-        <p class="quiet-epigraph">夜间自留地与随手札记，兼存少量系统底层工程记录。</p>
+    <!-- FRAME 00: ATMOSPHERIC THRESHOLD (No Blunt Resume Bio — Space, Light & Engineering Coordinates) -->
+    <section id="threshold" class="threshold-stage" data-chapter="threshold">
+      <div class="threshold-horizon">
+        <div>
+          <h1 class="threshold-domain">
+            大模型推理引擎底层 · 高速互连传输 · 受控多智能体系统
+          </h1>
+          <p class="threshold-sub">
+            INFERENCE KERNELS · RDMA KVCACHE · DETERMINISTIC AGENT ARCHITECTURE
+          </p>
+        </div>
+
+        <div class="threshold-telemetry" aria-label="核心工程坐标">
+          <a class="telemetry-link" href="#spec-vllm">
+            <span class="telemetry-val">vLLM #79155 Merged</span>
+            <span class="telemetry-key">Tiered KV Offload &amp; Warmup</span>
+          </a>
+          <a class="telemetry-link" href="#spec-mooncake">
+            <span class="telemetry-val">Mooncake #7114</span>
+            <span class="telemetry-key">C++20 RDMA TENT Engine</span>
+          </a>
+          <a class="telemetry-link" href="#spec-neurosan">
+            <span class="telemetry-val">Neuro-SAN #377 Merged</span>
+            <span class="telemetry-key">0 B Cross-Origin Protocol</span>
+          </a>
+          <a class="telemetry-link" href="#stack">
+            <span class="telemetry-val">21 项技术栈拓扑 ↓</span>
+            <span class="telemetry-key">点击节点联动全部实战项目</span>
+          </a>
+        </div>
       </div>
     </section>
 
-    <section id="notes" class="portal-section first-section">
-      <div class="quiet-head">
-        <h2 class="quiet-sec-title">札记</h2>
-        <a class="quiet-more" href="/notes/">全部</a>
+    <!-- CHAPTER 01: UPSTREAM OPEN-SOURCE CORE CONTRIBUTIONS -->
+    <section id="upstream" class="portal-section" data-chapter="upstream">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">01</span>
+          <h2 class="chapter-title">开源推理与协议底座贡献</h2>
+        </div>
+        <a class="chapter-action" href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
+          GitHub (@yourskenny) ↗
+        </a>
       </div>
 
-      <div class="fragment-stream">
-        {
-          renderedNotes.map(({ note, Content }) =>
-            note.data.kind === "essay" && note.data.title ? (
-              <a class="index-line" href={`/notes/${note.id}/`}>
-                <span class="index-line-title">{note.data.title}</span>
-                <span class="index-line-meta">{fmtDate(note.data.date)}</span>
-              </a>
-            ) : (
-              <article class="fragment-item">
-                <time class="fragment-date">{fmtDate(note.data.date)}</time>
-                <div class="fragment-body">
-                  <Content />
-                </div>
-              </article>
-            )
-          )
-        }
-      </div>
-
-      {
-        selectedEssays.length > 0 && (
-          <div class="essay-sublist">
-            {selectedEssays.map((post) => (
-              <a class="index-line" href={`/blog/${post.id}/`}>
-                <span class="index-line-title">{post.data.title}</span>
-                <span class="index-line-meta">{fmtDate(post.data.date)}</span>
-              </a>
-            ))}
+      <div class="upstream-stack">
+        <!-- Upstream 1: vLLM -->
+        <article
+          id="spec-vllm"
+          class="grazing-card specimen-card"
+          data-grazing
+          data-specimen
+          data-kind="开源核心仓"
+          data-title="vLLM 分级 KV 卸载并发死锁与冷启动门控修复"
+          data-metric="PR #79155 Merged · Δ -6.77 s"
+          data-stacks="vllm,kv-cache,cuda,python,guardrails"
+        >
+          <div class="specimen-meta-bar">
+            <div class="repo-sig">
+              <span>vllm-project/vllm (★100k+)</span>
+              <span class="pr-state merged">PR #79155 MERGED (08177c8)</span>
+              <span class="pr-state">PR #79156 OPEN</span>
+            </div>
+            <span class="specimen-delta">冷启动 Δ −6.77 s · 221 项单测通过</span>
           </div>
-        )
-      }
+
+          <h3 class="specimen-heading">
+            <a href="/projects/vllm-kv-offload-and-glm-warmup/">
+              分级 KV Cache 卸载并发失效守卫与 GPUWorker 架构隔离预热
+            </a>
+          </h3>
+
+          <p class="specimen-summary">
+            定位并修复 <code>TieringOffloadingManager._is_landing</code> 在异步提升（inflight promotion）与块失效（invalidate）并发交错时的 P2P 拉取死锁（已由核心维护者合入主干，Buildkite 78/78 全绿）；同时为 <code>kernel_warmup</code> 补齐 <code>sys.modules</code> 架构驻留门控，消除非 GLM 模型冷启动对 3,375 行 <code>cutlass</code> 模块的无条件重型加载。
+          </p>
+
+          <details class="anatomy-drawer">
+            <summary>展开技术解剖与实测对比</summary>
+            <div class="anatomy-body">
+              <div>
+                <strong>根因与修复契约：</strong>
+                ① <code>#79155</code>：主查询路径拒绝 <code>invalidated</code> 块后，辅助判定 <code>_is_landing</code> 漏检主层驻留态与失效位，导致下游持续挂起等待已作废传输；补齐双重状态守卫并新增并发回归单测。<br />
+                ② <code>#79156</code>：参照同文件 <code>minimax_m3</code> 隔离范式，仅当 <code>glm_loop</code> 已驻留内存时执行预热，RTX 5070 Ti 实测 <code>Qwen3-0.6B</code> 冷启动由 <code>38.14 s</code> 降至 <code>31.37 s</code>（<code>−17.8%</code>）。
+              </div>
+              <div class="anatomy-code">- from vllm.model_executor.layers.attention.glm_loop import glm_loop_prefill_warmup
+- glm_loop_prefill_warmup()
++ glm_loop_mod = sys.modules.get("vllm.model_executor.layers.attention.glm_loop")
++ if glm_loop_mod is not None:
++     glm_loop_mod.glm_loop_prefill_warmup()</div>
+            </div>
+          </details>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["vllm", "kv-cache", "cuda", "python"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://github.com/vllm-project/vllm/pull/79155" target="_blank" rel="noreferrer">
+                PR #79155 (Merged) ↗
+              </a>
+              <a href="https://github.com/vllm-project/vllm/pull/79156" target="_blank" rel="noreferrer">
+                PR #79156 ↗
+              </a>
+              <a href="/projects/vllm-kv-offload-and-glm-warmup/">详细记录 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Upstream 2: Mooncake -->
+        <article
+          id="spec-mooncake"
+          class="grazing-card specimen-card"
+          data-grazing
+          data-specimen
+          data-kind="开源核心仓"
+          data-title="Mooncake RDMA 传输引擎远端段负缓存并发穿透修复"
+          data-metric="PR #7114 · 245 项测试全绿"
+          data-stacks="cpp20,rdma,kv-cache,guardrails"
+        >
+          <div class="specimen-meta-bar">
+            <div class="repo-sig">
+              <span>kvcache-ai/Mooncake</span>
+              <span class="pr-state">PR #7114 · C++20 TENT</span>
+            </div>
+            <span class="specimen-delta">30 轮并发零抖动 · 245 项回归通过</span>
+          </div>
+
+          <h3 class="specimen-heading">
+            <a href="/projects/mooncake-tent-rdma-negative-cache/">
+              分离式 KVCache 高速互连引擎 TENT 远端内存段负缓存版本同步
+            </a>
+          </h3>
+
+          <p class="specimen-summary">
+            针对 <code>SegmentManager</code> 为避免 RDMA Worker 阻塞而引入的 <code>1s</code> 异步负缓存窗口（<code>RemoteFetchState::hold_until</code>），修复其未绑定全局拓扑版本号 <code>version_</code> 且未在 <code>publishRemote / invalidateRemote</code> 时失效的缺陷，消除对端刚上线发布内存段即被误判终态 <code>FAILED</code> 的竞态。
+          </p>
+
+          <details class="anatomy-drawer">
+            <summary>展开技术解剖与确定性验证</summary>
+            <div class="anatomy-body">
+              <div>
+                <strong>并发竞态路径：</strong>
+                对端节点在 <code>1s</code> 锁定期内完成内存段注册并递增 <code>version_</code> → 本地 RDMA Worker 触发 <code>NeedsRefreshCache</code> 重查 → 误命中未清理的旧负缓存（<code>pending = false</code>）直接丢弃健康传输任务。
+              </div>
+              <div class="anatomy-code">RemoteFetchState + topological version_ anchor
+  ├─ publishRemote()    ─► clear stale negative hold_until immediately
+  ├─ invalidateRemote() ─► evict cached negative state on topology shift
+  └─ segment_manager_test: 2 deterministic 0-sleep GoogleTests (30x stress 0 flake)</div>
+            </div>
+          </details>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["cpp20", "rdma", "kv-cache", "guardrails"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://github.com/kvcache-ai/Mooncake/pull/7114" target="_blank" rel="noreferrer">
+                PR #7114 ↗
+              </a>
+              <a href="/projects/mooncake-tent-rdma-negative-cache/">详细记录 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Upstream 3: Neuro-SAN / OpenCBAM -->
+        <article
+          id="spec-neurosan"
+          class="grazing-card specimen-card"
+          data-grazing
+          data-specimen
+          data-kind="开源协议合入"
+          data-title="OpenCBAM 跨源零信任多智能体协同协议"
+          data-metric="PR #377 Merged · 0 B Egress"
+          data-stacks="multi-agent,guardrails,python"
+        >
+          <div class="specimen-meta-bar">
+            <div class="repo-sig">
+              <span>cognizant-ai-lab/neuro-san-studio</span>
+              <span class="pr-state merged">PR #377 MERGED</span>
+            </div>
+            <span class="specimen-delta">三独立源隔离 · 敏感外发字节 0 B</span>
+          </div>
+
+          <h3 class="specimen-heading">
+            <a href="/projects/opencbam-multi-origin-protocol/">
+              跨信任域多智能体只读契约桥与零明文外泄碳核算网络
+            </a>
+          </h3>
+
+          <p class="specimen-summary">
+            将多方供应链智能体物理拆分部署于三个独立域名源（采购端 / 排放因子审计端 / 合规签发端），凭据与原始 BOM 单价全程锁死在本地源上下文，跨源仅通过强 Schema 消息桥传递脱敏聚合摘要；核心服务网络已合入 Cognizant 官方仓库主干。
+          </p>
+
+          <details class="anatomy-drawer">
+            <summary>展开跨源隔离拓扑</summary>
+            <div class="anatomy-body">
+              <div class="anatomy-code">[Origin A: 供应商本地核算] ──(Schema-Locked Summary / 0 B Raw Price)──► [Origin B: 因子上下界异常审计]
+                                                                                  │
+[云端黑盒抓包验证: 3/3 PASS] ◄──(Signed CBAM Declaration)── [Origin C: 合规申报单签发网关] ◄─┘</div>
+            </div>
+          </details>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["multi-agent", "guardrails", "python"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a
+                href="https://github.com/cognizant-ai-lab/neuro-san-studio/pull/377"
+                target="_blank"
+                rel="noreferrer"
+              >
+                PR #377 (Merged) ↗
+              </a>
+              <a href="/projects/opencbam-multi-origin-protocol/">详细记录 →</a>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
-    <section id="nocturne" class="portal-section">
-      <div class="quiet-head">
-        <h2 class="quiet-sec-title">暗房</h2>
-        <a class="quiet-more" href="/nocturne/">进入</a>
+    <!-- CHAPTER 02: SYSTEMS ENGINEERING, INDUSTRIAL AI & INTERACTIVE DEMOS -->
+    <section id="systems" class="portal-section" data-chapter="systems">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">02</span>
+          <h2 class="chapter-title">系统工程、工业多模态与可交互架构</h2>
+        </div>
+        <a class="chapter-action" href="/projects/">全部项目索引 →</a>
       </div>
 
-      <div class="index-list">
-        <a class="index-line" href="/nocturne/">
-          <span class="index-line-title">红现实 · 无字熄灯观测与声场调制</span>
-          <span class="index-line-meta">640 nm</span>
-        </a>
-        <a class="index-line" href="/nocturne/#coordinates">
-          <span class="index-line-title">私人精神坐标与偏爱谱系</span>
-          <span class="index-line-meta">谱系</span>
-        </a>
+      <div class="systems-grid">
+        <!-- Flagship Span-Full: AIDC Deterministic Network Planning Agent -->
+        <article
+          id="spec-aidc"
+          class="grazing-card system-card span-full"
+          data-grazing
+          data-specimen
+          data-kind="企业研发实习"
+          data-title="AIDC 智算中心网络确定性规划设计智能体"
+          data-metric="MCP · ChangeSet · Golden Hash"
+          data-stacks="mcp,guardrails,three-react,python"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>企业级复杂工程规划系统 · 研究型实习研发</span>
+              <span class="system-highlight-tag">确定性底座 + 大模型外壳</span>
+            </div>
+            <h3 class="specimen-heading">AIDC 数据中心网络（DCN）确定性规划与变更集工作台</h3>
+            <p class="specimen-summary">
+              面向大规模智算网络拓扑与物料清单（BOM）设计：大模型仅承担自然语言意图解析与候选变更集（<code>ChangeSet</code>）提议，底层拓扑合法性、光模块/线缆配比由确定性规则引擎严格核算；配套 <code>FastAPI + React + Three.js</code> 可视化预览确认门控与 <code>Golden Hash</code> 自动化回归验收。
+            </p>
+            <details class="anatomy-drawer">
+              <summary>展开受控执行链路</summary>
+              <div class="anatomy-body">
+                <div class="anatomy-code">User Intent ─► Hermes / MCP Gateway ─► Candidate ChangeSet Diff (Preview Only)
+                                                │
+    Golden Hash Regression ◄─ Deterministic BOM &amp; Topology Engine ◄─ Human Commit Gate</div>
+              </div>
+            </details>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["mcp", "guardrails", "three-react", "python"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="#trajectory">实习履历背景 ↓</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 2: Industrial FeO Multimodal Vision -->
+        <article
+          id="spec-feo"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="工业算法实习"
+          data-title="烧结矿 FeO 含量工业多模态视觉预测系统"
+          data-metric="Swin + VIS/IR · 省二等奖"
+          data-stacks="pytorch,vision,yolo-onnx,python"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>钢铁冶金生产控制 · 实习落地</span>
+              <span class="system-highlight-tag">省级二等奖</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/industrial-feo-prediction/">烧结矿 FeO 含量工业多模态预测系统</a>
+            </h3>
+            <p class="specimen-summary">
+              融合烧结机尾可见光断面图像（YOLO 检测）、红外温度场与实时工况参数，基于 <code>Swin Transformer</code> 与跨模态注意力进行 FeO 含量回归、不确定性置信区间估计及在线工况漂移补偿。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["pytorch", "vision", "yolo-onnx"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="/projects/industrial-feo-prediction/">工程细节 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 3: LCFC Controlled NL2SQL -->
+        <article
+          id="spec-nl2sql"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="受控问数架构"
+          data-title="LCFC 制造业受控 NL2SQL 智能问数系统"
+          data-metric="Structured IR · SQL Guardrails"
+          data-stacks="rag-ir,guardrails,sql-compiler,python"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>制造业异构数据问答</span>
+              <span>IR + Compiler Gate</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/lcfc-nl2sql-intelligent-query/">LCFC 受控 NL2SQL 智能问数系统</a>
+            </h3>
+            <p class="specimen-summary">
+              摒弃裸模型直写 SQL 的脆弱路径：自然语言先映射为受约束中间表示（IR），经 <code>Schema Linker</code>、Join 路径护栏与受控 SQL 编译器执行，并由结果契约与扰动基准集闭环校验。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["rag-ir", "guardrails", "sql-compiler"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://github.com/yourskenny/lcfc-nl2sql" target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+              <a href="/projects/lcfc-nl2sql-intelligent-query/">详情 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 4: Marketing Agent Workbench + Live Architecture Demo -->
+        <article
+          id="spec-marketing"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="双运行时对比"
+          data-title="商贸大模型营销智能体与双编排运行时基准"
+          data-metric="含在线交互架构演示"
+          data-stacks="langgraph,rag-ir,multi-agent,python"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>企业级业务智能体矩阵</span>
+              <span class="system-highlight-tag">在线架构交互</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/marketing-agent-workbench/">商贸大模型营销智能体工作台</a>
+            </h3>
+            <p class="specimen-summary">
+              面向选品规则、人群圈选与 ROI 预测的业务智能体原型；在同一份知识边界与 80 条端到端回归集上对比原生 Agent Kernel 与 <code>LangGraph</code> 运行时的上下文管理与可解释轨迹。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["langgraph", "rag-ir", "multi-agent"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="/demos/marketing-agent-architecture/" data-astro-reload>
+                交互架构演示 ↗
+              </a>
+              <a href="/projects/marketing-agent-workbench/">详情 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 5: Local GSD 3-Agent Control Plane -->
+        <article
+          id="spec-gsd"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="本地编排控制面"
+          data-title="本地 GSD 多 Agent 控制面与 MCP 可观测系统"
+          data-metric="MCP · OpenTelemetry Phoenix"
+          data-stacks="mcp,multi-agent,otel,typescript"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>多智能体职责隔离与可观测性</span>
+              <span>Playwright 仓库验证</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/local-gsd-three-agent-orchestration/">本地 GSD 三 Agent 编排与 MCP 桥接系统</a>
+            </h3>
+            <p class="specimen-summary">
+              将 <code>Codex</code>（主执行）、<code>Claude Code</code>（独立复核）与自研 <code>AstrBot MCP Bridge</code>（ChatOps）收拢至单一写门控控制面，通过 <code>Phoenix</code> OTLP Trace 实现全阶段行为审计。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["mcp", "multi-agent", "otel", "typescript"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="/projects/local-gsd-three-agent-orchestration/">工程细节 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 6: AI PR Review Assistant -->
+        <article
+          id="spec-prreview"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="代码审计工具"
+          data-title="AI PR Review Assistant（行级证据与 SARIF 报告）"
+          data-metric="Diff AST · SARIF"
+          data-stacks="otel,guardrails,python"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>GitHub Pull Request 自动化评审</span>
+              <span>规则优先 + 降级兜底</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/ai-pr-review-assistant/">AI PR Review Assistant</a>
+            </h3>
+            <p class="specimen-summary">
+              结构化解析 PR Diff Hunk 并绑定新增行号证据，严格控制上下文 Token 预算；高置信缺陷由本地确定性规则先行识别，支持无 Key 启发式降级与 <code>Markdown / JSON / SARIF</code> 标准输出。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["otel", "guardrails", "python"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://github.com/yourskenny/AI-PR-Review-Assistant" target="_blank" rel="noreferrer">
+                GitHub ↗
+              </a>
+              <a href="/projects/ai-pr-review-assistant/">详情 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 7: Decoupled Rule Engine & PixiJS Live Playable Demo -->
+        <article
+          id="spec-pixi"
+          class="grazing-card system-card"
+          data-grazing
+          data-specimen
+          data-kind="前端状态机引擎"
+          data-title="规则真值与 PixiJS 表现层解耦前端引擎"
+          data-metric="156 项单测 · 在线可玩"
+          data-stacks="typescript,pixi,guardrails"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>确定性种子状态机 + 2D 渲染解耦</span>
+              <span class="system-highlight-tag">在线试玩 Demo</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/match3-interview-demo/">规则真值与 PixiJS 表现层分离关卡系统</a>
+            </h3>
+            <p class="specimen-summary">
+              采用 <code>TypeScript + PixiJS + Vitest</code> 将棋盘状态真值、固定随机种子事件流与前端动画表现层彻底解耦，通过 26 个测试文件共 <code>156</code> 条自动化单测锁定连锁结算与状态边界。
+            </p>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["typescript", "pixi", "guardrails"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="/demos/match3-interview-demo/" data-astro-reload>
+                在线试玩 ↗
+              </a>
+              <a href="/projects/match3-interview-demo/">架构详情 →</a>
+            </div>
+          </div>
+        </article>
       </div>
     </section>
 
-    <section id="engineering" class="portal-section">
-      <div class="quiet-head">
-        <h2 class="quiet-sec-title">工程</h2>
-        <a class="quiet-more" href="/projects/">目录</a>
+    <!-- CHAPTER 03: BIDIRECTIONAL INTERACTIVE TECH STACK TOPOLOGY -->
+    <section id="stack" class="portal-section" data-chapter="stack">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">03</span>
+          <h2 class="chapter-title">技术栈与工程实战联动图谱</h2>
+        </div>
+        <span class="chapter-action">点击节点锁定筛选 · 悬停项目反向点亮</span>
       </div>
 
-      <div class="index-list">
+      <div class="stack-console" data-stack-console>
+        <div class="stack-layers">
+          {
+            stackLayers.map((layer) => (
+              <div class="grazing-card stack-layer-box" data-grazing>
+                <div class="stack-layer-name">{layer.name}</div>
+                <div class="stack-node-wrap">
+                  {layer.nodes.map((node) => (
+                    <button
+                      type="button"
+                      class="stack-node"
+                      data-stack-node={node.id}
+                      data-stack-label={node.label}
+                      data-stack-desc={node.desc}
+                    >
+                      {node.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="stack-readout" aria-live="polite">
+          <div class="stack-readout-head">
+            <span class="stack-readout-title" data-stack-readout-title>
+              悬停或点选上方任一技术节点
+            </span>
+            <button type="button" class="stack-clear-btn" data-stack-clear hidden>
+              解除锁定 ×
+            </button>
+          </div>
+          <p class="stack-readout-desc" data-stack-readout-desc>
+            实时点亮页面中采用该技术栈的上游 PR、工程系统与实测记录，点击下方关联条目可直接滚动定位并展开技术细节。
+          </p>
+          <div class="stack-readout-list" data-stack-readout-list></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 04: HARDWARE BENCHMARK LAB & TECHNICAL WRITING -->
+    <section id="writing" class="portal-section" data-chapter="writing">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">04</span>
+          <h2 class="chapter-title">本地推理基准实验与技术文章</h2>
+        </div>
+        <a class="chapter-action" href="/blog/">全部文章目录 →</a>
+      </div>
+
+      <!-- 12GB Hardware Benchmark Portal Bar (Integrated cleanly as a real technical experiment) -->
+      <div
+        id="spec-bench12g"
+        class="grazing-card bench-feature-bar"
+        data-grazing
+        data-specimen
+        data-kind="硬件基准实测"
+        data-title="RTX 5070 Ti (12GB) 本地 vLLM 显存边界与工具调用实测矩阵"
+        data-metric="BF16 / FP8 / AWQ-INT4"
+        data-stacks="vllm,kv-cache,cuda,quantization,python"
+      >
+        <div class="bench-feature-info">
+          <div class="bench-feature-kicker">HARDWARE TELEMETRY · WSL2 + RTX 5070 Ti (12,227 MiB / sm_120)</div>
+          <h3 class="bench-feature-title">消费级 12GB 显存跑 vLLM 爆显存临界上下文与流式工具调用实测台</h3>
+          <p class="bench-feature-desc">
+            真机采集 8B–14B 模型在 <code>BF16 / FP8 / INT4-AWQ</code> 量化下的不 OOM 最大上下文窗口、解码吞吐与 30 轮强约束 <code>JSON Schema</code> 工具调用合规率，支持按显存上限交互筛选与复制启动命令。
+          </p>
+        </div>
+        <a class="bench-open-link" href="/benchmarks/">打开实测交互表 →</a>
+      </div>
+
+      <div class="writing-list">
         {
-          selectedWorks.map((proj) => (
-            <a class="index-line" href={`/projects/${proj.id}/`}>
-              <span class="index-line-title">{proj.data.title}</span>
-              <span class="index-line-meta">
-                {proj.data.metric ?? fmtDate(proj.data.date)}
-              </span>
+          allPosts.map((post) => (
+            <a
+              id={`post-${post.id}`}
+              class="writing-row"
+              href={`/blog/${post.id}/`}
+              data-specimen
+              data-kind="技术文章"
+              data-title={post.data.title}
+              data-metric={fmtDate(post.data.date)}
+              data-stacks={postStackMap[post.id] ?? "python"}
+            >
+              <span class="writing-date">{fmtDate(post.data.date)}</span>
+              <div class="writing-main">
+                <h3 class="writing-title">{post.data.title}</h3>
+                <p class="writing-desc">{post.data.description}</p>
+              </div>
+              <span class="writing-tag">{post.data.category} →</span>
             </a>
           ))
         }
       </div>
     </section>
 
+    <!-- CHAPTER 05: DEFERRED TECHNICAL TRAJECTORY & SIGNATURE -->
+    <section id="trajectory" class="portal-section" data-chapter="trajectory">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">05</span>
+          <h2 class="chapter-title">技术履历与落款</h2>
+        </div>
+        <a class="chapter-action" href="/about/">独立关于页 →</a>
+      </div>
+
+      <div class="trajectory-layout">
+        <div class="timeline-list">
+          <div class="timeline-item">
+            <span class="timeline-period">2026.07 – 至今</span>
+            <div>
+              <h3 class="timeline-role">长飞光纤光缆股份有限公司（YOFC） · 信息技术与人工智能中心</h3>
+              <p class="timeline-detail">
+                Agent 开发研究型实习生（已确定 2027 年毕业正式入职）。负责 AIDC 数据中心网络确定性规划设计智能体、MCP 网关、变更集确认机制与可视化拓扑工作台研发。
+              </p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-period">2026.01 – 2026.03</span>
+            <div>
+              <h3 class="timeline-role">河钢数字信达 · AI 算法开发实习生</h3>
+              <p class="timeline-detail">
+                主攻钢铁烧结过程 FeO 含量多模态工业视觉预测（可见光断面 / 红外温度场 / 工况参数异构融合、Swin Transformer 回归与工程封装，获计算机设计大赛省级二等奖）。
+              </p>
+            </div>
+          </div>
+
+          <div class="timeline-item">
+            <span class="timeline-period">2023.09 – 2027.07</span>
+            <div>
+              <h3 class="timeline-role">武汉大学 · 人工智能专业（本科）</h3>
+              <p class="timeline-detail">
+                主修人工智能与系统工程方向；获 CCF 量子计算编程挑战赛（本源杯）全国三等奖、中国大学生计算机设计大赛省二等奖、武汉大学优秀新生甲等奖学金。
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="grazing-card signature-card" data-grazing>
+          <div class="signature-name">苗嘉木 · yourskenny</div>
+          <p class="signature-line">
+            常驻武汉。专注推理引擎底层优化、高速互连 KVCache 传输以及用确定性系统工程约束大模型行为。
+          </p>
+
+          <div class="signature-links">
+            <a class="index-line" href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
+              <span class="index-line-title">GitHub</span>
+              <span class="index-line-meta">@yourskenny ↗</span>
+            </a>
+            <a class="index-line" href="/resume.pdf" target="_blank" rel="noreferrer" data-astro-reload>
+              <span class="index-line-title">公开简历 (PDF)</span>
+              <span class="index-line-meta">/resume.pdf ↗</span>
+            </a>
+            <a class="index-line" href="/benchmarks/">
+              <span class="index-line-title">12GB 显存本地推理实测台</span>
+              <span class="index-line-meta">/benchmarks</span>
+            </a>
+            <a class="index-line" href="/archive/">
+              <span class="index-line-title">早期课程实验与原型归档</span>
+              <span class="index-line-meta">20+ 项记录</span>
+            </a>
+            <a class="index-line" href="/rss.xml" data-astro-reload>
+              <span class="index-line-title">RSS 订阅</span>
+              <span class="index-line-meta">/rss.xml</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <footer class="portal-footer">
-      <span>yourskenny</span>
+      <span>yourskenny · WSL2 + RTX 5070 Ti (12GB)</span>
       <div class="portal-footer-links">
         <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="/rss.xml" data-astro-reload>RSS</a>
-        <a href="/archive/">归档</a>
+        <a href="/projects/">项目索引</a>
+        <a href="/benchmarks/">12GB 实测</a>
+        <a href="/blog/">文章</a>
+        <a href="/archive/">早期归档</a>
         <a href="/faust/" data-astro-reload>Faust</a>
       </div>
     </footer>

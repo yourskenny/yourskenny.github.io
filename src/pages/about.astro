@@ -3,31 +3,28 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 ---
 
 <BaseLayout
-  title="关于 · yourskenny"
-  description="关于苗嘉木（yourskenny）。"
+  title="履历与关于 · yourskenny"
+  description="苗嘉木（yourskenny）技术方向、实习经历与公开工程索引。"
 >
   <main class="standalone-shell">
     <article class="manifest-sheet">
       <div class="quiet-head m-block" style="--d: 0ms;">
-        <h1 class="quiet-sec-title">关于</h1>
-        <a class="quiet-more" href="/">返回</a>
+        <h1 class="quiet-sec-title">关于与技术履历</h1>
+        <a class="quiet-more" href="/">← 首页</a>
       </div>
 
       <div class="clinical-prose m-block" style="--d: 45ms;">
         <p>
-          苗嘉木（yourskenny），常驻武汉。武汉大学人工智能本科（2027），毕业后入职长飞光纤。
+          苗嘉木（yourskenny），常驻武汉。武汉大学人工智能专业本科（2023–2027），毕业后入职长飞光纤光缆股份有限公司（YOFC）。
         </p>
         <p>
-          平时偏好俄国与十九世纪小说、慢节奏的叙事或模拟游戏，晚上常出去骑车。日常工程工作集中在大模型推理底层（<code>vLLM</code> / <code>RDMA</code> 传输）与带确定性约束的智能体系统。
-        </p>
-        <p>
-          这个域名首先是个人的夜间自留地，放一点私人的随手札记和暗房实验；其次归档一部分公开的开源补丁与工程记录。
+          核心工程方向集中在大模型推理与传输底座（<code>vLLM</code>、分级 <code>KV Cache</code> 卸载、<code>Mooncake</code> C++20 RDMA 传输引擎）以及受控多智能体系统（主张以确定性状态机、Schema 编译器、变更集门控与自动化回归测试约束模型输出边界）。
         </p>
       </div>
 
-      <div class="portal-section m-block" style="--d: 90ms;">
+      <div class="portal-section m-block" style="--d: 90ms; margin-top: 48px;">
         <div class="quiet-head">
-          <h2 class="quiet-sec-title">链接与索引</h2>
+          <h2 class="quiet-sec-title">工程入口与联络</h2>
         </div>
 
         <div class="index-list">
@@ -35,17 +32,29 @@ import BaseLayout from "../layouts/BaseLayout.astro";
             <span class="index-line-title">GitHub</span>
             <span class="index-line-meta">@yourskenny ↗</span>
           </a>
-          <a class="index-line" href="/rss.xml" data-astro-reload>
-            <span class="index-line-title">RSS</span>
-            <span class="index-line-meta">/rss.xml</span>
+          <a class="index-line" href="/resume.pdf" target="_blank" rel="noreferrer" data-astro-reload>
+            <span class="index-line-title">公开简历 (PDF)</span>
+            <span class="index-line-meta">/resume.pdf ↗</span>
+          </a>
+          <a class="index-line" href="/projects/">
+            <span class="index-line-title">全部开源补丁与工程项目目录</span>
+            <span class="index-line-meta">/projects</span>
           </a>
           <a class="index-line" href="/benchmarks/">
-            <span class="index-line-title">12GB 显卡本地推理实测记录</span>
+            <span class="index-line-title">RTX 5070 Ti (12GB) 本地推理实测表</span>
             <span class="index-line-meta">/benchmarks</span>
           </a>
+          <a class="index-line" href="/blog/">
+            <span class="index-line-title">技术文章与排障复盘</span>
+            <span class="index-line-meta">/blog</span>
+          </a>
           <a class="index-line" href="/archive/">
-            <span class="index-line-title">早期课程与原型归档</span>
+            <span class="index-line-title">早期课程实验与原型归档</span>
             <span class="index-line-meta">2024–2026</span>
+          </a>
+          <a class="index-line" href="/rss.xml" data-astro-reload>
+            <span class="index-line-title">RSS 订阅</span>
+            <span class="index-line-meta">/rss.xml</span>
           </a>
         </div>
       </div>

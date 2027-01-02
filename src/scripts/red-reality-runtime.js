@@ -1,18 +1,24 @@
 /* ==========================================================================
- * SCP-3001 "RED REALITY" PERSISTENT RUNTIME (WebGL + Tape Audio + Intro + Tools)
- * - Slow Darkroom Film-Opening Sequence on initial `/` load:
- *   0.00s-0.95s: Pure pitch black (#010102) stillness
- *   0.95s-3.85s: Solitary 640nm Red Dot slowly ignites from faint ember at (0.50, 0.50)
- *                with ultra-slow swelling Dream-Pop tape score
- *   3.85s-4.30s: Brief suspended gaze at center
- *   4.30s-6.90s: Red Dot drifts upward through viscous gel to resting sky (0.50, 0.81)
- *   6.75s-10.5s: Typography & navigation develop slowly in darkroom waves
+ * SCP-3001 "RED REALITY" INTERACTIVE OPTICAL & TECHNICAL RUNTIME
+ * - Slow Darkroom Entrance Sequence on initial `/` load
+ * - Chapter-coupled 640nm WebGL light evolution (depth, position, gel spread)
+ * - Cursor-relative physical 640nm Grazing Rim-Light on `[data-grazing]` surfaces
+ * - Bidirectional Tech-Stack <-> Engineering Specimen interactive topology
+ * - Persistent Web Audio Dream-Pop tape soundscape + tactile mechanical foley
  * ========================================================================== */
 
 let isSubRoute = false;
-let isNocturneRoute = false;
-let customDepthOffset = 0.0;
-let customTapeFlutter = 0.0;
+let activeChapterId = "threshold";
+let stackOpticalPull = { x: 0.0, y: 0.0, boost: 0.0 };
+
+const CHAPTER_OPTICS = {
+  threshold:  { ox: 0.50, oy: 0.72, z: 0.94, spread: 1.06 },
+  upstream:   { ox: 0.73, oy: 0.77, z: 1.16, spread: 0.92 },
+  systems:    { ox: 0.27, oy: 0.74, z: 1.32, spread: 1.22 },
+  stack:      { ox: 0.50, oy: 0.81, z: 1.18, spread: 1.08 },
+  writing:    { ox: 0.75, oy: 0.81, z: 1.50, spread: 0.95 },
+  trajectory: { ox: 0.50, oy: 0.84, z: 1.72, spread: 0.86 }
+};
 
 export const SoundField = (() => {
   let ctx = null;
@@ -89,7 +95,7 @@ export const SoundField = (() => {
   }
 
   function currentTargetMaster() {
-    const readingScale = (isSubRoute && !isNocturneRoute) ? 0.68 : 1.0;
+    const readingScale = isSubRoute ? 0.68 : 1.0;
     return userVol * 0.95 * readingScale;
   }
 
@@ -433,11 +439,6 @@ export const SoundField = (() => {
     syncAudioUI(true);
   }
 
-  /* Balanced entrance audio flow:
-   * 1. If browser already permits autoplay -> start automatically with the red dot.
-   * 2. If browser suspends cold-tab autoplay -> never stall the visual entrance;
-   *    if the user clicks/interacts WHILE the slow intro is playing, treat it as engagement and swell the music in;
-   *    if the user never clicks during the intro, disarm cleanly when intro ends and proceed silently. */
   async function bootForSession({ isIntro = false, introSwellDelayMs = 0 } = {}) {
     if (userMutedInSession) return false;
     init();
@@ -519,17 +520,13 @@ export const SoundField = (() => {
     lastAudioSync = nowMs;
 
     const t = ctx.currentTime;
-    const submerge = Math.min(1.0, scrollRatio * 0.70 + subRouteVal * 0.42 + customTapeFlutter * 0.55);
-    gelFilter.frequency.setTargetAtTime(Math.max(540, 2250 - submerge * 1550), t, 0.12);
+    const submerge = Math.min(1.0, scrollRatio * 0.65 + subRouteVal * 0.42);
+    gelFilter.frequency.setTargetAtTime(Math.max(660, 2250 - submerge * 1450), t, 0.12);
     masterGain.gain.setTargetAtTime(currentTargetMaster(), t, 0.30);
 
-    biasGain.gain.setTargetAtTime(0.010 + 0.036 * ledPower * invZ + customTapeFlutter * 0.022, t, 0.06);
+    biasGain.gain.setTargetAtTime(0.010 + 0.036 * ledPower * invZ, t, 0.06);
     painHumGain.gain.setTargetAtTime(contactPain > 0.03 ? (contactPain * (0.09 + 0.18 * ledPower)) : 0.0, t, 0.06);
-    staticGain.gain.setTargetAtTime(
-      contactPain > 0.35 ? ((contactPain - 0.35) * 0.22) : (customTapeFlutter * 0.045),
-      t,
-      0.05
-    );
+    staticGain.gain.setTargetAtTime(contactPain > 0.35 ? ((contactPain - 0.35) * 0.22) : 0.0, t, 0.05);
   }
 
   document.addEventListener("visibilitychange", () => {
@@ -544,19 +541,7 @@ export const SoundField = (() => {
     }
   });
 
-  async function wakeIfUnmuted() {
-    if (userMutedInSession || enabled) return enabled;
-    init();
-    if (!ctx) return false;
-    try { await ctx.resume(); } catch (_) {}
-    if (ctx.state === "running") {
-      startSwellIn(false, 0);
-      return true;
-    }
-    return false;
-  }
-
-  return { toggle, bootForSession, disarmIntroAutoWake, wakeIfUnmuted, setVolume, latchClick, syncPhysics };
+  return { toggle, bootForSession, disarmIntroAutoWake, setVolume, latchClick, syncPhysics };
 })();
 
 /* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
@@ -623,58 +608,263 @@ export function wireBenchmarkControls(root = document) {
   });
 }
 
-function wireNocturneControls(root = document) {
-  const lightsBtn = root.querySelector("[data-lights-out-btn]");
-  if (lightsBtn && lightsBtn.getAttribute("data-wired") !== "1") {
-    lightsBtn.setAttribute("data-wired", "1");
-    lightsBtn.addEventListener("click", (e) => {
+/* Bidirectional Tech-Stack <-> Engineering Specimen Interactive Topology */
+function wireStackTopology(root = document) {
+  const consoleEl = root.querySelector("[data-stack-console]");
+  if (!consoleEl || consoleEl.getAttribute("data-wired") === "1") return;
+  consoleEl.setAttribute("data-wired", "1");
+
+  const stackNodes = Array.from(root.querySelectorAll("[data-stack-node]"));
+  const specimens = Array.from(root.querySelectorAll("[data-specimen]"));
+  const inlineChips = Array.from(root.querySelectorAll("[data-stack-chip]"));
+  const readoutTitle = root.querySelector("[data-stack-readout-title]");
+  const readoutDesc = root.querySelector("[data-stack-readout-desc]");
+  const readoutList = root.querySelector("[data-stack-readout-list]");
+  const clearBtn = root.querySelector("[data-stack-clear]");
+
+  let lockedStack = null;
+
+  function applyStackFocus(stackId, sourceEl = null) {
+    if (sourceEl) {
+      const rect = sourceEl.getBoundingClientRect();
+      const nx = (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth) - 0.5;
+      stackOpticalPull.x = nx * 0.14;
+      stackOpticalPull.boost = 0.14;
+    } else if (!stackId) {
+      stackOpticalPull.x = 0.0;
+      stackOpticalPull.boost = 0.0;
+    }
+
+    stackNodes.forEach((btn) => {
+      const id = btn.getAttribute("data-stack-node");
+      btn.classList.toggle("is-active", id === stackId);
+      btn.classList.toggle("is-locked", id === lockedStack);
+    });
+
+    inlineChips.forEach((chip) => {
+      chip.classList.toggle("is-lit", Boolean(stackId && chip.getAttribute("data-stack-chip") === stackId));
+    });
+
+    if (clearBtn) {
+      clearBtn.hidden = !lockedStack;
+    }
+
+    if (!stackId) {
+      specimens.forEach((el) => {
+        el.classList.remove("is-stack-match", "is-stack-dim");
+      });
+      if (readoutTitle) readoutTitle.textContent = "悬停或点选上方任一技术节点";
+      if (readoutDesc) readoutDesc.textContent = "实时点亮页面中采用该技术栈的上游 PR、工程系统与实测记录，点击条目可直接定位检视。";
+      if (readoutList) readoutList.innerHTML = "";
+      return;
+    }
+
+    const activeBtn = stackNodes.find((b) => b.getAttribute("data-stack-node") === stackId);
+    const label = activeBtn ? (activeBtn.getAttribute("data-stack-label") || activeBtn.textContent.trim()) : stackId;
+    const desc = activeBtn ? (activeBtn.getAttribute("data-stack-desc") || "") : "";
+
+    const matched = [];
+    specimens.forEach((el) => {
+      const tags = (el.getAttribute("data-stacks") || "").split(",").map((s) => s.trim());
+      const hit = tags.includes(stackId);
+      el.classList.toggle("is-stack-match", hit);
+      el.classList.toggle("is-stack-dim", !hit);
+      if (hit) {
+        matched.push({
+          el,
+          id: el.id,
+          title: el.getAttribute("data-title") || "",
+          kind: el.getAttribute("data-kind") || "",
+          metric: el.getAttribute("data-metric") || ""
+        });
+      }
+    });
+
+    if (readoutTitle) {
+      readoutTitle.textContent = `${label} · 关联 ${matched.length} 项实战成果${lockedStack ? "（已锁定）" : ""}`;
+    }
+    if (readoutDesc) {
+      readoutDesc.textContent = desc;
+    }
+    if (readoutList) {
+      readoutList.innerHTML = "";
+      matched.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "readout-jump";
+        const kindSpan = document.createElement("span");
+        kindSpan.className = "readout-jump-kind";
+        kindSpan.textContent = item.kind;
+        const titleSpan = document.createElement("span");
+        titleSpan.className = "readout-jump-title";
+        titleSpan.textContent = item.title;
+        const metricSpan = document.createElement("span");
+        metricSpan.className = "readout-jump-metric";
+        metricSpan.textContent = `${item.metric ? item.metric + " " : ""}↗`;
+        btn.append(kindSpan, titleSpan, metricSpan);
+        btn.addEventListener("click", () => {
+          SoundField.latchClick(true);
+          item.el.scrollIntoView({ behavior: "smooth", block: "center" });
+          const drawer = item.el.querySelector("details.anatomy-drawer");
+          if (drawer && !drawer.open) drawer.open = true;
+          item.el.classList.add("is-pulse-focus");
+          setTimeout(() => item.el.classList.remove("is-pulse-focus"), 1500);
+        });
+        readoutList.appendChild(btn);
+      });
+    }
+  }
+
+  stackNodes.forEach((btn) => {
+    const id = btn.getAttribute("data-stack-node");
+    btn.addEventListener("pointerenter", () => {
+      if (!lockedStack) applyStackFocus(id, btn);
+    });
+    btn.addEventListener("pointerleave", () => {
+      if (!lockedStack) applyStackFocus(null);
+    });
+    btn.addEventListener("click", () => {
+      lockedStack = lockedStack === id ? null : id;
+      applyStackFocus(lockedStack, lockedStack ? btn : null);
+    });
+  });
+
+  inlineChips.forEach((chip) => {
+    chip.addEventListener("click", (e) => {
+      const id = chip.getAttribute("data-stack-chip");
+      if (!id) return;
+      e.preventDefault();
       e.stopPropagation();
-      SoundField.wakeIfUnmuted();
-      setTimeout(() => {
-        document.documentElement.classList.add("lights-out");
-      }, 30);
+      lockedStack = lockedStack === id ? null : id;
+      const targetNode = stackNodes.find((b) => b.getAttribute("data-stack-node") === id);
+      applyStackFocus(lockedStack, targetNode || chip);
+    });
+  });
+
+  if (clearBtn) {
+    clearBtn.addEventListener("click", () => {
+      lockedStack = null;
+      applyStackFocus(null);
     });
   }
 
-  const depthInput = root.querySelector("[data-nocturne-depth]");
-  if (depthInput && depthInput.getAttribute("data-wired") !== "1") {
-    depthInput.setAttribute("data-wired", "1");
-    depthInput.value = String(Math.round((0.5 - customDepthOffset) * 100));
-    depthInput.addEventListener("input", () => {
-      customDepthOffset = 0.5 - Number(depthInput.value) / 100;
+  /* Reverse mapping: hovering a specimen card subtly illuminates its stack nodes */
+  specimens.forEach((spec) => {
+    const tags = (spec.getAttribute("data-stacks") || "").split(",").map((s) => s.trim()).filter(Boolean);
+    spec.addEventListener("pointerenter", () => {
+      const rect = spec.getBoundingClientRect();
+      const nx = (rect.left + rect.width * 0.5) / Math.max(1, window.innerWidth) - 0.5;
+      stackOpticalPull.x = nx * 0.08;
+      stackOpticalPull.boost = 0.08;
+      stackNodes.forEach((btn) => {
+        const id = btn.getAttribute("data-stack-node");
+        btn.classList.toggle("is-peer-lit", tags.includes(id));
+      });
     });
+    spec.addEventListener("pointerleave", () => {
+      if (!lockedStack) {
+        stackOpticalPull.x = 0.0;
+        stackOpticalPull.boost = 0.0;
+      }
+      stackNodes.forEach((btn) => btn.classList.remove("is-peer-lit"));
+    });
+  });
+}
+
+/* Chapter Rail & Active Section Detection */
+function updateActiveChapter() {
+  if (isSubRoute) return;
+  const chapters = Array.from(document.querySelectorAll("[data-chapter]"));
+  if (!chapters.length) return;
+
+  const anchorY = window.innerHeight * 0.42;
+  let bestId = chapters[0].getAttribute("data-chapter") || "threshold";
+  let bestDist = Infinity;
+
+  chapters.forEach((sec) => {
+    const r = sec.getBoundingClientRect();
+    const id = sec.getAttribute("data-chapter");
+    if (!id) return;
+    if (r.top <= anchorY && r.bottom >= anchorY) {
+      bestId = id;
+      bestDist = 0;
+    } else if (bestDist > 0) {
+      const d = Math.min(Math.abs(r.top - anchorY), Math.abs(r.bottom - anchorY));
+      if (d < bestDist) {
+        bestDist = d;
+        bestId = id;
+      }
+    }
+  });
+
+  if (bestId !== activeChapterId) {
+    activeChapterId = bestId;
   }
 
-  const flutterInput = root.querySelector("[data-nocturne-flutter]");
-  if (flutterInput && flutterInput.getAttribute("data-wired") !== "1") {
-    flutterInput.setAttribute("data-wired", "1");
-    flutterInput.value = String(Math.round(customTapeFlutter * 100));
-    flutterInput.addEventListener("input", () => {
-      customTapeFlutter = Math.max(0, Math.min(1, Number(flutterInput.value) / 100));
-    });
-  }
+  document.querySelectorAll("[data-rail-target]").forEach((tick) => {
+    const t = tick.getAttribute("data-rail-target");
+    tick.classList.toggle("active", t === activeChapterId);
+  });
+
+  document.querySelectorAll(".nav-menu a[data-hash-match]").forEach((link) => {
+    const targets = (link.getAttribute("data-hash-match") || "").split(",");
+    link.classList.toggle("active", !isSubRoute && targets.includes(activeChapterId));
+  });
 }
 
 function syncNavHighlight() {
   const path = window.location.pathname;
   isSubRoute = path !== "/" && path !== "/index.html";
-  isNocturneRoute = path.startsWith("/nocturne");
-  if (!isNocturneRoute) {
-    document.documentElement.classList.remove("lights-out");
-    customDepthOffset = 0.0;
-    customTapeFlutter = 0.0;
-  }
-  document.querySelectorAll(".nav-menu a[data-nav-match]").forEach((link) => {
-    const prefix = link.getAttribute("data-nav-match") || "";
-    const matched =
-      isSubRoute &&
-      prefix &&
-      (path.startsWith(prefix) || (prefix === "/notes" && path.startsWith("/blog")));
+  document.querySelectorAll(".nav-menu a").forEach((link) => {
+    const prefixes = (link.getAttribute("data-nav-match") || "").split(",").filter(Boolean);
+    const matched = isSubRoute && prefixes.some((p) => path.startsWith(p));
     link.classList.toggle("active", Boolean(matched));
+  });
+  if (!isSubRoute) {
+    updateActiveChapter();
+  }
+}
+
+/* Cursor-Relative 640nm Grazing Rim-Light Updater */
+let grazingSurfaces = [];
+function refreshGrazingSurfaces() {
+  grazingSurfaces = Array.from(document.querySelectorAll("[data-grazing]"));
+}
+
+let grazingRafPending = false;
+let lastClientX = -9999;
+let lastClientY = -9999;
+
+function scheduleGrazingUpdate(cx, cy) {
+  lastClientX = cx;
+  lastClientY = cy;
+  if (grazingRafPending || !grazingSurfaces.length) return;
+  grazingRafPending = true;
+  requestAnimationFrame(() => {
+    grazingRafPending = false;
+    const vh = window.innerHeight;
+    for (let i = 0; i < grazingSurfaces.length; i++) {
+      const el = grazingSurfaces[i];
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -120 || r.top > vh + 120) continue;
+      const x = lastClientX - r.left;
+      const y = lastClientY - r.top;
+      const near =
+        lastClientX >= r.left - 240 &&
+        lastClientX <= r.right + 240 &&
+        lastClientY >= r.top - 240 &&
+        lastClientY <= r.bottom + 240;
+      if (near) {
+        el.style.setProperty("--gx", `${x.toFixed(1)}px`);
+        el.style.setProperty("--gy", `${y.toFixed(1)}px`);
+        if (el.getAttribute("data-lit") !== "1") el.setAttribute("data-lit", "1");
+      } else if (el.getAttribute("data-lit") === "1") {
+        el.removeAttribute("data-lit");
+      }
+    }
   });
 }
 
-/* Smooth quintic ease-in-out for viscous black-gel glide */
 function quinticInOut(t) {
   return t < 0.5 ? 16 * t * t * t * t * t : 1 - Math.pow(-2 * t + 2, 5) / 2;
 }
@@ -682,14 +872,17 @@ function quinticInOut(t) {
 export function bootRedReality() {
   syncNavHighlight();
   wireBenchmarkControls(document);
-  wireNocturneControls(document);
+  wireStackTopology(document);
+  refreshGrazingSurfaces();
 
   if (!window.__ykPageLoadListener) {
     window.__ykPageLoadListener = true;
     document.addEventListener("astro:page-load", () => {
+      stackOpticalPull = { x: 0.0, y: 0.0, boost: 0.0 };
       syncNavHighlight();
       wireBenchmarkControls(document);
-      wireNocturneControls(document);
+      wireStackTopology(document);
+      refreshGrazingSurfaces();
     });
   }
 
@@ -738,22 +931,6 @@ export function bootRedReality() {
     introSwellDelayMs: runIntro ? 750 : 80
   });
 
-  /* Exit Pure Darkroom "Lights Out" mode on click or Escape/Space */
-  window.addEventListener("click", () => {
-    if (document.documentElement.classList.contains("lights-out")) {
-      document.documentElement.classList.remove("lights-out");
-      SoundField.latchClick(false);
-    }
-  });
-  window.addEventListener("keydown", (e) => {
-    if (
-      document.documentElement.classList.contains("lights-out") &&
-      (e.key === "Escape" || e.key === " " || e.key === "Enter")
-    ) {
-      document.documentElement.classList.remove("lights-out");
-      SoundField.latchClick(false);
-    }
-  });
   /* Allow impatient scroll wheel to fast-forward the glide smoothly without trapping the user */
   window.addEventListener("wheel", () => {
     if (runIntro && !introTextRevealed && introElapsed < 6.35) {
@@ -781,6 +958,7 @@ export function bootRedReality() {
     canvas.width = Math.max(2, Math.floor(window.innerWidth * dpr));
     canvas.height = Math.max(2, Math.floor(window.innerHeight * dpr));
     if (gl) gl.viewport(0, 0, canvas.width, canvas.height);
+    updateActiveChapter();
   }
   window.addEventListener("resize", resize);
   resize();
@@ -790,32 +968,19 @@ export function bootRedReality() {
   let pulsePhase = 0.0;
   let contactPain = 0.0;
   let waveRadius = 2.0;
-  let hoveringRedLight = false;
-  window.addEventListener("click", (e) => {
-    if (document.documentElement.classList.contains("lights-out")) return;
-    if (!isSubRoute && (!runIntro || introTextRevealed) && hoveringRedLight) {
-      const hitInteractive = e.target && e.target.closest && e.target.closest("a, button, input, summary");
-      if (!hitInteractive) {
-        const portalLink = document.getElementById("red-light-threshold");
-        if (portalLink) {
-          SoundField.latchClick(true);
-          portalLink.click();
-        }
-      }
-    }
-  });
   let pageScrollRatio = 0.0;
-  let subRouteSmooth = (isSubRoute && !isNocturneRoute) ? 1.0 : 0.0;
-  let nocturneSmooth = isNocturneRoute ? 1.0 : 0.0;
-  let lightsOutSmooth = 0.0;
+  let subRouteSmooth = isSubRoute ? 1.0 : 0.0;
 
-  /* Start dead-center (0.50, 0.50) during entrance, or at resting sky (0.50, 0.81) otherwise */
-  let originPos = { x: 0.50, y: runIntro ? 0.50 : 0.81 };
+  const restTopY = CHAPTER_OPTICS.threshold.oy;
+  let originPos = { x: 0.50, y: runIntro ? 0.50 : restTopY };
   let auraLag = { x: 0.50, y: originPos.y };
+  let smoothZ = CHAPTER_OPTICS.threshold.z;
+  let smoothSpread = CHAPTER_OPTICS.threshold.spread;
 
   window.addEventListener("pointermove", (e) => {
     pointer.tx = e.clientX / Math.max(1, window.innerWidth);
     pointer.ty = 1.0 - (e.clientY / Math.max(1, window.innerHeight));
+    scheduleGrazingUpdate(e.clientX, e.clientY);
   }, { passive: true });
 
   window.addEventListener("pointerdown", () => {
@@ -828,6 +993,8 @@ export function bootRedReality() {
   window.addEventListener("scroll", () => {
     const maxS = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     pageScrollRatio = Math.min(1, Math.max(0, window.scrollY / maxS));
+    updateActiveChapter();
+    if (lastClientX > -999) scheduleGrazingUpdate(lastClientX, lastClientY);
   }, { passive: true });
 
   if (!gl) {
@@ -855,6 +1022,7 @@ export function bootRedReality() {
     uniform float u_ledPower;
     uniform float u_pain;
     uniform float u_waveR;
+    uniform float u_spread;
 
     float ign(vec2 p) {
       return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715))));
@@ -869,7 +1037,7 @@ export function bootRedReality() {
       vec2 pAura = (uv - u_aura) * scale;
 
       float r = length(p);
-      float rAuraSq = dot(pAura, pAura);
+      float rAuraSq = dot(pAura, pAura) / max(0.35, u_spread * u_spread);
 
       float s = u_invZ;
       float scaledR = r / max(0.18, s);
@@ -877,8 +1045,8 @@ export function bootRedReality() {
 
       float dieCore = 1.0 / (1.0 + scaledRSq * 26000.0);
       float rubyCapsule = 1.0 / pow(1.0 + scaledRSq * 2100.0, 1.28);
-      float retinalScatter = (1.0 / (1.0 + scaledRSq * 95.0)) * exp(-scaledR * 3.4);
-      float gelBleed = (1.0 / (1.0 + rAuraSq * 7.5)) * exp(-sqrt(rAuraSq) * 1.65) * s;
+      float retinalScatter = (1.0 / (1.0 + scaledRSq * (95.0 / u_spread))) * exp(-scaledR * (3.4 / sqrt(u_spread)));
+      float gelBleed = (1.0 / (1.0 + rAuraSq * 7.5)) * exp(-sqrt(rAuraSq) * 1.65) * s * u_spread;
 
       float pupilWhisper = exp(-abs(p.y / max(0.2, s)) * 210.0) * exp(-abs(p.x / max(0.2, s)) * 18.0);
       float waveShell = exp(-pow((r - u_waveR) * 26.0, 2.0)) * (1.0 - smoothstep(0.0, 0.72, u_waveR)) * u_pain;
@@ -942,6 +1110,7 @@ export function bootRedReality() {
   const uLedPower = gl.getUniformLocation(prog, "u_ledPower");
   const uPain = gl.getUniformLocation(prog, "u_pain");
   const uWaveR = gl.getUniformLocation(prog, "u_waveR");
+  const uSpread = gl.getUniformLocation(prog, "u_spread");
 
   let lastTime = performance.now();
   const t0 = lastTime;
@@ -957,49 +1126,39 @@ export function bootRedReality() {
     lastTime = now;
     const sec = (now - t0) * 0.001;
 
-    const isLightsOut = htmlEl.classList.contains("lights-out");
-    const targetSub = (isSubRoute && !isNocturneRoute) ? 1.0 : 0.0;
-    subRouteSmooth += (targetSub - subRouteSmooth) * (1.0 - Math.exp(-dt * 3.5));
-    nocturneSmooth += ((isNocturneRoute ? 1.0 : 0.0) - nocturneSmooth) * (1.0 - Math.exp(-dt * 3.2));
-    lightsOutSmooth += ((isLightsOut ? 1.0 : 0.0) - lightsOutSmooth) * (1.0 - Math.exp(-dt * 2.4));
+    subRouteSmooth += ((isSubRoute ? 1.0 : 0.0) - subRouteSmooth) * (1.0 - Math.exp(-dt * 3.2));
     pointer.x += (pointer.tx - pointer.x) * (1.0 - Math.exp(-dt * 7.0));
     pointer.y += (pointer.ty - pointer.y) * (1.0 - Math.exp(-dt * 7.0));
 
     let introScale = 1.0;
-    let introY = 0.81;
+    let introY = restTopY;
     let introZoom = 1.0;
 
     if (runIntro) {
       introElapsed += dt;
 
-      /* Phase 1 (0.00s - 0.95s): Pure pitch-black stillness
-       * Phase 2 (0.95s - 3.85s): Slow ember-to-ruby ignition at dead center (0.50, 0.50)
-       * Phase 2.5 (3.85s - 4.30s): Suspended still gaze at center before moving */
       if (introElapsed < 0.95) {
         introScale = 0.0;
       } else if (introElapsed < 3.85) {
         const p = (introElapsed - 0.95) / 2.90;
         const s = p * p * (3.0 - 2.0 * p);
-        /* Gentle power curve lingers longer in faint ember range before blooming */
         introScale = Math.pow(s, 1.35);
       } else {
         introScale = 1.0;
       }
 
-      /* Phase 3 (4.30s - 6.90s): Slow viscous upward drift from center (0.50) to upper sky (0.81) */
       if (introElapsed < 4.30) {
         introY = 0.50;
-        introZoom = 1.18;
+        introZoom = 1.16;
       } else if (introElapsed < 6.90) {
         const g = quinticInOut((introElapsed - 4.30) / 2.60);
-        introY = 0.50 + (0.81 - 0.50) * g;
-        introZoom = 1.18 + (1.00 - 1.18) * g;
+        introY = 0.50 + (restTopY - 0.50) * g;
+        introZoom = 1.16 + (1.00 - 1.16) * g;
       } else {
-        introY = 0.81;
+        introY = restTopY;
         introZoom = 1.0;
       }
 
-      /* Phase 4 (6.75s): Develop typography & navigation in slow darkroom waves */
       if (!introTextRevealed && introElapsed >= 6.75) {
         introTextRevealed = true;
         window.scrollTo(0, 0);
@@ -1011,50 +1170,44 @@ export function bootRedReality() {
             history.scrollRestoration = "auto";
           }
           runIntro = false;
-          /* Intro finished without user interaction -> retire auto-wake and proceed cleanly in silent mode */
           SoundField.disarmIntroAutoWake();
         }, 4000);
       }
     }
 
+    const chOpt = isSubRoute
+      ? { ox: 0.80, oy: 0.84, z: 2.35, spread: 0.85 }
+      : (CHAPTER_OPTICS[activeChapterId] || CHAPTER_OPTICS.threshold);
+
+    smoothZ += (chOpt.z - smoothZ) * (1.0 - Math.exp(-dt * 2.1));
+    smoothSpread += (chOpt.spread - smoothSpread) * (1.0 - Math.exp(-dt * 2.1));
+
     const aspect = canvas.width / Math.max(1, canvas.height);
-    const baseDepth =
-      1.0 +
-      pageScrollRatio * (1.8 * (1.0 - lightsOutSmooth)) +
-      subRouteSmooth * 1.65 -
-      nocturneSmooth * 0.16 -
-      lightsOutSmooth * 0.18 +
-      customDepthOffset * 0.75;
-    const zDepth = Math.max(0.48, baseDepth) / introZoom;
+    const zDepth = Math.max(0.55, smoothZ) / introZoom;
     const invZ = 1.0 / zDepth;
 
     const driftX = Math.sin(sec * 0.29) * 0.007 * invZ;
     const driftY = Math.cos(sec * 0.23 + 1.1) * 0.006 * invZ;
+    const parallaxX = (pointer.x - 0.5) * 0.024 * invZ;
+    const parallaxY = (pointer.y - 0.5) * 0.016 * invZ;
 
     if (runIntro && introElapsed < 6.90) {
       originPos.x = 0.50 + driftX * 0.35;
       originPos.y = introY + driftY * 0.35;
     } else {
-      const targetOx = 0.50 + subRouteSmooth * 0.32 + driftX;
-      const baseOy = 0.81 - nocturneSmooth * 0.04 - lightsOutSmooth * 0.23;
-      const targetOy = baseOy + pageScrollRatio * 0.08 * (1.0 - lightsOutSmooth) + subRouteSmooth * 0.05 + driftY;
-      originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 3.2));
-      originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 3.2));
+      const targetOx = chOpt.ox + stackOpticalPull.x + parallaxX + driftX;
+      const targetOy = chOpt.oy + parallaxY + driftY;
+      originPos.x += (targetOx - originPos.x) * (1.0 - Math.exp(-dt * 2.0));
+      originPos.y += (targetOy - originPos.y) * (1.0 - Math.exp(-dt * 2.0));
     }
 
-    const auraRate = (runIntro && introElapsed < 6.90) ? 1.25 : 1.8;
+    const auraRate = (runIntro && introElapsed < 6.90) ? 1.25 : 1.5;
     auraLag.x += (originPos.x - auraLag.x) * (1.0 - Math.exp(-dt * auraRate));
     auraLag.y += (originPos.y - auraLag.y) * (1.0 - Math.exp(-dt * auraRate));
 
     const dx = (pointer.x - originPos.x) * aspect;
     const dy = pointer.y - originPos.y;
     const distToRed = Math.hypot(dx, dy);
-
-    const canClickLight = !isSubRoute && (!runIntro || introTextRevealed) && !isLightsOut && distToRed < 0.042;
-    if (canClickLight !== hoveringRedLight) {
-      hoveringRedLight = canClickLight;
-      document.body.style.cursor = canClickLight ? "pointer" : "";
-    }
 
     const proximity = (!runIntro || introTextRevealed)
       ? Math.max(0, 1.0 - distToRed / (0.16 * Math.max(0.45, invZ)))
@@ -1079,7 +1232,6 @@ export function bootRedReality() {
 
     const freqHz = 0.23 + contactPain * 0.82;
     if (runIntro && introElapsed < 6.90) {
-      /* Anchor inside the full-radiance plateau (0.10..0.56) during ignition & glide so handoff to breathing is C1-continuous */
       pulsePhase = 0.18;
     } else {
       pulsePhase += dt * freqHz;
@@ -1103,7 +1255,7 @@ export function bootRedReality() {
       env = 0.65;
     }
 
-    const baseBlink = 0.15 + 0.85 * env;
+    const baseBlink = Math.min(1.08, 0.15 + 0.85 * env + stackOpticalPull.boost);
     const ledPower = baseBlink * introScale;
 
     SoundField.syncPhysics(now, ledPower, invZ, contactPain, pageScrollRatio, subRouteSmooth);
@@ -1116,6 +1268,7 @@ export function bootRedReality() {
     gl.uniform1f(uLedPower, ledPower);
     gl.uniform1f(uPain, contactPain);
     gl.uniform1f(uWaveR, waveRadius);
+    gl.uniform1f(uSpread, smoothSpread);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
   }
