@@ -1,18 +1,28 @@
 ---
 title: "OpenCBAM 跨源零信任多智能体碳核算协议实现"
-summary: "Cognizant neuro-san-studio · PR #377 (Merged) · 三独立域名源协同 · 敏感商业字节外发 0 B"
+summary: "cognizant-ai-labs/agentic-web · PR #377 (Merged) · 三座独立 HTTPS 生产站在线 · 敏感商业字节外发 0 B"
 date: 2026-12-25
-tags: ["Multi-Agent", "Zero-Trust", "Cross-Origin", "Protocol", "Neuro-SAN"]
-role: "跨源协议架构与沙箱隔离实现"
+tags: ["Multi-Agent", "Zero-Trust", "Cross-Origin", "Protocol", "Agentic Web"]
+role: "跨源协议架构、三独立域生产部署与合规验证"
 category: "竞赛项目"
 highlight: true
-stratumOrder: 3
+stratumOrder: 5
 code: "PROTOCOL // OpenCBAM"
-metric: "Neuro-SAN #377 Merged"
-spec: "上游仓库：cognizant-ai-lab/neuro-san-studio · PR #377 (Merged) | 隔离拓扑：3 个独立域名源（采购端 / 因子核验端 / 报告签发端） | 隐私审计：API 密钥与采购单价外发字节 = 0 B"
+metric: "Agentic-Web #377 Merged · 3 Live Sites"
+spec: "官方收录：cognizant-ai-labs/agentic-web · PR #377 (Merged) | 线上拓扑：OpenCBAM Studio + FjordMetal Mill AS + CBAM Rules Reference (3 个独立 HTTPS Origin) | 隐私抓包审计：商业底价与密钥外发字节 = 0 B"
 links:
-  - label: "neuro-san-studio PR #377 (Merged) ↗"
-    url: "https://github.com/cognizant-ai-lab/neuro-san-studio/pull/377"
+  - label: "agentic-web PR #377 (Merged) ↗"
+    url: "https://github.com/cognizant-ai-labs/agentic-web/pull/377"
+  - label: "OpenCBAM Studio (主站) ↗"
+    url: "https://opencbam-studio.vercel.app/"
+  - label: "FjordMetal Mill (上游节点) ↗"
+    url: "https://fjordmetal-mill.vercel.app/"
+  - label: "CBAM Rules Reference (法规节点) ↗"
+    url: "https://cbam-rules-oracle.vercel.app/"
+  - label: "GitHub Repo ↗"
+    url: "https://github.com/yourskenny/opencbam"
+  - label: "Devpost ↗"
+    url: "https://devpost.com/software/opencbam"
 ---
 
 ## 背景与零信任约束

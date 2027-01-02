@@ -13,8 +13,9 @@ let stackOpticalPull = { x: 0.0, y: 0.0, boost: 0.0 };
 
 const CHAPTER_OPTICS = {
   threshold:  { ox: 0.50, oy: 0.72, z: 0.94, spread: 1.06 },
-  upstream:   { ox: 0.73, oy: 0.77, z: 1.16, spread: 0.92 },
-  systems:    { ox: 0.27, oy: 0.74, z: 1.32, spread: 1.22 },
+  pulse:      { ox: 0.66, oy: 0.76, z: 1.06, spread: 1.00 },
+  upstream:   { ox: 0.74, oy: 0.77, z: 1.18, spread: 0.92 },
+  systems:    { ox: 0.26, oy: 0.74, z: 1.32, spread: 1.22 },
   stack:      { ox: 0.50, oy: 0.81, z: 1.18, spread: 1.08 },
   writing:    { ox: 0.75, oy: 0.81, z: 1.50, spread: 0.95 },
   trajectory: { ox: 0.50, oy: 0.84, z: 1.72, spread: 0.86 }
@@ -1102,6 +1103,24 @@ function wireInteractiveDrawersAndVernier(root = document) {
           bar.style.width = "";
           bar.style.background = "";
         }
+      });
+    });
+  }
+  /* 4. Live Upstream PR Ledger Filter (ALL / MERGED / OPEN) */
+  const prLedger = root.querySelector("[data-pr-ledger]");
+  if (prLedger && prLedger.getAttribute("data-wired") !== "1") {
+    prLedger.setAttribute("data-wired", "1");
+    const filterBtns = Array.from(prLedger.querySelectorAll("[data-pr-filter]"));
+    const prRows = Array.from(prLedger.querySelectorAll("[data-pr-state]"));
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const mode = btn.getAttribute("data-pr-filter") || "ALL";
+        filterBtns.forEach((b) => b.classList.toggle("active", b === btn));
+        prRows.forEach((row) => {
+          const st = row.getAttribute("data-pr-state") || "";
+          row.style.display = mode === "ALL" || st === mode ? "" : "none";
+        });
       });
     });
   }

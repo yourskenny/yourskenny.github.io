@@ -576,7 +576,189 @@ html.intro-reveal .portal-footer {
   color: #ffffff;
 }
 
-/* ================= CHAPTER 01: UPSTREAM CORE CONTRIBUTIONS ================= */
+/* ================= CHAPTER 01: LIVE MASTER-HUB PULSE & PR LEDGER ================= */
+.pulse-tracks-grid {
+  margin-top: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.pulse-track-card {
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  text-decoration: none;
+}
+
+.pulse-track-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+
+.pulse-track-tag {
+  color: rgba(186, 188, 200, 0.50);
+}
+
+.pulse-track-status {
+  color: rgba(242, 108, 104, 0.92);
+}
+
+.pulse-track-title {
+  margin-top: 8px;
+  font-family: var(--font-heading);
+  font-size: 15.5px;
+  font-weight: 400;
+  color: #f2f2f7;
+  line-height: 1.45;
+}
+
+.pulse-track-desc {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.76;
+  color: rgba(192, 194, 206, 0.60);
+}
+
+.pr-ledger-box {
+  margin-top: 16px;
+  padding: 18px 22px;
+}
+
+.pr-ledger-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.pr-ledger-heading {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: rgba(226, 228, 238, 0.84);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #e63935;
+  box-shadow: 0 0 8px rgba(230, 57, 53, 0.85);
+}
+
+.pr-filter-pills {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.pr-ledger-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+.pr-row {
+  display: grid;
+  grid-template-columns: 74px 205px 1fr auto;
+  align-items: baseline;
+  gap: 14px;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.038);
+  font-size: 13px;
+  transition: background-color 180ms ease;
+}
+
+.pr-row:last-child {
+  border-bottom: none;
+}
+
+.pr-row:hover {
+  background: rgba(255, 255, 255, 0.018);
+}
+
+.pr-repo-cell {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: rgba(236, 238, 244, 0.90);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pr-stars {
+  color: rgba(182, 184, 196, 0.46);
+  font-size: 10.5px;
+  margin-left: 4px;
+}
+
+.pr-summary-cell {
+  color: rgba(202, 204, 214, 0.72);
+  line-height: 1.65;
+  font-size: 12.5px;
+}
+
+.pr-subsys {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  color: rgba(232, 102, 98, 0.85);
+  margin-right: 8px;
+}
+
+.pr-links-cell {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: inline-flex;
+  gap: 12px;
+  white-space: nowrap;
+}
+
+.pr-links-cell a {
+  color: rgba(214, 216, 226, 0.66);
+  text-decoration: none;
+  transition: color 180ms ease;
+}
+
+.pr-links-cell a:hover {
+  color: #ffffff;
+}
+
+.archive-transition-strip {
+  margin-top: 16px;
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+  font-size: 12.5px;
+  color: rgba(186, 188, 200, 0.54);
+}
+
+@media (max-width: 900px) {
+  .pulse-tracks-grid {
+    grid-template-columns: 1fr;
+  }
+  .pr-row {
+    grid-template-columns: 1fr;
+    gap: 5px;
+  }
+}
+
+/* ================= CHAPTER 02: UPSTREAM CORE CONTRIBUTIONS ================= */
 .upstream-stack {
   margin-top: 20px;
   display: flex;

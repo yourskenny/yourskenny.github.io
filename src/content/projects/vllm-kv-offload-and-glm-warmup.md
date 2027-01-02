@@ -1,20 +1,22 @@
 ---
-title: "vLLM 推理引擎 KV 卸载状态校验与冷启动门控修复"
-summary: "vllm-project/vllm · PR #79155 (Merged, 08177c8), #79156 · 冷启动 Δ -6.77 s"
+title: "vLLM 推理引擎分级 KV 卸载、冷启动门控与分离式渲染契约修复"
+summary: "vllm-project/vllm (★100k) · PR #79155 (Merged, 08177c8), #79156, #79486 · 冷启动 Δ -6.77 s"
 date: 2027-01-01
-tags: ["vLLM", "KV Cache Offload", "CUDA", "Cold Start", "AI Infra"]
+tags: ["vLLM", "KV Cache Offload", "CUDA", "Cold Start", "Scale-Out", "AI Infra"]
 role: "上游推理引擎缺陷定位与回归补丁"
 category: "独立项目"
 highlight: true
 stratumOrder: 1
 code: "PATCH // vLLM"
-metric: "vLLM #79155 Merged · #79156"
+metric: "vLLM #79155 Merged · #79156 · #79486"
 spec: "目标仓库：vllm-project/vllm (HEAD 82a15d0) | 测试硬件：WSL2 Ubuntu 24.04 · RTX 5070 Ti Laptop GPU (12,227 MiB, sm_120) | 回归验证：221 项 KV Offload 单元回归 + 6 项独立子进程隔离启动单测通过"
 links:
   - label: "GitHub PR #79155 (Merged) ↗"
     url: "https://github.com/vllm-project/vllm/pull/79155"
   - label: "GitHub PR #79156 (GLM Warmup Gate) ↗"
     url: "https://github.com/vllm-project/vllm/pull/79156"
+  - label: "GitHub PR #79486 (Scale-Out Render) ↗"
+    url: "https://github.com/vllm-project/vllm/pull/79486"
 ---
 
 ## 分级 KV 卸载 P2P 拉取死锁（PR #79155 · Merged）
@@ -53,3 +55,7 @@ links:
 | 最小环境（无 `cutlass`）启动 `Qwen3-0.6B` | `ModuleNotFoundError` 崩溃 | 正常启动并完成预热 | 消除非必要硬依赖 |
 | `RTX 5070 Ti` 冷启动总耗时（`Qwen3-0.6B`） | `38.14 s` | `31.37 s` | `-6.77 s (-17.8%)` |
 | 子进程模块隔离单测（`sys.modules` 污染检查） | 失败（强行载入 `glm_loop`） | `6 / 6` 通过 | 零跨架构模块驻留 |
+
+## 分离式 `/v1/responses/render` 跨进程语法边界漏传修复（PR #79486）
+
+在 Scale-Out 分离式前端路由 `/v1/responses/render`（`scale_out/render/serving.py`）中，定位并补齐上游 `#76083` 遗漏传递的 `reasoning_ended` 状态字段，消除 `Beam / Inkling` 结构化输出在跨进程渲染模式下将全消息语法掩码错误延后或错位的缺陷，使分离式渲染端点与 Python 单体 `/v1/responses` 及 Rust 前端契约严格对齐。

@@ -2,23 +2,31 @@
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 
-const projects = (await getCollection("projects")).filter(
-  (p) => !p.data.hidden && typeof p.data.stratumOrder !== "number"
+const allProjects = (await getCollection("projects")).filter(
+  (p) => !p.data.hidden && typeof p.data.stratumOrder !== "number" && p.id !== "industrial-feo-prediction"
 );
-const posts = (await getCollection("blog")).filter(
+const earlyPosts = (await getCollection("blog")).filter(
   (b) => !b.data.hidden && typeof b.data.stratumOrder !== "number"
 );
 
-const items = [
-  ...projects.map((p) => ({
-    title: p.data.title,
-    category: p.data.category,
-    href: `/projects/${p.id}/`,
-    date: p.data.date
-  })),
-  ...posts.map((b) => ({
+/* Group 1: 2026 H1 Engineering & Competition Demos (Still useful references, retired from main page) */
+const h1Engineering = allProjects
+  .filter((p) => p.data.category !== "课程归档")
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+/* Group 2: Undergraduate Course Labs & Early Notes */
+const courseAndEarly = [
+  ...allProjects
+    .filter((p) => p.data.category === "课程归档")
+    .map((p) => ({
+      title: p.data.title,
+      meta: p.data.category,
+      href: `/projects/${p.id}/`,
+      date: p.data.date
+    })),
+  ...earlyPosts.map((b) => ({
     title: b.data.title,
-    category: b.data.category,
+    meta: b.data.category,
     href: `/blog/${b.id}/`,
     date: b.data.date
   }))
@@ -30,25 +38,42 @@ function fmtDate(d: Date) {
 ---
 
 <BaseLayout
-  title="早期归档 · yourskenny"
-  description="本科阶段课程实验、早期面试试标交付与研究原型归档目录。"
+  title="历史工程与早期归档 · yourskenny"
+  description="2026 上半年工程练习、竞赛作品、交互 Demo 与本科早期课程归档。"
 >
   <main class="standalone-shell">
     <article class="manifest-sheet">
       <div class="quiet-head m-block" style="--d: 0ms;">
-        <h1 class="quiet-sec-title">早期归档 (2024–2026)</h1>
-        <a class="quiet-more" href="/">返回</a>
+        <h1 class="quiet-sec-title">2026 上半年工程、竞赛与交互 Demo 归档</h1>
+        <a class="quiet-more" href="/">← 首页</a>
       </div>
 
       <div class="index-list m-block" style="--d: 45ms;">
         {
-          items.map((item) => (
-            <a class="index-line" href={item.href}>
-              <span class="index-line-title">{item.title}</span>
-              <span class="index-line-meta">{fmtDate(item.date)}</span>
+          h1Engineering.map((p) => (
+            <a class="index-line" href={`/projects/${p.id}/`}>
+              <span class="index-line-title">{p.data.title}</span>
+              <span class="index-line-meta">{fmtDate(p.data.date)}</span>
             </a>
           ))
         }
+      </div>
+
+      <div class="portal-section m-block" style="--d: 90ms; margin-top: 56px;">
+        <div class="quiet-head">
+          <h2 class="quiet-sec-title">早期课程实验与复盘笔记 (2024 – 2026)</h2>
+        </div>
+
+        <div class="index-list">
+          {
+            courseAndEarly.map((item) => (
+              <a class="index-line" href={item.href}>
+                <span class="index-line-title">{item.title}</span>
+                <span class="index-line-meta">{fmtDate(item.date)}</span>
+              </a>
+            ))
+          }
+        </div>
       </div>
     </article>
   </main>

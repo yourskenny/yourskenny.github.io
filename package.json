@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "content:from-folder": "node scripts/content-from-folder.mjs",
+    "hub:sync": "node scripts/sync-from-hub.mjs",
     "bench:harvest": "node scripts/benchmark-12g.mjs",
     "xhs:cards": "node scripts/export-xhs-cards.mjs",
     "test:site": "node tests/check-site.mjs",

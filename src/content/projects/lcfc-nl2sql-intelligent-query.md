@@ -6,9 +6,8 @@ tags: ["NL2SQL", "Agent", "SQLite", "IR", "SQL Compiler", "Benchmark", "Truthful
 role: "独立开发，受控 NL2SQL 架构、benchmark 与提交包校验"
 category: "竞赛项目"
 sourcePath: "resume-records + LCFC workspace"
-highlight: true
-stratumOrder: 7
-code: "INDUSTRIAL // NL2SQL"
+highlight: false
+code: "ARCHIVE // 2026-H1"
 metric: "STRUCTURED IR · SQL GUARDRAILS"
 spec: "场景约束：制造业异构数据问答 | 校验链路：Schema Linker → 结构化 IR → SQL Compiler → 只读护栏与结果契约校验"
 links:

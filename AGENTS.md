@@ -14,20 +14,29 @@ This repository powers `https://yourskenny.top` (and `https://yourskenny.github.
 - **Blacklist (NEVER publish)**:
   1. Employer (YOFC / 长飞光纤) non-public business details, internal BOMs, or proprietary specs;
   2. Undergraduate graduation thesis code/prose prior to June 2027 defense clearance;
-  3. Personal phone numbers, student-ID emails, credentials, or private psychological notes from `C:\file\Obsidian\30_笔记\`.
+  3. Double-blind peer-review manuscripts in `D:\coding\papers-2027`, paper titles, venue/workshop names, or OpenReview / ScholarOne submission IDs prior to unblinding;
+  4. Personal phone numbers, student-ID emails, credentials, or private psychological notes from `C:\file\Obsidian\30_笔记\`.
 
-## 3. Workflow A — Folder-to-Article & Obsidian `笔记.md` Sync (+ Xiaohongshu 3:4 Cards)
+## 3. Workflow A — Master-Hub & Live Upstream PR Sync (`主线协同与 PR 实时同步`)
+
+To synchronize `https://yourskenny.top` with `C:\file\Obsidian\30_笔记\主线协同总账.md`, `D:\coding\oss-contrib-workspace\tracked_prs.json`, and live GitHub PR states:
+
+1. Run `npm run hub:sync` (executes `scripts/sync-from-hub.mjs` to auto-discover new tracked PRs, query `gh api` for live `MERGED / OPEN` promotions, update `src/data/hub-pulse.json`, and enforce double-blind / PII redaction checks; pass `--dry-run` or `--offline` when needed).
+2. When an important new upstream PR cluster or flagship milestone lands, author or update the corresponding clinical entry in `src/content/projects/*.md`.
+3. Run `npm test` and `npm run build` to verify zero regressions before running `npm run deploy`.
+
+## 4. Workflow B — Folder-to-Article & Obsidian `笔记.md` Sync (+ Xiaohongshu 3:4 Cards)
 
 When the user asks to update, publish, or add website content from a local folder (or from new technical notes in `C:\file\Obsidian\00_收件箱\笔记.md`, which must ALWAYS be read-only and never modified), use the folder-to-article workflow in `docs/folder-to-article-workflow.md` and `docs/agent-hosting-playbook.md`:
 
 1. Inspect the local source folder (or `C:\file\Obsidian\00_收件箱\笔记.md`) and current `git status`.
-2. Run `npm run content:from-folder -- "<folder>"` when deriving from a code folder, or author a clean Markdown entry in `src/content/blog/` or `src/content/projects/` (entries dated `>= 2026-12-01` or carrying `stratumOrder` automatically surface in the active Z-Depth chamber; courses remain in `src/content/projects` with `category: "课程归档"`).
+2. Run `npm run content:from-folder -- "<folder>"` when deriving from a code folder, or author a clean Markdown entry in `src/content/blog/` or `src/content/projects/` (entries dated `>= 2026-12-01` or carrying `stratumOrder` surface in the active core showcase; earlier 2026-H1 items and courses belong in `/archive/`).
 3. Refine the Markdown into strict clinical prose before publishing.
 4. Generate matching `1200×1600` (`3:4`) Xiaohongshu darkroom cards and copy draft via `npm run xhs:cards -- <slug>`.
 5. Run `npm test` and `npm run build` to verify zero regressions.
 6. Confirm with the user before pushing `source` and running `npm run deploy` to update `main`.
 
-## 4. Workflow B — Nightly 12GB GPU Benchmark Harvester (Zero-Attention Token Sink)
+## 5. Workflow C — 12GB GPU Benchmark Harvester
 
 To harvest real local `WSL2 + RTX 5070 Ti (12,227 MiB)` `vLLM` benchmarks into `/benchmarks/`:
 

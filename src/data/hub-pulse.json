@@ -1,0 +1,157 @@
+{
+  "syncedAt": "2027-01-02",
+  "headlineStats": {
+    "mergedCount": 3,
+    "openCount": 7,
+    "totalPrs": 10,
+    "reposCovered": 7
+  },
+  "activeTracks": [
+    {
+      "id": "track-oss",
+      "tag": "ACTIVE · AI INFRA & AIDC",
+      "status": "3 Merged · 7 Open",
+      "title": "推理引擎与 AIDC 高速互连核心仓贡献",
+      "summary": "围绕 vLLM (★100k)、SGLang (★40k)、DeepSeek 3FS (★13.1k)、Basalt (★11.7k)、Mooncake (★7.4k) 与 UCCL (OSDI'26) 展开源码级缺陷审计与修复，已正式合入 vLLM 与 Basalt 主干。",
+      "anchor": "#upstream"
+    },
+    {
+      "id": "track-opencbam",
+      "tag": "SEALED · DAVOS WEF 2027",
+      "status": "3 Live Sites · PR #377 Merged",
+      "title": "OpenCBAM 跨源零信任多智能体生产网络",
+      "summary": "三座独立 HTTPS 生产节点全绿在线并通过云端一致性抓包审计（0 B 敏感商业数据外发），已合入官方名录并完成 Devpost 封盘提交，静待 01-19 结果公布。",
+      "anchor": "#spec-opencbam"
+    },
+    {
+      "id": "track-research",
+      "tag": "IN REVIEW · RESEARCH & WRITING",
+      "status": "2 Papers Under Blind Review",
+      "title": "底层推理实证研究与深度技术写作",
+      "summary": "2 篇独立一作学术论文已进入国际会议/期刊双盲同行评审期（严守双盲规范，解盲后公开预印本与复现包）；少数派深度技术长文与海外技术刊物约稿候审中。",
+      "anchor": "#writing"
+    }
+  ],
+  "prs": [
+    {
+      "repo": "jesdga95/basalt",
+      "stars": "★11.7k",
+      "number": 5980,
+      "state": "MERGED",
+      "commit": "ef2fb87",
+      "date": "2027-01-02",
+      "subsystem": "Blackwell Serving",
+      "title": "修复 /v1/responses 多段并行工具调用回合切分致结果倒序与 Gemma 4 工具输出丢失，单次 O(N) 归并降低拷贝量 132M → 66K（25min 闪电合入）",
+      "url": "https://github.com/jesdga95/basalt/pull/5980",
+      "detailUrl": "/projects/basalt-blackwell-responses-and-pool/"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "stars": "★100k",
+      "number": 79155,
+      "state": "MERGED",
+      "commit": "08177c8",
+      "date": "2026-12-31",
+      "subsystem": "KV Cache Offload",
+      "title": "根除冗余 ParentManager.is_landing 接口并在 _claim_fetch 直接认领需求块，消除分级卸载并发状态漂移死锁",
+      "url": "https://github.com/vllm-project/vllm/pull/79155",
+      "detailUrl": "/projects/vllm-kv-offload-and-glm-warmup/"
+    },
+    {
+      "repo": "cognizant-ai-labs/agentic-web",
+      "stars": "Official",
+      "number": 377,
+      "state": "MERGED",
+      "commit": "964f277",
+      "date": "2026-12-25",
+      "subsystem": "Cross-Origin Agentic Web",
+      "title": "收录 OpenCBAM Studio、FjordMetal Mill AS 与 CBAM Rules Reference 三座跨源零外泄生产节点",
+      "url": "https://github.com/cognizant-ai-labs/agentic-web/pull/377",
+      "detailUrl": "/projects/opencbam-multi-origin-protocol/"
+    },
+    {
+      "repo": "sgl-project/sglang",
+      "stars": "★40k",
+      "number": 64105,
+      "state": "OPEN",
+      "commit": "01b76e3",
+      "date": "2027-01-02",
+      "subsystem": "PD Disaggregation × RDMA",
+      "title": "修复 Mooncake PD 分离推理中 DraftHeadPacker 发送超时与 Teardown 期间在途 RNIC DMA 暂存缓冲提前复用与解注册隐患",
+      "url": "https://github.com/sgl-project/sglang/pull/64105",
+      "detailUrl": "/projects/sglang-mooncake-pd-disaggregation/"
+    },
+    {
+      "repo": "jesdga95/basalt",
+      "stars": "★11.7k",
+      "number": 5993,
+      "state": "OPEN",
+      "commit": "open",
+      "date": "2027-01-02",
+      "subsystem": "Multi-Replica Router",
+      "title": "修复多副本池 --idle-unload 空闲卸载后残留 Router.active 误驱逐共存模型及驻留副本主机内存未释放缺陷",
+      "url": "https://github.com/jesdga95/basalt/pull/5993",
+      "detailUrl": "/projects/basalt-blackwell-responses-and-pool/"
+    },
+    {
+      "repo": "uccl-project/uccl",
+      "stars": "OSDI'26",
+      "number": 1297,
+      "state": "OPEN",
+      "commit": "6df68a5",
+      "date": "2027-01-02",
+      "subsystem": "800G RoCE / EQDS CC",
+      "title": "补齐 EQDS 接收端驱动多路径喷洒拥塞控制在全部数据路径 QP 发送队列满时的信用、序号与 wr_ex 原子回滚",
+      "url": "https://github.com/uccl-project/uccl/pull/1297",
+      "detailUrl": "/projects/aidc-uccl-3fs-rdma-storage/"
+    },
+    {
+      "repo": "deepseek-ai/3FS",
+      "stars": "★13.1k",
+      "number": 594,
+      "state": "OPEN",
+      "commit": "e68f0b6",
+      "date": "2027-01-02",
+      "subsystem": "AIDC RDMA Storage",
+      "title": "修复双上行 Leaf 交换机拓扑 BIBD 数据放置器单机重复 EC 分片漏检、空拓扑误通过及 G≥30 可视化崩溃",
+      "url": "https://github.com/deepseek-ai/3FS/pull/594",
+      "detailUrl": "/projects/aidc-uccl-3fs-rdma-storage/"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "stars": "★100k",
+      "number": 79486,
+      "state": "OPEN",
+      "commit": "4ad55e9",
+      "date": "2027-01-01",
+      "subsystem": "Scale-Out Frontend",
+      "title": "修复分离式 /v1/responses/render 漏传 reasoning_ended 致跨进程结构化语法掩码延后错位",
+      "url": "https://github.com/vllm-project/vllm/pull/79486",
+      "detailUrl": "/projects/vllm-kv-offload-and-glm-warmup/"
+    },
+    {
+      "repo": "vllm-project/vllm",
+      "stars": "★100k",
+      "number": 79156,
+      "state": "OPEN",
+      "commit": "6985f8d",
+      "date": "2026-12-31",
+      "subsystem": "Worker Cold-Start",
+      "title": "为 GPUWorker.kernel_warmup 补齐 glm_loop 模块驻留门控，消除非 GLM 模型冷启动无条件加载 cutlass（实测提速 6.77s）",
+      "url": "https://github.com/vllm-project/vllm/pull/79156",
+      "detailUrl": "/projects/vllm-kv-offload-and-glm-warmup/"
+    },
+    {
+      "repo": "kvcache-ai/Mooncake",
+      "stars": "★7.4k",
+      "number": 7114,
+      "state": "OPEN",
+      "commit": "67dc2f5",
+      "date": "2026-12-31",
+      "subsystem": "C++20 TENT RDMA",
+      "title": "为 SegmentManager 远端段描述符 1s 负缓存绑定拓扑版本号并在 publish/invalidate 时立即驱逐陈旧锁",
+      "url": "https://github.com/kvcache-ai/Mooncake/pull/7114",
+      "detailUrl": "/projects/mooncake-tent-rdma-negative-cache/"
+    }
+  ]
+}

@@ -13,6 +13,8 @@ const requiredPaths = [
   "src/components/Seo.astro",
   "src/components/README.md",
   "src/data/benchmarks/rtx5070ti-12g.json",
+  "src/data/hub-pulse.json",
+  "scripts/sync-from-hub.mjs",
   "src/pages/index.astro",
   "src/pages/404.astro",
   "src/pages/archive/index.astro",
@@ -27,6 +29,9 @@ const requiredPaths = [
   "src/pages/research/index.astro",
   "src/pages/about.astro",
   "src/content/projects/vllm-kv-offload-and-glm-warmup.md",
+  "src/content/projects/basalt-blackwell-responses-and-pool.md",
+  "src/content/projects/sglang-mooncake-pd-disaggregation.md",
+  "src/content/projects/aidc-uccl-3fs-rdma-storage.md",
   "src/content/projects/opencbam-multi-origin-protocol.md",
   "src/content/projects/industrial-feo-prediction.md",
   "src/content/projects/lcfc-nl2sql-intelligent-query.md",
@@ -87,7 +92,8 @@ assert.match(layout, /id="audio-btn"/);
 assert.match(layout, /intro-pending/);
 assert.match(layout, /class="icon-unmuted"/);
 assert.match(layout, /class="icon-muted"/);
-assert.match(layout, /开源与项目/);
+assert.match(layout, /实时动态/);
+assert.match(layout, /开源与系统/);
 assert.match(layout, /技术栈/);
 assert.match(layout, /实验与文章/);
 assert.match(layout, /履历/);
@@ -104,17 +110,24 @@ const home = readFileSync("src/pages/index.astro", "utf8");
 const about = readFileSync("src/pages/about.astro", "utf8");
 assert.match(home, /class="chapter-rail"/);
 assert.match(home, /id="threshold"/);
+assert.match(home, /id="pulse"/);
 assert.match(home, /id="upstream"/);
 assert.match(home, /id="systems"/);
 assert.match(home, /id="stack"/);
 assert.match(home, /id="writing"/);
 assert.match(home, /id="trajectory"/);
+assert.match(home, /data-pr-ledger/);
 assert.match(home, /data-stack-console/);
 assert.match(home, /data-grazing/);
 assert.match(home, /\/faust\//);
 assert.doesNotMatch(home, /偏爱谱系/);
 assert.doesNotMatch(home, /15527787296/);
 assert.doesNotMatch(home, /2023302111391@whu\.edu\.cn/);
+/* Strict Double-Blind Review Anonymity Guard */
+assert.doesNotMatch(home, /IYYFfFZd89/);
+assert.doesNotMatch(home, /Beyond the Judge/);
+assert.doesNotMatch(home, /eebf758d/);
+assert.doesNotMatch(home, /papers-2027/);
 assert.doesNotMatch(about, /15527787296/);
 assert.doesNotMatch(about, /2023302111391@whu\.edu\.cn/);
 
@@ -158,9 +171,15 @@ assert.match(vllmRecord, /79156/);
 assert.match(vllmRecord, /31\.37 s/);
 
 const cbamRecord = readFileSync("src/content/projects/opencbam-multi-origin-protocol.md", "utf8");
-assert.match(cbamRecord, /neuro-san-studio/);
+assert.match(cbamRecord, /agentic-web/);
+assert.match(cbamRecord, /opencbam-studio\.vercel\.app/);
 assert.match(cbamRecord, /377/);
 assert.match(cbamRecord, /0 B/);
+
+const hubPulse = JSON.parse(readFileSync("src/data/hub-pulse.json", "utf8"));
+assert.ok(hubPulse.headlineStats.mergedCount >= 3);
+assert.ok(Array.isArray(hubPulse.prs) && hubPulse.prs.length >= 10);
+assert.doesNotMatch(JSON.stringify(hubPulse), /IYYFfFZd89|Beyond the Judge|eebf758d|papers-2027/);
 
 const singleWriterReport = readFileSync("src/content/blog/single-writer-agent-kb-and-stop-rules.md", "utf8");
 assert.match(singleWriterReport, /kb\.py/);

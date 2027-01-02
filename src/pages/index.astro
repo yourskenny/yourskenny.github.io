@@ -1,159 +1,162 @@
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import pulseData from "../data/hub-pulse.json";
+
+const { syncedAt, headlineStats, activeTracks, prs } = pulseData;
+
+/* Keep homepage technical essays focused on strongest recent/timeless engineering pieces */
+const featuredPostIds = new Set([
+  "single-writer-agent-kb-and-stop-rules",
+  "codex-autoresearch-windows-skill",
+  "yolo-fd-local-reproduction-research",
+  "kaiwu-sweeper-ppo-agent-retrospective",
+  "local-gsd-three-agent-engineering-retrospective"
+]);
 
 const allPosts = (await getCollection("blog"))
-  .filter((b) => !b.data.hidden)
+  .filter((b) => !b.data.hidden && featuredPostIds.has(b.id))
   .sort(
     (a, b) =>
       (a.data.stratumOrder ?? 99) - (b.data.stratumOrder ?? 99) ||
       b.data.date.valueOf() - a.data.date.valueOf()
-  )
-  .slice(0, 7);
+  );
 
 const postStackMap: Record<string, string> = {
   "single-writer-agent-kb-and-stop-rules": "multi-agent,guardrails,python",
-  "yolo-fd-local-reproduction-research": "pytorch,yolo-onnx,vision",
-  "kaiwu-sweeper-ppo-agent-retrospective": "pytorch,rl-ppo,guardrails,python",
-  "local-gsd-three-agent-engineering-retrospective": "mcp,multi-agent,otel,typescript",
   "codex-autoresearch-windows-skill": "multi-agent,guardrails,python",
-  "from-course-agent-to-standardized-agent-workflow": "multi-agent,guardrails,rag-ir",
-  "course-agent-pre-ingestion-abstraction": "rag-ir,python",
-  "junior-spring-exam-review-workflow": "multi-agent,guardrails",
-  "computer-vision-course-lab-retrospective": "pytorch,vision"
+  "yolo-fd-local-reproduction-research": "pytorch,vision",
+  "kaiwu-sweeper-ppo-agent-retrospective": "pytorch,guardrails,python",
+  "local-gsd-three-agent-engineering-retrospective": "mcp,multi-agent,typescript"
 };
 
 const stackLayers = [
   {
-    name: "01 · 推理引擎与高速传输底座",
+    name: "01 · 大模型推理引擎与硬件加速",
     nodes: [
       {
         id: "vllm",
-        label: "vLLM",
-        desc: "大模型高吞吐推理引擎源码级排障与上游核心补丁贡献（分级 KV 卸载状态机、Worker 冷启动架构门控）。"
+        label: "vLLM (★100k)",
+        desc: "上游核心贡献者（PR #79155 已合入主干，#79156 / #79486 在途）：分级 KV 卸载状态机、Worker 冷启动门控与分离式 /v1/responses/render 语法契约。"
+      },
+      {
+        id: "sglang-pd",
+        label: "SGLang / PD 分离",
+        desc: "Prefill-Decode 分离式推理架构排障（PR #64105）：修复 Mooncake 传输超时与 Teardown 期间在途 RNIC DMA 暂存缓冲提前复用与解注册隐患。"
+      },
+      {
+        id: "basalt",
+        label: "Basalt / Blackwell",
+        desc: "面向 Blackwell 架构的高性能推理服务端贡献（PR #5980 25min 合入主干，#5993 在途）：/v1/responses 并行工具回合 O(N) 归并与多副本池空闲卸载。"
       },
       {
         id: "kv-cache",
         label: "KV Cache & Offload",
-        desc: "多级存储 KV 块生命周期管理、并发失效守卫、分离式 KVCache 远端段寻址与显存预算控制。"
-      },
-      {
-        id: "cpp20",
-        label: "C++20",
-        desc: "高性能传输层并发状态机修复、原子版本锚点与 GoogleTest 零抖动并发回归测试。"
-      },
-      {
-        id: "rdma",
-        label: "RDMA / TENT",
-        desc: "Mooncake 高速互连传输引擎远端内存段注册、拓扑版本同步与异步负缓存穿透治理。"
+        desc: "多级存储 KV 块并发认领与失效守卫、分离式 KVCache 远端内存段寻址及消费级显卡临界显存预算控制。"
       },
       {
         id: "cuda",
-        label: "CUDA / WSL2",
-        desc: "RTX 5070 Ti (sm_120) 本地编译调试链、Kernel 预热耗时剖析与显存峰值遥测。"
+        label: "CUDA / sm_120",
+        desc: "RTX 5070 Ti (Blackwell sm_120) + WSL2 本地编译调试链、CUDA Stream 内存生命周期验证与 Kernel 预热剖析。"
       },
       {
         id: "quantization",
-        label: "AWQ / FP8 量化",
-        desc: "消费级 12GB 显存约束下 BF16 / FP8 / INT4-AWQ 权重量化吞吐与强约束 JSON Schema 工具调用稳定性实测。"
+        label: "BF16 / FP8 / AWQ",
+        desc: "12GB 显存约束下权重量化吞吐、临界上下文 OOM 边界与强约束 JSON Schema 工具调用稳定性实测。"
       }
     ]
   },
   {
-    name: "02 · 受控多智能体与编排控制面",
+    name: "02 · AIDC 高速 RDMA 互连与分布式存储",
+    nodes: [
+      {
+        id: "rdma",
+        label: "RDMA / RoCEv2",
+        desc: "跨节点零拷贝远程直接内存访问、RNIC QP 在途 DMA 安全退役钉住（ADR #44186）与高速算力网传输排障。"
+      },
+      {
+        id: "eqds",
+        label: "UCCL / EQDS 拥塞控制",
+        desc: "OSDI'26 800G AIDC 多路径喷洒 GPU 通信库（PR #1297）：接收端驱动 EQDS 拥塞控制在全路径发送队列满时的信用与序号原子回滚。"
+      },
+      {
+        id: "cpp20",
+        label: "C++20 / C++17",
+        desc: "高性能 RDMA 传输层并发状态机、无抖动 GoogleTest 并发压测与双上行交换机禁忌搜索（Tabu Search）求解器修复。"
+      },
+      {
+        id: "mooncake",
+        label: "Mooncake TENT",
+        desc: "分离式 KVCache 传输引擎 TENT（PR #7114）：SegmentManager 远端段描述符 1s 负缓存与全局拓扑版本号同步。"
+      },
+      {
+        id: "3fs-storage",
+        label: "DeepSeek 3FS / BIBD",
+        desc: "DeepSeek 全闪存 RDMA 分布式文件系统（PR #594）：双上行 Leaf 交换机拓扑 BIBD 纠删码（EC）分片放置边界校验。"
+      },
+      {
+        id: "leaf-spine",
+        label: "AIDC Leaf-Spine 拓扑",
+        desc: "大规模智算中心双上行光互连拓扑建模、光模块/线缆确定性 BOM 核算与网络变更集门控。"
+      }
+    ]
+  },
+  {
+    name: "03 · 受控智能体与跨源安全协议",
     nodes: [
       {
         id: "guardrails",
         label: "确定性状态机 / 护栏",
-        desc: "核心工程准则：用 Schema、变更集（ChangeSet）、只读编译器与硬停机契约兜底，拒绝裸模型无边界执行。"
+        desc: "核心工程底色：以 Schema、ChangeSet 预览门控、确定性规则引擎与硬停机契约兜底，拒绝裸模型无边界执行。"
+      },
+      {
+        id: "cross-origin",
+        label: "Cross-Origin 零外泄协议",
+        desc: "OpenCBAM 三独立 HTTPS 域名源协同网络（Agentic-Web PR #377 已合入）：商业底价与密钥外发严格等于 0 B。"
       },
       {
         id: "mcp",
-        label: "MCP 协议网关",
-        desc: "Model Context Protocol 工具桥接、权限写门控（Write-Gate）与企业内部系统安全接入。"
+        label: "MCP / Responses 契约",
+        desc: "Model Context Protocol 写门控网关，以及 OpenAI Responses API 多段工具调用/思维链跨进程语法边界一致性。"
       },
       {
         id: "multi-agent",
-        label: "Multi-Agent 协同",
-        desc: "跨独立信任域（Cross-Origin）零明文外泄协同协议，以及主执行 / 独立复核 / ChatOps 多智能体职责隔离。"
-      },
-      {
-        id: "langgraph",
-        label: "LangGraph",
-        desc: "有状态业务工作流图编排，支持与原生 Agent Kernel 在同一回归集下做可解释性与维护成本对比。"
-      },
-      {
-        id: "rag-ir",
-        label: "结构化 IR / RAG",
-        desc: "自然语言转中间表示（Intermediate Representation）、Schema Linker 与受控知识边界检索。"
-      },
-      {
-        id: "otel",
-        label: "OpenTelemetry / Phoenix",
-        desc: "多智能体执行阶段 Span 追踪、耗时与退出码审计，以及 GitHub Diff 行级 SARIF 证据链绑定。"
+        label: "Multi-Agent 读写隔离",
+        desc: "多编码智能体并发维护下的单写者 CLI 闸门（kb.py）、跨会话热状态总账与职责分离架构。"
       }
     ]
   },
   {
-    name: "03 · 多模态视觉与深度学习",
-    nodes: [
-      {
-        id: "pytorch",
-        label: "PyTorch",
-        desc: "工业多模态回归、目标检测本地复现与强化学习策略网络训练主力框架。"
-      },
-      {
-        id: "vision",
-        label: "Swin / 多模态融合",
-        desc: "可见光断面图像、红外温度场与工业工况参数异构特征融合、置信区间估计与漂移补偿。"
-      },
-      {
-        id: "yolo-onnx",
-        label: "YOLO / ONNX Runtime",
-        desc: "工业机尾断面实时检测、轻量化目标检测复现及 ONNX Runtime 本地推理部署验证。"
-      },
-      {
-        id: "rl-ppo",
-        label: "PPO 强化学习",
-        desc: "基于腾讯开悟框架的 GRUSentry 特征记忆、动作掩码护栏与奖励塑形训练闭环。"
-      }
-    ]
-  },
-  {
-    name: "04 · 后端服务与交互可视化",
+    name: "04 · 全栈工程与工业多模态",
     nodes: [
       {
         id: "python",
         label: "Python / FastAPI",
-        desc: "推理评测脚本、异步智能体服务网关、结构化 CLI 工具链与单写者校验底座。"
-      },
-      {
-        id: "typescript",
-        label: "TypeScript / Node",
-        desc: "MCP Server 桥接服务、状态机规则引擎、Vitest 自动化测试套件与静态构建管线。"
+        desc: "推理引擎服务层与评测工具链、异步智能体网关及自动化回归测试底座。"
       },
       {
         id: "three-react",
         label: "React / Three.js",
-        desc: "数据中心网络拓扑可视化工作台、变更集交互预览与工程状态看板。"
+        desc: "AIDC 数据中心网络拓扑交互工作台与工业级合规台账前端架构。"
       },
       {
-        id: "pixi",
-        label: "PixiJS / WebGL",
-        desc: "规则真值与表现层严格解耦的 2D 交互渲染引擎，以及零纹理低开销 GLSL 光学着色器。"
+        id: "typescript",
+        label: "TypeScript / WebGL",
+        desc: "跨源只读协议桥、静态一致性校验脚本及零纹理低开销 GLSL 暗房光学交互。"
       },
       {
-        id: "sql-compiler",
-        label: "SQL Compiler / SQLite",
-        desc: "制造业问数场景下的受控 SQL 编译、Join 路径校验与结果集真实性门禁。"
+        id: "pytorch",
+        label: "PyTorch",
+        desc: "工业多模态特征融合回归、轻量化目标检测本地复现与强化学习策略训练。"
+      },
+      {
+        id: "vision",
+        label: "Swin / 工业多模态",
+        desc: "钢铁烧结可见光断面、红外温度场与工艺参数异构融合预测及工况漂移补偿。"
       }
     ]
   }
 ];
-
-function fmtDate(d: Date) {
-  return d.toISOString().slice(0, 10).replace(/-/g, ".");
-}
 
 const stackLabelLookup: Record<string, string> = {};
 for (const layer of stackLayers) {
@@ -164,11 +167,12 @@ for (const layer of stackLayers) {
 
 const majorChapters = [
   { tick: 0, id: "threshold", label: "序" },
-  { tick: 7, id: "upstream", label: "01 开源底座" },
-  { tick: 14, id: "systems", label: "02 系统工程" },
-  { tick: 21, id: "stack", label: "03 技术栈拓扑" },
-  { tick: 28, id: "writing", label: "04 实验与文章" },
-  { tick: 35, id: "trajectory", label: "05 履历" }
+  { tick: 6, id: "pulse", label: "01 实时动态" },
+  { tick: 12, id: "upstream", label: "02 开源底座" },
+  { tick: 18, id: "systems", label: "03 系统工程" },
+  { tick: 24, id: "stack", label: "04 技术栈拓扑" },
+  { tick: 30, id: "writing", label: "05 实验与文章" },
+  { tick: 35, id: "trajectory", label: "06 履历" }
 ];
 
 const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
@@ -183,6 +187,10 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
     label: exact ? exact.label : ""
   };
 });
+
+function fmtDate(d: Date) {
+  return d.toISOString().slice(0, 10).replace(/-/g, ".");
+}
 ---
 
 <BaseLayout>
@@ -204,45 +212,128 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
   </aside>
 
   <main class="portal-container">
-    <!-- FRAME 00: ATMOSPHERIC THRESHOLD (No Blunt Resume Bio — Space, Light & Engineering Coordinates) -->
+    <!-- FRAME 00: ATMOSPHERIC THRESHOLD (Synced with 2027.01 Master-Hub Stature) -->
     <section id="threshold" class="threshold-stage" data-chapter="threshold">
       <div class="threshold-horizon">
         <div>
           <h1 class="threshold-domain">
-            大模型推理引擎底层 · 高速互连传输 · 受控多智能体系统
+            大模型推理引擎 · AIDC 高速 RDMA 互连 · 确定性智能体系统
           </h1>
           <p class="threshold-sub">
-            INFERENCE KERNELS · RDMA KVCACHE · DETERMINISTIC AGENT ARCHITECTURE
+            LLM INFERENCE ENGINES · 800G ROCE / RDMA KVCACHE · DETERMINISTIC AGENTS
           </p>
         </div>
 
-        <div class="threshold-telemetry" aria-label="核心工程坐标">
+        <div class="threshold-telemetry" aria-label="实时工程遥测坐标">
+          <a class="telemetry-link" href="#pulse">
+            <span class="telemetry-val">
+              {headlineStats.mergedCount} Merged · {headlineStats.openCount} Open PRs
+            </span>
+            <span class="telemetry-key">vLLM · SGLang · 3FS · Basalt · Mooncake · UCCL</span>
+          </a>
           <a class="telemetry-link" href="#spec-vllm">
-            <span class="telemetry-val">vLLM #79155 Merged</span>
-            <span class="telemetry-key">Tiered KV Offload &amp; Warmup</span>
+            <span class="telemetry-val">vLLM #79155 &amp; Basalt #5980</span>
+            <span class="telemetry-key">★100k &amp; ★11.7k 核心仓主干已合入</span>
           </a>
-          <a class="telemetry-link" href="#spec-mooncake">
-            <span class="telemetry-val">Mooncake #7114</span>
-            <span class="telemetry-key">C++20 RDMA TENT Engine</span>
+          <a class="telemetry-link" href="#spec-sglang-mooncake">
+            <span class="telemetry-val">PD 分离 × 800G RoCE × 3FS</span>
+            <span class="telemetry-key">SGLang #64105 · UCCL #1297 · 3FS #594</span>
           </a>
-          <a class="telemetry-link" href="#spec-neurosan">
-            <span class="telemetry-val">Neuro-SAN #377 Merged</span>
-            <span class="telemetry-key">0 B Cross-Origin Protocol</span>
-          </a>
-          <a class="telemetry-link" href="#stack">
-            <span class="telemetry-val">21 项技术栈拓扑 ↓</span>
-            <span class="telemetry-key">点击节点联动全部实战项目</span>
+          <a class="telemetry-link" href="#pulse">
+            <span class="telemetry-val">主线同步 · {syncedAt.replace(/-/g, ".")} ↓</span>
+            <span class="telemetry-key">实时在途战线与开源台账</span>
           </a>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 01: UPSTREAM OPEN-SOURCE CORE CONTRIBUTIONS -->
-    <section id="upstream" class="portal-section" data-chapter="upstream">
+    <!-- CHAPTER 01: LIVE MASTER-HUB PULSE & UPSTREAM PR LEDGER -->
+    <section id="pulse" class="portal-section" data-chapter="pulse">
       <div class="chapter-head">
         <div class="chapter-title-wrap">
           <span class="chapter-idx">01</span>
-          <h2 class="chapter-title">开源推理与协议底座贡献</h2>
+          <h2 class="chapter-title">实时动态与在途战线</h2>
+        </div>
+        <span class="chapter-action">主线总账同步：{syncedAt}</span>
+      </div>
+
+      <!-- 3 Active Master-Hub Tracks -->
+      <div class="pulse-tracks-grid">
+        {
+          activeTracks.map((trk) => (
+            <a class="grazing-card pulse-track-card" href={trk.anchor} data-grazing>
+              <div>
+                <div class="pulse-track-top">
+                  <span class="pulse-track-tag">{trk.tag}</span>
+                  <span class="pulse-track-status">{trk.status}</span>
+                </div>
+                <h3 class="pulse-track-title">{trk.title}</h3>
+                <p class="pulse-track-desc">{trk.summary}</p>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+
+      <!-- Live 10-PR Upstream Tracking Ledger -->
+      <div class="grazing-card pr-ledger-box" data-grazing data-pr-ledger>
+        <div class="pr-ledger-bar">
+          <span class="pr-ledger-heading">
+            <i class="live-dot" aria-hidden="true"></i>
+            <span>
+              公开上游 PR 实时台账（跨 {headlineStats.reposCovered} 座仓库 · {headlineStats.mergedCount} 单已合入 / {headlineStats.openCount} 单候审）
+            </span>
+          </span>
+
+          <div class="pr-filter-pills" role="group" aria-label="按 PR 状态筛选">
+            <button type="button" class="anatomy-mode-btn active" data-pr-filter="ALL">
+              全部 ({headlineStats.totalPrs})
+            </button>
+            <button type="button" class="anatomy-mode-btn" data-pr-filter="MERGED">
+              已合入 ({headlineStats.mergedCount})
+            </button>
+            <button type="button" class="anatomy-mode-btn" data-pr-filter="OPEN">
+              在途候审 ({headlineStats.openCount})
+            </button>
+          </div>
+        </div>
+
+        <div class="pr-ledger-rows">
+          {
+            prs.map((pr) => (
+              <div class="pr-row" data-pr-state={pr.state}>
+                <span>
+                  <span class={`pr-state${pr.state === "MERGED" ? " merged" : ""}`}>
+                    {pr.state}
+                  </span>
+                </span>
+                <span class="pr-repo-cell" title={`${pr.repo} #${pr.number}`}>
+                  {pr.repo.split("/")[1]} #{pr.number}
+                  <span class="pr-stars">{pr.stars}</span>
+                </span>
+                <span class="pr-summary-cell">
+                  <span class="pr-subsys">[{pr.subsystem}]</span>
+                  {pr.title}
+                </span>
+                <span class="pr-links-cell">
+                  <a href={pr.detailUrl}>解剖</a>
+                  <a href={pr.url} target="_blank" rel="noreferrer">
+                    PR ↗
+                  </a>
+                </span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- CHAPTER 02: DEEP UPSTREAM OPEN-SOURCE AUTOPSIES (2026.12 - 2027.01) -->
+    <section id="upstream" class="portal-section" data-chapter="upstream">
+      <div class="chapter-head">
+        <div class="chapter-title-wrap">
+          <span class="chapter-idx">02</span>
+          <h2 class="chapter-title">核心开源底座缺陷解剖</h2>
         </div>
         <a class="chapter-action" href="https://github.com/yourskenny" target="_blank" rel="noreferrer">
           GitHub (@yourskenny) ↗
@@ -250,54 +341,53 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
       </div>
 
       <div class="upstream-stack">
-        <!-- Upstream 1: vLLM -->
+        <!-- Upstream 1: vLLM (#79155 Merged, #79156, #79486) -->
         <article
           id="spec-vllm"
           class="grazing-card specimen-card"
           data-grazing
           data-specimen
-          data-kind="开源核心仓"
-          data-title="vLLM 分级 KV 卸载并发死锁与冷启动门控修复"
-          data-metric="PR #79155 Merged · Δ -6.77 s"
-          data-stacks="vllm,kv-cache,cuda,python,guardrails"
+          data-kind="推理核心仓"
+          data-title="vLLM 分级 KV 卸载、冷启动门控与分离式渲染契约修复"
+          data-metric="#79155 Merged · #79156 · #79486"
+          data-stacks="vllm,kv-cache,cuda,mcp,python,guardrails"
         >
           <div class="specimen-meta-bar">
             <div class="repo-sig">
-              <span>vllm-project/vllm (★100k+)</span>
+              <span>vllm-project/vllm (★100k)</span>
               <span class="pr-state merged">PR #79155 MERGED (08177c8)</span>
-              <span class="pr-state">PR #79156 OPEN</span>
+              <span class="pr-state">PR #79156 · #79486 OPEN</span>
             </div>
-            <span class="specimen-delta">冷启动 Δ −6.77 s · 221 项单测通过</span>
+            <span class="specimen-delta">78/78 Buildkite 全绿 · 冷启动 Δ −6.77 s</span>
           </div>
 
           <h3 class="specimen-heading">
             <a href="/projects/vllm-kv-offload-and-glm-warmup/">
-              分级 KV Cache 卸载并发失效守卫与 GPUWorker 架构隔离预热
+              分级 KV 卸载并发认领重构、GPUWorker 架构隔离预热与 Scale-Out 语法边界对齐
             </a>
           </h3>
 
           <p class="specimen-summary">
-            定位并修复 <code>TieringOffloadingManager._is_landing</code> 在异步提升（inflight promotion）与块失效（invalidate）并发交错时的 P2P 拉取死锁（已由核心维护者合入主干，Buildkite 78/78 全绿）；同时为 <code>kernel_warmup</code> 补齐 <code>sys.modules</code> 架构驻留门控，消除非 GLM 模型冷启动对 3,375 行 <code>cutlass</code> 模块的无条件重型加载。
+            ① <code>#79155 (Merged)</code>：定位分级卸载状态漂移致 P2P 流式拉取死锁，配合核心维护者 <code>@orozery</code> 根除冗余 <code>ParentManager.is_landing</code> 接口并在 <code>_claim_fetch</code> 直接认领需求块；② <code>#79156</code>：消除非 GLM 模型冷启动无条件加载 3,375 行 <code>cutlass</code> 依赖（实测提速 <code>6.77s</code>）；③ <code>#79486</code>：修复分离式 <code>/v1/responses/render</code> 漏传 <code>reasoning_ended</code> 跨进程语法错位。
           </p>
 
           <details class="anatomy-drawer">
-            <summary>展开交互式死锁状态机与代码演化解剖</summary>
+            <summary>展开交互式状态机与代码演化解剖</summary>
             <div class="anatomy-body">
-              <!-- Part A: Interactive Signal-Pulse Circuit for PR #79155 -->
               <div
                 data-circuit
-                data-bug-status="PR #79155 修复前：_is_landing() 漏检 invalidated 位，P2P 拉取无限转圈等待已作废块"
-                data-fix-status="PR #79155 Merged (08177c8)：双重校验主层驻留态 ∧ ¬invalidated，失效块即时降级重算"
-                data-bug-gate="未校验 invalidated → 误判 True"
-                data-fix-gate="校验 primary ∧ ¬invalidated → False"
+                data-bug-status="PR #79155 修复前：is_landing 状态漂移误判已失效在途块，P2P 流式拉取挂起等待并漏发就绪块"
+                data-fix-status="PR #79155 Merged (08177c8)：移除冗余 is_landing 接口并在 _claim_fetch 直接认领有效块，78/78 CI 全绿"
+                data-bug-gate="is_landing 状态漂移 → 挂起"
+                data-fix-gate="_claim_fetch 直接认领有效块"
               >
                 <div class="anatomy-toolbar">
                   <span class="anatomy-status" data-circuit-status>
-                    PR #79155 Merged (08177c8)：双重校验主层驻留态 ∧ ¬invalidated，失效块即时降级重算
+                    PR #79155 Merged (08177c8)：移除冗余 is_landing 接口并在 _claim_fetch 直接认领有效块，78/78 CI 全绿
                   </span>
                   <div class="anatomy-toggle-group">
-                    <button type="button" class="anatomy-mode-btn" data-mode="bug">修复前：死锁态</button>
-                    <button type="button" class="anatomy-mode-btn active" data-mode="fix">PR #79155：守卫态</button>
+                    <button type="button" class="anatomy-mode-btn" data-mode="bug">修复前：漂移死锁态</button>
+                    <button type="button" class="anatomy-mode-btn active" data-mode="fix">PR #79155：合入态</button>
                   </div>
                 </div>
 
@@ -321,28 +411,27 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
                     </g>
 
                     <path d="M 290 20 L 290 54" stroke="rgba(236,82,78,0.5)" stroke-width="1" stroke-dasharray="2 3" fill="none" />
-                    <text x="290" y="14" text-anchor="middle" fill="#f07571" font-size="10">cpu.invalidate() 并发打标</text>
+                    <text x="290" y="14" text-anchor="middle" fill="#f07571" font-size="10">inflight promotion × invalidate 并发交错</text>
 
                     <rect x="12" y="64" width="83" height="40" fill="#08080d" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-                    <text x="53" y="82" text-anchor="middle" fill="#f0f0f6" font-size="10.5">KV Lookup</text>
-                    <text x="53" y="96" text-anchor="middle" fill="rgba(186,188,200,0.56)" font-size="9">inflight blk</text>
+                    <text x="53" y="82" text-anchor="middle" fill="#f0f0f6" font-size="10.5">KV Offload</text>
+                    <text x="53" y="96" text-anchor="middle" fill="rgba(186,188,200,0.56)" font-size="9">demanded keys</text>
 
                     <rect x="220" y="58" width="140" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
-                    <text x="290" y="80" text-anchor="middle" fill="#ffffff" font-size="11">_is_landing(blk)</text>
-                    <text data-gate-label x="290" y="97" text-anchor="middle" fill="#f4726e" font-size="9">校验 primary ∧ ¬invalidated → False</text>
+                    <text x="290" y="80" text-anchor="middle" fill="#ffffff" font-size="11">_claim_fetch()</text>
+                    <text data-gate-label x="290" y="97" text-anchor="middle" fill="#f4726e" font-size="9">_claim_fetch 直接认领有效块</text>
 
                     <rect data-hang-node x="495" y="62" width="132" height="42" fill="#08080d" stroke="rgba(228,54,50,0.5)" stroke-width="1" opacity="0.26" />
-                    <text x="561" y="80" text-anchor="middle" fill="#f47c78" font-size="10">P2P Stream 阻塞</text>
-                    <text x="561" y="94" text-anchor="middle" fill="rgba(186,188,200,0.5)" font-size="8.8">苦等作废传输至超时</text>
+                    <text x="561" y="80" text-anchor="middle" fill="#f47c78" font-size="10">P2P 拉取挂死</text>
+                    <text x="561" y="94" text-anchor="middle" fill="rgba(186,188,200,0.5)" font-size="8.8">漏发就绪块直至超时</text>
 
                     <rect data-ok-node x="485" y="110" width="142" height="42" fill="#08080d" stroke="#e44642" stroke-width="1" opacity="1" />
-                    <text x="556" y="128" text-anchor="middle" fill="#f0f0f6" font-size="10">即时拒绝 · 降级重算</text>
-                    <text x="556" y="142" text-anchor="middle" fill="rgba(186,188,200,0.58)" font-size="8.8">0 挂起 · 221 单测全绿</text>
+                    <text x="556" y="128" text-anchor="middle" fill="#f0f0f6" font-size="10">原子认领 · 零漂移</text>
+                    <text x="556" y="142" text-anchor="middle" fill="rgba(186,188,200,0.58)" font-size="8.8">Commit 08177c8 · 78/78 CI</text>
                   </svg>
                 </div>
               </div>
 
-              <!-- Part B: Shiki-Style Magic-Move Code Morph + Mechanical Odometer for PR #79156 -->
               <div class="magic-move-box" data-magic-move-vllm>
                 <div class="anatomy-toolbar" style="margin-bottom:8px;">
                   <span data-mm-badge style="color:rgba(228,230,240,0.86);">
@@ -365,7 +454,7 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
 
           <div class="specimen-foot">
             <div class="inline-stack-row">
-              {["vllm", "kv-cache", "cuda", "python"].map((sid) => (
+              {["vllm", "kv-cache", "cuda", "mcp", "python"].map((sid) => (
                 <button type="button" class="stack-chip" data-stack-chip={sid}>
                   {stackLabelLookup[sid]}
                 </button>
@@ -373,100 +462,101 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
             </div>
             <div class="specimen-links">
               <a href="https://github.com/vllm-project/vllm/pull/79155" target="_blank" rel="noreferrer">
-                PR #79155 (Merged) ↗
+                #79155 (Merged) ↗
               </a>
               <a href="https://github.com/vllm-project/vllm/pull/79156" target="_blank" rel="noreferrer">
-                PR #79156 ↗
+                #79156 ↗
+              </a>
+              <a href="https://github.com/vllm-project/vllm/pull/79486" target="_blank" rel="noreferrer">
+                #79486 ↗
               </a>
               <a href="/projects/vllm-kv-offload-and-glm-warmup/">详细记录 →</a>
             </div>
           </div>
         </article>
 
-        <!-- Upstream 2: Mooncake -->
+        <!-- Upstream 2: Basalt (#5980 Merged in 25min, #5993) -->
         <article
-          id="spec-mooncake"
+          id="spec-basalt"
           class="grazing-card specimen-card"
           data-grazing
           data-specimen
-          data-kind="开源核心仓"
-          data-title="Mooncake RDMA 传输引擎远端段负缓存并发穿透修复"
-          data-metric="PR #7114 · 245 项测试全绿"
-          data-stacks="cpp20,rdma,kv-cache,guardrails"
+          data-kind="Blackwell 推理引擎"
+          data-title="Basalt 多段并行工具回合归并与多副本池卸载修复"
+          data-metric="#5980 Merged (25min) · #5993"
+          data-stacks="basalt,mcp,guardrails,python"
         >
           <div class="specimen-meta-bar">
             <div class="repo-sig">
-              <span>kvcache-ai/Mooncake</span>
-              <span class="pr-state">PR #7114 · C++20 TENT</span>
+              <span>jesdga95/basalt (★11.7k)</span>
+              <span class="pr-state merged">PR #5980 MERGED (ef2fb87)</span>
+              <span class="pr-state">PR #5993 OPEN</span>
             </div>
-            <span class="specimen-delta">30 轮并发零抖动 · 245 项回归通过</span>
+            <span class="specimen-delta">提交至合入 25 分钟 · 拷贝量 132M → 66K</span>
           </div>
 
           <h3 class="specimen-heading">
-            <a href="/projects/mooncake-tent-rdma-negative-cache/">
-              分离式 KVCache 高速互连引擎 TENT 远端内存段负缓存版本同步
+            <a href="/projects/basalt-blackwell-responses-and-pool/">
+              /v1/responses 多段并行工具调用保序归并与多卡副本池空闲卸载内存回收
             </a>
           </h3>
 
           <p class="specimen-summary">
-            针对 <code>SegmentManager</code> 为避免 RDMA Worker 阻塞而引入的 <code>1s</code> 异步负缓存窗口（<code>RemoteFetchState::hold_until</code>），修复其未绑定全局拓扑版本号 <code>version_</code> 且未在 <code>publishRemote / invalidateRemote</code> 时失效的缺陷，消除对端刚上线发布内存段即被误判终态 <code>FAILED</code> 的竞态。
+            修复 <code>/v1/responses</code> 在流式交替输出思维链、过渡文本与多个并行工具调用时错误拆分两条 <code>assistant</code> 消息，导致全模型工具返回值倒序（<code>[OUT_B, OUT_A]</code>）及 <code>Gemma 4</code> 静默丢弃工具输出的问题；配合 <code>@giveen</code> 评审以单次 <code>O(N)</code> 闭合归并替代增量拼接（<code>3,929</code> 项单测全绿闪电合入），并提交 <code>#5993</code> 修复多卡副本池 <code>--idle-unload</code> 残留占用与主机内存泄漏。
           </p>
 
           <details class="anatomy-drawer">
-            <summary>展开 RDMA 负缓存并发竞态脉冲图</summary>
+            <summary>展开并行工具回合保序状态机</summary>
             <div class="anatomy-body">
               <div
                 data-circuit
-                data-bug-status="修复前：对端刚注册段递增 version_，本地重查仍命中未过期的 1s 旧负缓存误判终态 FAILED"
-                data-fix-status="PR #7114：RemoteFetchState 绑定拓扑 version_ 并在 publish/invalidate 时立即驱逐旧锁"
-                data-bug-gate="hold_until 未过期 → 误拒"
-                data-fix-gate="version_ 变更 → 立即放行拉取"
+                data-bug-status="修复前：中间文本将 [call_1, call_2] 拆成两条消息，导致下一轮工具结果反转为 [OUT_B, OUT_A]"
+                data-fix-status="PR #5980 Merged (ef2fb87)：open_turn 持续聚合直至非助手边界闭合，单次 O(N) join 拷贝降至 66K"
+                data-bug-gate="误拆 2 条 assistant 消息"
+                data-fix-gate="open_turn 保序聚合 + O(N) join"
               >
                 <div class="anatomy-toolbar">
                   <span class="anatomy-status" data-circuit-status>
-                    PR #7114：RemoteFetchState 绑定拓扑 version_ 并在 publish/invalidate 时立即驱逐旧锁
+                    PR #5980 Merged (ef2fb87)：open_turn 持续聚合直至非助手边界闭合，单次 O(N) join 拷贝降至 66K
                   </span>
                   <div class="anatomy-toggle-group">
-                    <button type="button" class="anatomy-mode-btn" data-mode="bug">修复前：1s 负缓存误杀</button>
-                    <button type="button" class="anatomy-mode-btn active" data-mode="fix">PR #7114：版本同步态</button>
+                    <button type="button" class="anatomy-mode-btn" data-mode="bug">修复前：结果倒序</button>
+                    <button type="button" class="anatomy-mode-btn active" data-mode="fix">PR #5980：合入态</button>
                   </div>
                 </div>
 
                 <div class="circuit-scroll">
-                  <svg viewBox="0 0 640 164" class="circuit-svg">
-                    <path d="M 105 82 L 222 82" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
-                    <path class="wire-pulse" d="M 105 82 L 222 82" stroke="rgba(230,62,58,0.75)" stroke-width="1.3" fill="none" />
+                  <svg viewBox="0 0 640 162" class="circuit-svg">
+                    <path d="M 118 82 L 222 82" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
+                    <path class="wire-pulse" d="M 118 82 L 222 82" stroke="rgba(230,62,58,0.75)" stroke-width="1.3" fill="none" />
 
                     <g data-branch="bug" style="display:none;">
-                      <path class="wire-pulse" d="M 368 82 L 488 82" stroke="#ef3c38" stroke-width="1.3" fill="none" />
+                      <path class="wire-pulse" d="M 374 82 L 486 82" stroke="#ef3c38" stroke-width="1.3" fill="none" />
                     </g>
 
                     <g data-branch="fix">
-                      <path d="M 368 82 C 415 82, 425 128, 488 128" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="none" />
-                      <path class="wire-pulse" d="M 368 82 C 415 82, 425 128, 488 128" stroke="#e84a46" stroke-width="1.3" fill="none" />
+                      <path d="M 374 82 C 418 82, 426 126, 486 126" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="none" />
+                      <path class="wire-pulse" d="M 374 82 C 418 82, 426 126, 486 126" stroke="#e84a46" stroke-width="1.3" fill="none" />
                       <circle r="3.6" fill="#ff827e">
-                        <animateMotion dur="1.4s" repeatCount="indefinite" path="M 105 82 L 295 82 L 368 82 C 415 82, 425 128, 488 128" />
+                        <animateMotion dur="1.4s" repeatCount="indefinite" path="M 118 82 L 298 82 L 374 82 C 418 82, 426 126, 486 126" />
                       </circle>
                     </g>
 
-                    <path d="M 295 20 L 295 54" stroke="rgba(236,82,78,0.5)" stroke-width="1" stroke-dasharray="2 3" fill="none" />
-                    <text x="295" y="14" text-anchor="middle" fill="#f07571" font-size="10">publishRemote() 拓扑 version_++</text>
+                    <rect x="10" y="60" width="108" height="44" fill="#08080d" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <text x="64" y="79" text-anchor="middle" fill="#f0f0f6" font-size="10">[c1, msg, c2]</text>
+                    <text x="64" y="94" text-anchor="middle" fill="rgba(186,188,200,0.56)" font-size="8.8">多段流式工具回合</text>
 
-                    <rect x="12" y="62" width="93" height="40" fill="#08080d" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-                    <text x="58" y="80" text-anchor="middle" fill="#f0f0f6" font-size="10.5">RDMA Worker</text>
-                    <text x="58" y="94" text-anchor="middle" fill="rgba(186,188,200,0.56)" font-size="9">RefreshCache</text>
+                    <rect x="222" y="56" width="152" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
+                    <text x="298" y="78" text-anchor="middle" fill="#ffffff" font-size="10.6">input_messages()</text>
+                    <text data-gate-label x="298" y="95" text-anchor="middle" fill="#f4726e" font-size="8.8">open_turn 保序聚合 + O(N) join</text>
 
-                    <rect x="222" y="56" width="146" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
-                    <text x="295" y="78" text-anchor="middle" fill="#ffffff" font-size="10.8">RemoteFetchState</text>
-                    <text data-gate-label x="295" y="95" text-anchor="middle" fill="#f4726e" font-size="9">version_ 变更 → 立即放行拉取</text>
+                    <rect data-hang-node x="486" y="58" width="142" height="42" fill="#08080d" stroke="rgba(228,54,50,0.5)" stroke-width="1" opacity="0.26" />
+                    <text x="557" y="76" text-anchor="middle" fill="#f47c78" font-size="10">[OUT_B, OUT_A] 错配</text>
+                    <text x="557" y="90" text-anchor="middle" fill="rgba(186,188,200,0.5)" font-size="8.6">Gemma 4 丢失工具输出</text>
 
-                    <rect data-hang-node x="488" y="60" width="138" height="42" fill="#08080d" stroke="rgba(228,54,50,0.5)" stroke-width="1" opacity="0.26" />
-                    <text x="557" y="78" text-anchor="middle" fill="#f47c78" font-size="10">误判终态 FAILED</text>
-                    <text x="557" y="92" text-anchor="middle" fill="rgba(186,188,200,0.5)" font-size="8.8">健康 RDMA 传输被丢弃</text>
-
-                    <rect data-ok-node x="488" y="108" width="138" height="42" fill="#08080d" stroke="#e44642" stroke-width="1" opacity="1" />
-                    <text x="557" y="126" text-anchor="middle" fill="#f0f0f6" font-size="10">发起远端段 RPC 拉取</text>
-                    <text x="557" y="140" text-anchor="middle" fill="rgba(186,188,200,0.58)" font-size="8.8">30 轮压测 0 抖动 · 245 PASS</text>
+                    <rect data-ok-node x="486" y="106" width="142" height="42" fill="#08080d" stroke="#e44642" stroke-width="1" opacity="1" />
+                    <text x="557" y="124" text-anchor="middle" fill="#f0f0f6" font-size="10">[OUT_A, OUT_B] 严格对齐</text>
+                    <text x="557" y="138" text-anchor="middle" fill="rgba(186,188,200,0.58)" font-size="8.6">3,929 单测通过 · 25min 合入</text>
                   </svg>
                 </div>
               </div>
@@ -475,132 +565,296 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
 
           <div class="specimen-foot">
             <div class="inline-stack-row">
-              {["cpp20", "rdma", "kv-cache", "guardrails"].map((sid) => (
+              {["basalt", "mcp", "guardrails", "python"].map((sid) => (
                 <button type="button" class="stack-chip" data-stack-chip={sid}>
                   {stackLabelLookup[sid]}
                 </button>
               ))}
             </div>
             <div class="specimen-links">
-              <a href="https://github.com/kvcache-ai/Mooncake/pull/7114" target="_blank" rel="noreferrer">
-                PR #7114 ↗
+              <a href="https://github.com/jesdga95/basalt/pull/5980" target="_blank" rel="noreferrer">
+                #5980 (Merged) ↗
               </a>
-              <a href="/projects/mooncake-tent-rdma-negative-cache/">详细记录 →</a>
+              <a href="https://github.com/jesdga95/basalt/pull/5993" target="_blank" rel="noreferrer">
+                #5993 ↗
+              </a>
+              <a href="/projects/basalt-blackwell-responses-and-pool/">详细记录 →</a>
             </div>
           </div>
         </article>
 
-        <!-- Upstream 3: Neuro-SAN / OpenCBAM -->
+        <!-- Upstream 3: SGLang (★40k) × Mooncake (★7.4k) Disaggregated KVCache over RDMA -->
         <article
-          id="spec-neurosan"
+          id="spec-sglang-mooncake"
           class="grazing-card specimen-card"
           data-grazing
           data-specimen
-          data-kind="开源协议合入"
-          data-title="OpenCBAM 跨源零信任多智能体协同协议"
-          data-metric="PR #377 Merged · 0 B Egress"
-          data-stacks="multi-agent,guardrails,python"
+          data-kind="PD 分离 × RDMA"
+          data-title="SGLang × Mooncake 分离式推理 RDMA 在途 DMA 钉住与负缓存同步"
+          data-metric="SGLang #64105 · Mooncake #7114"
+          data-stacks="sglang-pd,mooncake,rdma,cpp20,kv-cache,cuda"
         >
           <div class="specimen-meta-bar">
             <div class="repo-sig">
-              <span>cognizant-ai-lab/neuro-san-studio</span>
-              <span class="pr-state merged">PR #377 MERGED</span>
+              <span>sgl-project/sglang (★40k) × kvcache-ai/Mooncake (★7.4k)</span>
+              <span class="pr-state">SGLang #64105</span>
+              <span class="pr-state">Mooncake #7114</span>
             </div>
-            <span class="specimen-delta">三独立源隔离 · 敏感外发字节 0 B</span>
+            <span class="specimen-delta">RNIC DMA 安全退役钉住 · C++20 TENT 245 测试通过</span>
           </div>
 
           <h3 class="specimen-heading">
-            <a href="/projects/opencbam-multi-origin-protocol/">
-              跨信任域多智能体只读契约桥与零明文外泄碳核算网络
+            <a href="/projects/sglang-mooncake-pd-disaggregation/">
+              PD 分离推理在途 RNIC DMA 暂存缓冲退役钉住与 C++20 TENT 远端段负缓存同步
             </a>
           </h3>
 
           <p class="specimen-summary">
-            将多方供应链智能体物理拆分部署于三个独立域名源（采购端 / 排放因子审计端 / 合规签发端），凭据与原始 BOM 单价全程锁死在本地源上下文，跨源仅通过强 Schema 消息桥传递脱敏聚合摘要；核心服务网络已合入 Cognizant 官方仓库主干。
+            打通上层分离式推理调度与底层 RDMA 传输引擎：① <code>SGLang #64105</code> 修复 <code>DraftHeadPacker</code> 在 Mooncake 传输超时（<code>T_err ~5s</code> RNIC 仍在 DMA 读）及 <code>teardown()</code> 时提前复用/解注册暂存缓冲引发的数据撕裂；② <code>Mooncake #7114</code> 为 C++20 <code>TENT SegmentManager</code> <code>1s</code> 负缓存绑定全局拓扑 <code>version_</code>，消除对端刚上线即被误判终态 <code>FAILED</code> 的竞态。
           </p>
 
           <details class="anatomy-drawer">
-            <summary>展开跨源零外泄信号拓扑</summary>
+            <summary>展开 RDMA 负缓存与在途 DMA 保护脉冲图</summary>
             <div class="anatomy-body">
-              <div class="circuit-scroll">
-                <svg viewBox="0 0 640 104" class="circuit-svg">
-                  <path d="M 176 52 L 244 52" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
-                  <path class="wire-pulse" d="M 176 52 L 244 52" stroke="#e84a46" stroke-width="1.3" fill="none" />
-                  <path d="M 404 52 L 470 52" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
-                  <path class="wire-pulse" d="M 404 52 L 470 52" stroke="#e84a46" stroke-width="1.3" fill="none" />
-                  <circle r="3.4" fill="#ff827e">
-                    <animateMotion dur="2.1s" repeatCount="indefinite" path="M 176 52 L 470 52" />
-                  </circle>
+              <div
+                data-circuit
+                data-bug-status="修复前：对端注册段递增 version_ 或传输超时后，旧负缓存误杀健康请求 / 在途 DMA 缓冲被提前覆写"
+                data-fix-status="PR #64105 & #7114：超时缓冲移入 _PINNED_BUFFERS 隔离 RNIC 读窗口，拓扑变更即时驱逐旧负缓存"
+                data-bug-gate="hold_until 未清 / 缓冲直接回池"
+                data-fix-gate="version_ 驱逐 + _PINNED_BUFFERS"
+              >
+                <div class="anatomy-toolbar">
+                  <span class="anatomy-status" data-circuit-status>
+                    PR #64105 &amp; #7114：超时缓冲移入 _PINNED_BUFFERS 隔离 RNIC 读窗口，拓扑变更即时驱逐旧负缓存
+                  </span>
+                  <div class="anatomy-toggle-group">
+                    <button type="button" class="anatomy-mode-btn" data-mode="bug">修复前：DMA 撕裂 / 误杀</button>
+                    <button type="button" class="anatomy-mode-btn active" data-mode="fix">补丁守卫态</button>
+                  </div>
+                </div>
 
-                  <rect x="12" y="26" width="164" height="52" fill="#08080d" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
-                  <text x="94" y="48" text-anchor="middle" fill="#f0f0f6" font-size="10.5">Origin A · 供应商端</text>
-                  <text x="94" y="64" text-anchor="middle" fill="rgba(186,188,200,0.55)" font-size="9">原始单价驻留本地 (0 B 外发)</text>
+                <div class="circuit-scroll">
+                  <svg viewBox="0 0 640 164" class="circuit-svg">
+                    <path d="M 105 82 L 220 82" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
+                    <path class="wire-pulse" d="M 105 82 L 220 82" stroke="rgba(230,62,58,0.75)" stroke-width="1.3" fill="none" />
 
-                  <rect x="244" y="26" width="160" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
-                  <text x="324" y="48" text-anchor="middle" fill="#ffffff" font-size="10.5">Origin B · 因子审计端</text>
-                  <text x="324" y="64" text-anchor="middle" fill="#f4726e" font-size="9">仅接收强 Schema 脱敏摘要</text>
+                    <g data-branch="bug" style="display:none;">
+                      <path class="wire-pulse" d="M 372 82 L 488 82" stroke="#ef3c38" stroke-width="1.3" fill="none" />
+                    </g>
 
-                  <rect x="470" y="26" width="158" height="52" fill="#08080d" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
-                  <text x="549" y="48" text-anchor="middle" fill="#f0f0f6" font-size="10.5">Origin C · 申报签发端</text>
-                  <text x="549" y="64" text-anchor="middle" fill="rgba(186,188,200,0.55)" font-size="9">抓包审计 3/3 PASS</text>
-                </svg>
+                    <g data-branch="fix">
+                      <path d="M 372 82 C 416 82, 426 128, 488 128" stroke="rgba(255,255,255,0.18)" stroke-width="1.2" fill="none" />
+                      <path class="wire-pulse" d="M 372 82 C 416 82, 426 128, 488 128" stroke="#e84a46" stroke-width="1.3" fill="none" />
+                      <circle r="3.6" fill="#ff827e">
+                        <animateMotion dur="1.4s" repeatCount="indefinite" path="M 105 82 L 296 82 L 372 82 C 416 82, 426 128, 488 128" />
+                      </circle>
+                    </g>
+
+                    <rect x="12" y="62" width="93" height="40" fill="#08080d" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+                    <text x="58" y="80" text-anchor="middle" fill="#f0f0f6" font-size="10">PD RDMA Send</text>
+                    <text x="58" y="94" text-anchor="middle" fill="rgba(186,188,200,0.56)" font-size="8.8">RNIC QP / TENT</text>
+
+                    <rect x="220" y="56" width="152" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
+                    <text x="296" y="78" text-anchor="middle" fill="#ffffff" font-size="10.5">DMA &amp; Fetch Gate</text>
+                    <text data-gate-label x="296" y="95" text-anchor="middle" fill="#f4726e" font-size="8.8">version_ 驱逐 + _PINNED_BUFFERS</text>
+
+                    <rect data-hang-node x="488" y="60" width="138" height="42" fill="#08080d" stroke="rgba(228,54,50,0.5)" stroke-width="1" opacity="0.26" />
+                    <text x="557" y="78" text-anchor="middle" fill="#f47c78" font-size="10">DMA 覆写 / 误判 FAILED</text>
+                    <text x="557" y="92" text-anchor="middle" fill="rgba(186,188,200,0.5)" font-size="8.6">RNIC 在途读冲突与丢包</text>
+
+                    <rect data-ok-node x="488" y="108" width="138" height="42" fill="#08080d" stroke="#e44642" stroke-width="1" opacity="1" />
+                    <text x="557" y="126" text-anchor="middle" fill="#f0f0f6" font-size="10">安全钉住 + 替补缓冲</text>
+                    <text x="557" y="140" text-anchor="middle" fill="rgba(186,188,200,0.58)" font-size="8.6">SM120 + 269 项单测全绿</text>
+                  </svg>
+                </div>
               </div>
             </div>
           </details>
 
           <div class="specimen-foot">
             <div class="inline-stack-row">
-              {["multi-agent", "guardrails", "python"].map((sid) => (
+              {["sglang-pd", "mooncake", "rdma", "cpp20", "kv-cache"].map((sid) => (
                 <button type="button" class="stack-chip" data-stack-chip={sid}>
                   {stackLabelLookup[sid]}
                 </button>
               ))}
             </div>
             <div class="specimen-links">
-              <a
-                href="https://github.com/cognizant-ai-lab/neuro-san-studio/pull/377"
-                target="_blank"
-                rel="noreferrer"
-              >
-                PR #377 (Merged) ↗
+              <a href="https://github.com/sgl-project/sglang/pull/64105" target="_blank" rel="noreferrer">
+                SGLang #64105 ↗
               </a>
-              <a href="/projects/opencbam-multi-origin-protocol/">详细记录 →</a>
+              <a href="https://github.com/kvcache-ai/Mooncake/pull/7114" target="_blank" rel="noreferrer">
+                Mooncake #7114 ↗
+              </a>
+              <a href="/projects/sglang-mooncake-pd-disaggregation/">SGLang 记录 →</a>
+              <a href="/projects/mooncake-tent-rdma-negative-cache/">Mooncake 记录 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- Upstream 4: AIDC Network & Storage — UCCL (OSDI'26) × DeepSeek 3FS (★13.1k) -->
+        <article
+          id="spec-aidc-oss"
+          class="grazing-card specimen-card"
+          data-grazing
+          data-specimen
+          data-kind="AIDC 算力网与存储"
+          data-title="UCCL 800G RoCE 满队列原子回滚与 DeepSeek 3FS 双上行拓扑放置校验"
+          data-metric="UCCL #1297 · DeepSeek 3FS #594"
+          data-stacks="eqds,3fs-storage,rdma,cpp20,leaf-spine,guardrails"
+        >
+          <div class="specimen-meta-bar">
+            <div class="repo-sig">
+              <span>uccl-project/uccl (OSDI'26) × deepseek-ai/3FS (★13.1k)</span>
+              <span class="pr-state">UCCL #1297</span>
+              <span class="pr-state">3FS #594</span>
+            </div>
+            <span class="specimen-delta">800G EQDS 多路径喷洒 · 双上行 Leaf-Spine 存储放置</span>
+          </div>
+
+          <h3 class="specimen-heading">
+            <a href="/projects/aidc-uccl-3fs-rdma-storage/">
+              800G RoCE 接收端驱动拥塞控制满队列回滚与双上行交换机 BIBD 纠删码放置校验
+            </a>
+          </h3>
+
+          <p class="specimen-summary">
+            直击智算中心高速光互连与全闪存存储底座：① <code>UCCL #1297</code> 为 UC Berkeley SkyLab 多路径喷洒通信库补齐 <code>receiverCC_tx_message</code>（EQDS）在全路径 QP 发送队列满（<code>ENOMEM</code>）时的信用、序号与 <code>wr_ex</code> 原子回滚，消除 <code>SIGABRT</code> 崩溃；② <code>DeepSeek 3FS #594</code> 修复双上行 Leaf 交换机 BIBD/Tabu 数据放置器单机重复 EC 分片漏检、空拓扑误通过与大规模子组可视化崩溃。
+          </p>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["eqds", "3fs-storage", "rdma", "cpp20", "leaf-spine"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://github.com/uccl-project/uccl/pull/1297" target="_blank" rel="noreferrer">
+                UCCL #1297 ↗
+              </a>
+              <a href="https://github.com/deepseek-ai/3FS/pull/594" target="_blank" rel="noreferrer">
+                DeepSeek 3FS #594 ↗
+              </a>
+              <a href="/projects/aidc-uccl-3fs-rdma-storage/">详细记录 →</a>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- CHAPTER 02: SYSTEMS ENGINEERING, INDUSTRIAL AI & INTERACTIVE DEMOS -->
+    <!-- CHAPTER 03: REPRESENTATIVE PRODUCTION SYSTEMS (2026.07 - 2027.01 Focus; Early-2026 Retired to Archive) -->
     <section id="systems" class="portal-section" data-chapter="systems">
       <div class="chapter-head">
         <div class="chapter-title-wrap">
-          <span class="chapter-idx">02</span>
-          <h2 class="chapter-title">系统工程、工业多模态与可交互架构</h2>
+          <span class="chapter-idx">03</span>
+          <h2 class="chapter-title">代表系统工程与跨源生产网络</h2>
         </div>
-        <a class="chapter-action" href="/projects/">全部项目索引 →</a>
+        <a class="chapter-action" href="/projects/">项目索引 →</a>
       </div>
 
       <div class="systems-grid">
-        <!-- Flagship Span-Full: AIDC Deterministic Network Planning Agent -->
+        <!-- System 1 (Span-Full): OpenCBAM 3-Origin Live Production Network -->
+        <article
+          id="spec-opencbam"
+          class="grazing-card system-card span-full"
+          data-grazing
+          data-specimen
+          data-kind="跨源生产网络"
+          data-title="OpenCBAM 跨信任域零外泄多智能体碳边境合规网络"
+          data-metric="3 座独立 HTTPS 生产站 · PR #377 Merged"
+          data-stacks="cross-origin,guardrails,multi-agent,typescript"
+        >
+          <div>
+            <div class="system-top-meta">
+              <span>Open Agentic Web Challenge (达沃斯 WEF 2027 赛道 · 已封盘待开奖)</span>
+              <span class="system-highlight-tag">agentic-web PR #377 MERGED · 0 B 外泄</span>
+            </div>
+            <h3 class="specimen-heading">
+              <a href="/projects/opencbam-multi-origin-protocol/">
+                OpenCBAM · 跨三独立域名源的零商业机密外泄多智能体协同网络
+              </a>
+            </h3>
+            <p class="specimen-summary">
+              物理部署于三座独立 HTTPS 域名源（出口商台账工作台 <code>OpenCBAM Studio</code>、北欧低碳冶金上游节点 <code>FjordMetal Mill AS</code>、公共法规算税节点 <code>CBAM Rules Reference</code>）。单位采购底价、工艺配比与 API 凭据 100% 驻留本地源上下文（实测 733 次跨源抓包敏感字节外发严格为 <code>0 B</code>），通过云端 GitHub Actions 官方 <code>3 × check_site.mjs PASS</code> 并正式合入 Cognizant 官方名录。
+            </p>
+
+            <details class="anatomy-drawer">
+              <summary>展开三独立源零外泄信号拓扑</summary>
+              <div class="anatomy-body">
+                <div class="circuit-scroll">
+                  <svg viewBox="0 0 640 104" class="circuit-svg">
+                    <path d="M 176 52 L 244 52" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
+                    <path class="wire-pulse" d="M 176 52 L 244 52" stroke="#e84a46" stroke-width="1.3" fill="none" />
+                    <path d="M 404 52 L 470 52" stroke="rgba(255,255,255,0.16)" stroke-width="1.2" fill="none" />
+                    <path class="wire-pulse" d="M 404 52 L 470 52" stroke="#e84a46" stroke-width="1.3" fill="none" />
+                    <circle r="3.4" fill="#ff827e">
+                      <animateMotion dur="2.1s" repeatCount="indefinite" path="M 176 52 L 470 52" />
+                    </circle>
+
+                    <rect x="12" y="26" width="164" height="52" fill="#08080d" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+                    <text x="94" y="48" text-anchor="middle" fill="#f0f0f6" font-size="10.2">OpenCBAM Studio</text>
+                    <text x="94" y="64" text-anchor="middle" fill="rgba(186,188,200,0.55)" font-size="8.8">底价与配方本地隔离 (0 B 外发)</text>
+
+                    <rect x="244" y="26" width="160" height="52" fill="#0c0709" stroke="#e43834" stroke-width="1.2" />
+                    <text x="324" y="48" text-anchor="middle" fill="#ffffff" font-size="10.2">FjordMetal Mill AS</text>
+                    <text x="324" y="64" text-anchor="middle" fill="#f4726e" font-size="8.8">只读批次碳强证书授权</text>
+
+                    <rect x="470" y="26" width="158" height="52" fill="#08080d" stroke="rgba(255,255,255,0.2)" stroke-width="1" />
+                    <text x="549" y="48" text-anchor="middle" fill="#f0f0f6" font-size="10.2">CBAM Rules Reference</text>
+                    <text x="549" y="64" text-anchor="middle" fill="rgba(186,188,200,0.55)" font-size="8.8">确定性算税 + SHA-256 通行证</text>
+                  </svg>
+                </div>
+              </div>
+            </details>
+          </div>
+
+          <div class="specimen-foot">
+            <div class="inline-stack-row">
+              {["cross-origin", "guardrails", "multi-agent", "typescript"].map((sid) => (
+                <button type="button" class="stack-chip" data-stack-chip={sid}>
+                  {stackLabelLookup[sid]}
+                </button>
+              ))}
+            </div>
+            <div class="specimen-links">
+              <a href="https://opencbam-studio.vercel.app/" target="_blank" rel="noreferrer">
+                主站 Studio ↗
+              </a>
+              <a href="https://fjordmetal-mill.vercel.app/" target="_blank" rel="noreferrer">
+                上游节点 ↗
+              </a>
+              <a href="https://cbam-rules-oracle.vercel.app/" target="_blank" rel="noreferrer">
+                法规节点 ↗
+              </a>
+              <a href="https://github.com/cognizant-ai-labs/agentic-web/pull/377" target="_blank" rel="noreferrer">
+                PR #377 ↗
+              </a>
+              <a href="/projects/opencbam-multi-origin-protocol/">档案 →</a>
+            </div>
+          </div>
+        </article>
+
+        <!-- System 2: AIDC Deterministic Network Planning Agent (Current Internship Core) -->
         <article
           id="spec-aidc"
-          class="grazing-card system-card span-full"
+          class="grazing-card system-card"
           data-grazing
           data-specimen
           data-kind="企业研发实习"
           data-title="AIDC 智算中心网络确定性规划设计智能体"
           data-metric="MCP · ChangeSet · Golden Hash"
-          data-stacks="mcp,guardrails,three-react,python"
+          data-stacks="leaf-spine,mcp,guardrails,three-react,python"
         >
           <div>
             <div class="system-top-meta">
-              <span>企业级复杂工程规划系统 · 研究型实习研发</span>
-              <span class="system-highlight-tag">确定性底座 + 大模型外壳</span>
+              <span>2026.07 – 至今 · 长飞光纤研发实习主线</span>
+              <span class="system-highlight-tag">确定性底座 + 模型外壳</span>
             </div>
-            <h3 class="specimen-heading">AIDC 数据中心网络（DCN）确定性规划与变更集工作台</h3>
+            <h3 class="specimen-heading">AIDC 数据中心网络（DCN）确定性规划工作台</h3>
             <p class="specimen-summary">
-              面向大规模智算网络拓扑与物料清单（BOM）设计：大模型仅承担自然语言意图解析与候选变更集（<code>ChangeSet</code>）提议，底层拓扑合法性、光模块/线缆配比由确定性规则引擎严格核算；配套 <code>FastAPI + React + Three.js</code> 可视化预览确认门控与 <code>Golden Hash</code> 自动化回归验收。
+              面向大规模 Leaf-Spine 智算网络拓扑与光互连物料清单（BOM）规划：大模型仅承担意图解析与候选变更集（<code>ChangeSet</code>）提议，底层光模块/线缆配比由确定性规则引擎严格核算，配套 <code>FastAPI + React + Three.js</code> 拓扑预览门控与 <code>Golden Hash</code> 验收。
             </p>
             <details class="anatomy-drawer">
               <summary>展开受控执行状态链路</summary>
@@ -640,45 +894,45 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
 
           <div class="specimen-foot">
             <div class="inline-stack-row">
-              {["mcp", "guardrails", "three-react", "python"].map((sid) => (
+              {["leaf-spine", "mcp", "guardrails", "three-react"].map((sid) => (
                 <button type="button" class="stack-chip" data-stack-chip={sid}>
                   {stackLabelLookup[sid]}
                 </button>
               ))}
             </div>
             <div class="specimen-links">
-              <a href="#trajectory">实习履历背景 ↓</a>
+              <a href="#trajectory">实习履历 ↓</a>
             </div>
           </div>
         </article>
 
-        <!-- System 2: Industrial FeO Multimodal Vision -->
+        <!-- System 3: Industrial FeO Multimodal Vision -->
         <article
           id="spec-feo"
           class="grazing-card system-card"
           data-grazing
           data-specimen
-          data-kind="工业算法实习"
+          data-kind="工业多模态实习"
           data-title="烧结矿 FeO 含量工业多模态视觉预测系统"
           data-metric="Swin + VIS/IR · 省二等奖"
-          data-stacks="pytorch,vision,yolo-onnx,python"
+          data-stacks="pytorch,vision,python"
         >
           <div>
             <div class="system-top-meta">
-              <span>钢铁冶金生产控制 · 实习落地</span>
+              <span>河钢数字信达算法实习 · 工业生产控制</span>
               <span class="system-highlight-tag">省级二等奖</span>
             </div>
             <h3 class="specimen-heading">
               <a href="/projects/industrial-feo-prediction/">烧结矿 FeO 含量工业多模态预测系统</a>
             </h3>
             <p class="specimen-summary">
-              融合烧结机尾可见光断面图像（YOLO 检测）、红外温度场与实时工况参数，基于 <code>Swin Transformer</code> 与跨模态注意力进行 FeO 含量回归、不确定性置信区间估计及在线工况漂移补偿。
+              融合钢铁烧结机尾可见光断面纹理、红外温度场与实时工况参数，基于 <code>Swin Transformer</code> 与跨模态注意力实现 FeO 含量回归、不确定性置信区间估计与工况漂移补偿。
             </p>
           </div>
 
           <div class="specimen-foot">
             <div class="inline-stack-row">
-              {["pytorch", "vision", "yolo-onnx"].map((sid) => (
+              {["pytorch", "vision", "python"].map((sid) => (
                 <button type="button" class="stack-chip" data-stack-chip={sid}>
                   {stackLabelLookup[sid]}
                 </button>
@@ -689,216 +943,22 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
             </div>
           </div>
         </article>
+      </div>
 
-        <!-- System 3: LCFC Controlled NL2SQL -->
-        <article
-          id="spec-nl2sql"
-          class="grazing-card system-card"
-          data-grazing
-          data-specimen
-          data-kind="受控问数架构"
-          data-title="LCFC 制造业受控 NL2SQL 智能问数系统"
-          data-metric="Structured IR · SQL Guardrails"
-          data-stacks="rag-ir,guardrails,sql-compiler,python"
-        >
-          <div>
-            <div class="system-top-meta">
-              <span>制造业异构数据问答</span>
-              <span>IR + Compiler Gate</span>
-            </div>
-            <h3 class="specimen-heading">
-              <a href="/projects/lcfc-nl2sql-intelligent-query/">LCFC 受控 NL2SQL 智能问数系统</a>
-            </h3>
-            <p class="specimen-summary">
-              摒弃裸模型直写 SQL 的脆弱路径：自然语言先映射为受约束中间表示（IR），经 <code>Schema Linker</code>、Join 路径护栏与受控 SQL 编译器执行，并由结果契约与扰动基准集闭环校验。
-            </p>
-          </div>
-
-          <div class="specimen-foot">
-            <div class="inline-stack-row">
-              {["rag-ir", "guardrails", "sql-compiler"].map((sid) => (
-                <button type="button" class="stack-chip" data-stack-chip={sid}>
-                  {stackLabelLookup[sid]}
-                </button>
-              ))}
-            </div>
-            <div class="specimen-links">
-              <a href="https://github.com/yourskenny/lcfc-nl2sql" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
-              <a href="/projects/lcfc-nl2sql-intelligent-query/">详情 →</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- System 4: Marketing Agent Workbench + Live Architecture Demo -->
-        <article
-          id="spec-marketing"
-          class="grazing-card system-card"
-          data-grazing
-          data-specimen
-          data-kind="双运行时对比"
-          data-title="商贸大模型营销智能体与双编排运行时基准"
-          data-metric="含在线交互架构演示"
-          data-stacks="langgraph,rag-ir,multi-agent,python"
-        >
-          <div>
-            <div class="system-top-meta">
-              <span>企业级业务智能体矩阵</span>
-              <span class="system-highlight-tag">在线架构交互</span>
-            </div>
-            <h3 class="specimen-heading">
-              <a href="/projects/marketing-agent-workbench/">商贸大模型营销智能体工作台</a>
-            </h3>
-            <p class="specimen-summary">
-              面向选品规则、人群圈选与 ROI 预测的业务智能体原型；在同一份知识边界与 80 条端到端回归集上对比原生 Agent Kernel 与 <code>LangGraph</code> 运行时的上下文管理与可解释轨迹。
-            </p>
-          </div>
-
-          <div class="specimen-foot">
-            <div class="inline-stack-row">
-              {["langgraph", "rag-ir", "multi-agent"].map((sid) => (
-                <button type="button" class="stack-chip" data-stack-chip={sid}>
-                  {stackLabelLookup[sid]}
-                </button>
-              ))}
-            </div>
-            <div class="specimen-links">
-              <a href="/demos/marketing-agent-architecture/" data-astro-reload>
-                交互架构演示 ↗
-              </a>
-              <a href="/projects/marketing-agent-workbench/">详情 →</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- System 5: Local GSD 3-Agent Control Plane -->
-        <article
-          id="spec-gsd"
-          class="grazing-card system-card"
-          data-grazing
-          data-specimen
-          data-kind="本地编排控制面"
-          data-title="本地 GSD 多 Agent 控制面与 MCP 可观测系统"
-          data-metric="MCP · OpenTelemetry Phoenix"
-          data-stacks="mcp,multi-agent,otel,typescript"
-        >
-          <div>
-            <div class="system-top-meta">
-              <span>多智能体职责隔离与可观测性</span>
-              <span>Playwright 仓库验证</span>
-            </div>
-            <h3 class="specimen-heading">
-              <a href="/projects/local-gsd-three-agent-orchestration/">本地 GSD 三 Agent 编排与 MCP 桥接系统</a>
-            </h3>
-            <p class="specimen-summary">
-              将 <code>Codex</code>（主执行）、<code>Claude Code</code>（独立复核）与自研 <code>AstrBot MCP Bridge</code>（ChatOps）收拢至单一写门控控制面，通过 <code>Phoenix</code> OTLP Trace 实现全阶段行为审计。
-            </p>
-          </div>
-
-          <div class="specimen-foot">
-            <div class="inline-stack-row">
-              {["mcp", "multi-agent", "otel", "typescript"].map((sid) => (
-                <button type="button" class="stack-chip" data-stack-chip={sid}>
-                  {stackLabelLookup[sid]}
-                </button>
-              ))}
-            </div>
-            <div class="specimen-links">
-              <a href="/projects/local-gsd-three-agent-orchestration/">工程细节 →</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- System 6: AI PR Review Assistant -->
-        <article
-          id="spec-prreview"
-          class="grazing-card system-card"
-          data-grazing
-          data-specimen
-          data-kind="代码审计工具"
-          data-title="AI PR Review Assistant（行级证据与 SARIF 报告）"
-          data-metric="Diff AST · SARIF"
-          data-stacks="otel,guardrails,python"
-        >
-          <div>
-            <div class="system-top-meta">
-              <span>GitHub Pull Request 自动化评审</span>
-              <span>规则优先 + 降级兜底</span>
-            </div>
-            <h3 class="specimen-heading">
-              <a href="/projects/ai-pr-review-assistant/">AI PR Review Assistant</a>
-            </h3>
-            <p class="specimen-summary">
-              结构化解析 PR Diff Hunk 并绑定新增行号证据，严格控制上下文 Token 预算；高置信缺陷由本地确定性规则先行识别，支持无 Key 启发式降级与 <code>Markdown / JSON / SARIF</code> 标准输出。
-            </p>
-          </div>
-
-          <div class="specimen-foot">
-            <div class="inline-stack-row">
-              {["otel", "guardrails", "python"].map((sid) => (
-                <button type="button" class="stack-chip" data-stack-chip={sid}>
-                  {stackLabelLookup[sid]}
-                </button>
-              ))}
-            </div>
-            <div class="specimen-links">
-              <a href="https://github.com/yourskenny/AI-PR-Review-Assistant" target="_blank" rel="noreferrer">
-                GitHub ↗
-              </a>
-              <a href="/projects/ai-pr-review-assistant/">详情 →</a>
-            </div>
-          </div>
-        </article>
-
-        <!-- System 7: Decoupled Rule Engine & PixiJS Live Playable Demo -->
-        <article
-          id="spec-pixi"
-          class="grazing-card system-card"
-          data-grazing
-          data-specimen
-          data-kind="前端状态机引擎"
-          data-title="规则真值与 PixiJS 表现层解耦前端引擎"
-          data-metric="156 项单测 · 在线可玩"
-          data-stacks="typescript,pixi,guardrails"
-        >
-          <div>
-            <div class="system-top-meta">
-              <span>确定性种子状态机 + 2D 渲染解耦</span>
-              <span class="system-highlight-tag">在线试玩 Demo</span>
-            </div>
-            <h3 class="specimen-heading">
-              <a href="/projects/match3-interview-demo/">规则真值与 PixiJS 表现层分离关卡系统</a>
-            </h3>
-            <p class="specimen-summary">
-              采用 <code>TypeScript + PixiJS + Vitest</code> 将棋盘状态真值、固定随机种子事件流与前端动画表现层彻底解耦，通过 26 个测试文件共 <code>156</code> 条自动化单测锁定连锁结算与状态边界。
-            </p>
-          </div>
-
-          <div class="specimen-foot">
-            <div class="inline-stack-row">
-              {["typescript", "pixi", "guardrails"].map((sid) => (
-                <button type="button" class="stack-chip" data-stack-chip={sid}>
-                  {stackLabelLookup[sid]}
-                </button>
-              ))}
-            </div>
-            <div class="specimen-links">
-              <a href="/demos/match3-interview-demo/" data-astro-reload>
-                在线试玩 ↗
-              </a>
-              <a href="/projects/match3-interview-demo/">架构详情 →</a>
-            </div>
-          </div>
-        </article>
+      <!-- Clean Transition Bar for Retired 2026-H1 & Early Projects -->
+      <div class="grazing-card archive-transition-strip" data-grazing>
+        <span>
+          2026 上半年及更早的阶段性练习、竞赛与交互 Demo（受控 NL2SQL / 营销智能体 / 本地 GSD / PR 审计 / PixiJS 状态机等 25 项）已统一移入历史归档。
+        </span>
+        <a class="chapter-action" href="/archive/">浏览历史工程归档 →</a>
       </div>
     </section>
 
-    <!-- CHAPTER 03: BIDIRECTIONAL INTERACTIVE TECH STACK TOPOLOGY -->
+    <!-- CHAPTER 04: BIDIRECTIONAL INTERACTIVE TECH STACK TOPOLOGY (2027.01 Stack) -->
     <section id="stack" class="portal-section" data-chapter="stack">
       <div class="chapter-head">
         <div class="chapter-title-wrap">
-          <span class="chapter-idx">03</span>
+          <span class="chapter-idx">04</span>
           <h2 class="chapter-title">技术栈与工程实战联动图谱</h2>
         </div>
         <span class="chapter-action">点击节点锁定筛选 · 悬停项目反向点亮</span>
@@ -938,42 +998,41 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
             </button>
           </div>
           <p class="stack-readout-desc" data-stack-readout-desc>
-            实时点亮页面中采用该技术栈的上游 PR、工程系统与实测记录，点击下方关联条目可直接滚动定位并展开技术细节。
+            实时点亮页面中采用该技术栈的上游核心仓 PR、跨源系统与实测记录，点击下方关联条目可直接滚动定位并展开技术细节。
           </p>
           <div class="stack-readout-list" data-stack-readout-list></div>
         </div>
       </div>
     </section>
 
-    <!-- CHAPTER 04: HARDWARE BENCHMARK LAB & TECHNICAL WRITING -->
+    <!-- CHAPTER 05: HARDWARE BENCHMARK LAB & TECHNICAL WRITING -->
     <section id="writing" class="portal-section" data-chapter="writing">
       <div class="chapter-head">
         <div class="chapter-title-wrap">
-          <span class="chapter-idx">04</span>
-          <h2 class="chapter-title">本地推理基准实验与技术文章</h2>
+          <span class="chapter-idx">05</span>
+          <h2 class="chapter-title">本地推理基准实验与技术写作</h2>
         </div>
         <a class="chapter-action" href="/blog/">全部文章目录 →</a>
       </div>
 
-      <!-- 12GB Hardware Benchmark Portal Bar (Integrated cleanly as a real technical experiment) -->
       <div
         id="spec-bench12g"
         class="grazing-card bench-feature-bar"
         data-grazing
         data-specimen
         data-kind="硬件基准实测"
-        data-title="RTX 5070 Ti (12GB) 本地 vLLM 显存边界与工具调用实测矩阵"
-        data-metric="BF16 / FP8 / AWQ-INT4"
+        data-title="RTX 5070 Ti (12GB / sm_120) 本地 vLLM 显存页块与工具调用实测矩阵"
+        data-metric="64-Page KV 矩阵 · BF16/FP8/AWQ"
         data-stacks="vllm,kv-cache,cuda,quantization,python"
       >
         <div class="bench-feature-info">
-          <div class="bench-feature-kicker">HARDWARE TELEMETRY · WSL2 + RTX 5070 Ti (12,227 MiB / sm_120)</div>
-          <h3 class="bench-feature-title">消费级 12GB 显存跑 vLLM 爆显存临界上下文与流式工具调用实测台</h3>
+          <div class="bench-feature-kicker">HARDWARE TELEMETRY · WSL2 + RTX 5070 Ti (12,227 MiB / Blackwell sm_120)</div>
+          <h3 class="bench-feature-title">消费级 12GB 显存跑 vLLM 爆显存临界上下文与 64 页块活性实测台</h3>
           <p class="bench-feature-desc">
-            真机采集 8B–14B 模型在 <code>BF16 / FP8 / INT4-AWQ</code> 量化下的不 OOM 最大上下文窗口、解码吞吐与 30 轮强约束 <code>JSON Schema</code> 工具调用合规率，支持按显存上限交互筛选与复制启动命令。
+            真机采集 8B–14B 模型在 <code>BF16 / FP8 / INT4-AWQ</code> 下的不 OOM 最大上下文、解码吞吐与 30 轮强约束 <code>JSON Schema</code> 工具调用合规率，内置 64 页块显存分布动画矩阵。
           </p>
         </div>
-        <a class="bench-open-link" href="/benchmarks/">打开实测交互表 →</a>
+        <a class="bench-open-link" href="/benchmarks/">打开实测交互台 →</a>
       </div>
 
       <div class="writing-list">
@@ -1001,11 +1060,11 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
       </div>
     </section>
 
-    <!-- CHAPTER 05: DEFERRED TECHNICAL TRAJECTORY & SIGNATURE -->
+    <!-- CHAPTER 06: DEFERRED TECHNICAL TRAJECTORY & SIGNATURE -->
     <section id="trajectory" class="portal-section" data-chapter="trajectory">
       <div class="chapter-head">
         <div class="chapter-title-wrap">
-          <span class="chapter-idx">05</span>
+          <span class="chapter-idx">06</span>
           <h2 class="chapter-title">技术履历与落款</h2>
         </div>
         <a class="chapter-action" href="/about/">独立关于页 →</a>
@@ -1018,7 +1077,7 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
             <div>
               <h3 class="timeline-role">长飞光纤光缆股份有限公司（YOFC） · 信息技术与人工智能中心</h3>
               <p class="timeline-detail">
-                Agent 开发研究型实习生（已确定 2027 年毕业正式入职）。负责 AIDC 数据中心网络确定性规划设计智能体、MCP 网关、变更集确认机制与可视化拓扑工作台研发。
+                Agent 开发研究型实习生（已确定 2027 年 7 月毕业正式入职）。负责 AIDC 智算中心网络确定性规划设计智能体、MCP 写门控网关、变更集确认机制与可视化拓扑工作台研发。
               </p>
             </div>
           </div>
@@ -1038,7 +1097,7 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
             <div>
               <h3 class="timeline-role">武汉大学 · 人工智能专业（本科）</h3>
               <p class="timeline-detail">
-                主修人工智能与系统工程方向；获 CCF 量子计算编程挑战赛（本源杯）全国三等奖、中国大学生计算机设计大赛省二等奖、武汉大学优秀新生甲等奖学金。
+                主攻大模型推理引擎、AIDC 高速 RDMA 互连传输与受控智能体工程；<code>vLLM</code> 与 <code>Basalt</code> 上游核心代码贡献者；获 CCF 量子计算编程挑战赛（本源杯）全国三等奖、计算机设计大赛省二等奖、武汉大学优秀新生甲等奖学金。
               </p>
             </div>
           </div>
@@ -1047,7 +1106,7 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
         <div class="grazing-card signature-card" data-grazing>
           <div class="signature-name">苗嘉木 · yourskenny</div>
           <p class="signature-line">
-            常驻武汉。专注推理引擎底层优化、高速互连 KVCache 传输以及用确定性系统工程约束大模型行为。
+            常驻武汉。专注推理引擎底层、AIDC 高速 RDMA 传输与分布式存储，以及用确定性工程边界约束大模型行为。
           </p>
 
           <div class="signature-links">
@@ -1064,8 +1123,8 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
               <span class="index-line-meta">/benchmarks</span>
             </a>
             <a class="index-line" href="/archive/">
-              <span class="index-line-title">早期课程实验与原型归档</span>
-              <span class="index-line-meta">20+ 项记录</span>
+              <span class="index-line-title">2026 上半年及早期项目归档</span>
+              <span class="index-line-meta">25 项记录</span>
             </a>
             <a class="index-line" href="/rss.xml" data-astro-reload>
               <span class="index-line-title">RSS 订阅</span>
@@ -1077,13 +1136,13 @@ const vernierSlots = Array.from({ length: 36 }, (_, idx) => {
     </section>
 
     <footer class="portal-footer">
-      <span>yourskenny · WSL2 + RTX 5070 Ti (12GB)</span>
+      <span>yourskenny · WSL2 + RTX 5070 Ti (12GB / sm_120)</span>
       <div class="portal-footer-links">
         <a href="https://github.com/yourskenny" target="_blank" rel="noreferrer">GitHub</a>
-        <a href="/projects/">项目索引</a>
+        <a href="/projects/">核心工程</a>
         <a href="/benchmarks/">12GB 实测</a>
         <a href="/blog/">文章</a>
-        <a href="/archive/">早期归档</a>
+        <a href="/archive/">历史归档</a>
         <a href="/faust/" data-astro-reload>Faust</a>
       </div>
     </footer>
