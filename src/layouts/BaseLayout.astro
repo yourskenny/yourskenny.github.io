@@ -60,8 +60,14 @@ const {
     <!-- Persistent Red-Reality 640nm WebGL Canvas across all page navigations -->
     <canvas id="void-canvas" transition:persist="void-canvas" aria-hidden="true"></canvas>
 
-    <!-- Minimalist Top Bar (Persists so audio never cuts out on navigation) -->
+    <!-- Minimalist Top Bar with Multi-Layer Progressive Optical Defocus -->
     <header class="top-nav" transition:persist="top-nav">
+      <div class="nav-prog-blur" aria-hidden="true">
+        <span class="npb-1"></span>
+        <span class="npb-2"></span>
+        <span class="npb-3"></span>
+        <span class="npb-4"></span>
+      </div>
       <div class="top-nav-inner">
         <a class="brand-link" href="/">
           <span class="brand-main">yourskenny</span>

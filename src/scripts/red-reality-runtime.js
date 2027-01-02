@@ -42,6 +42,7 @@ export const SoundField = (() => {
   let chordIndex = 0;
   let lastAudioSync = 0;
   let lastLatchMs = 0;
+  let lastVernierMs = 0;
 
   const VOICINGS = [
     { pad: [146.83, 220.00, 329.63, 349.23], bell: 523.25 },
@@ -541,10 +542,79 @@ export const SoundField = (() => {
     }
   });
 
-  return { toggle, bootForSession, disarmIntroAutoWake, setVolume, latchClick, syncPhysics };
+  /* Ultra-delicate mechanical caliper detent tick (plays ONLY when sound is enabled) */
+  function vernierTick(isMajor = false) {
+    if (!ctx || ctx.state !== "running" || !enabled || document.hidden) return;
+    const nowPerf = performance.now();
+    if (nowPerf - lastVernierMs < 24) return;
+    lastVernierMs = nowPerf;
+
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = "triangle";
+    const f = isMajor ? 2150 : 1580;
+    osc.frequency.setValueAtTime(f, now);
+    osc.frequency.exponentialRampToValueAtTime(f * 0.36, now + 0.014);
+    g.gain.setValueAtTime(isMajor ? 0.22 : 0.085, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + 0.017);
+    osc.connect(g);
+    g.connect(foleyBus);
+    osc.start(now);
+    osc.stop(now + 0.020);
+  }
+
+  return { toggle, bootForSession, disarmIntroAutoWake, setVolume, latchClick, vernierTick, syncPhysics };
 })();
 
-/* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + Copy */
+/* Mechanical Tabular Odometer Helper (Number-Flow style) */
+function mountOdometer(container, textStr) {
+  if (!container) return;
+  const prevLen = container.getAttribute("data-odo-len");
+  if (prevLen !== String(textStr.length)) {
+    container.setAttribute("data-odo-len", String(textStr.length));
+    container.innerHTML = "";
+    for (const ch of textStr) {
+      if (ch >= "0" && ch <= "9") {
+        const col = document.createElement("span");
+        col.className = "odo-col";
+        const strip = document.createElement("span");
+        strip.className = "odo-strip";
+        for (let d = 0; d <= 9; d++) {
+          const s = document.createElement("span");
+          s.textContent = String(d);
+          strip.appendChild(s);
+        }
+        strip.style.transform = `translateY(-${Number(ch) * 1.25}em)`;
+        col.appendChild(strip);
+        container.appendChild(col);
+      } else {
+        const lit = document.createElement("span");
+        lit.textContent = ch;
+        container.appendChild(lit);
+      }
+    }
+    return;
+  }
+
+  let idx = 0;
+  for (const ch of textStr) {
+    const el = container.children[idx++];
+    if (!el) break;
+    if (ch >= "0" && ch <= "9") {
+      const strip = el.querySelector(".odo-strip");
+      if (strip) {
+        strip.style.transform = `translateY(-${Number(ch) * 1.25}em)`;
+      } else {
+        el.textContent = ch;
+      }
+    } else if (el.textContent !== ch) {
+      el.textContent = ch;
+    }
+  }
+}
+
+/* Interactive 12GB Benchmark Search + Quantization + VRAM Slider + 64-Block KV Matrix */
 export function wireBenchmarkControls(root = document) {
   root.querySelectorAll("[data-bench-widget]").forEach((widget) => {
     if (widget.getAttribute("data-wired") === "1") return;
@@ -557,6 +627,59 @@ export function wireBenchmarkControls(root = document) {
     const countLabel = widget.querySelector("[data-bench-count]");
     const emptyHint = widget.querySelector("[data-bench-empty]");
     const rows = Array.from(widget.querySelectorAll("[data-bench-row]"));
+
+    /* 64-Page VRAM Physical Block Allocation Visualizer */
+    const kvGrid = widget.querySelector("[data-kv-grid]");
+    const kvModelName = widget.querySelector("[data-kv-model]");
+    const kvOdoVram = widget.querySelector("[data-kv-odo-vram]");
+    const kvOdoSpeed = widget.querySelector("[data-kv-odo-speed]");
+    const kvCells = [];
+
+    if (kvGrid && !kvGrid.children.length) {
+      for (let i = 0; i < 64; i++) {
+        const cell = document.createElement("div");
+        cell.className = "kv-page-cell";
+        kvGrid.appendChild(cell);
+        kvCells.push(cell);
+      }
+    }
+
+    const showRowInMatrix = (tr) => {
+      if (!tr || !kvCells.length) return;
+      const title = tr.getAttribute("data-display-model") || "";
+      const peakMib = Number(tr.getAttribute("data-peak-mib") || "6554");
+      const weightMib = Number(tr.getAttribute("data-weight-mib") || "4500");
+      const speedStr = tr.getAttribute("data-speed") || "94.2";
+      const totalMib = 12227;
+
+      const weightBlocks = Math.max(2, Math.min(60, Math.round((weightMib / totalMib) * 64)));
+      const totalBlocks = Math.max(weightBlocks + 1, Math.min(64, Math.round((peakMib / totalMib) * 64)));
+
+      if (kvModelName) kvModelName.textContent = title;
+      mountOdometer(kvOdoVram, `${peakMib.toLocaleString()} MiB`);
+      mountOdometer(kvOdoSpeed, `${speedStr} tok/s`);
+
+      kvCells.forEach((c, idx) => {
+        c.style.transitionDelay = `${idx * 3}ms`;
+        if (idx < weightBlocks) {
+          c.style.background = "rgba(116, 118, 136, 0.52)";
+          c.style.borderColor = "rgba(255, 255, 255, 0.18)";
+        } else if (idx < totalBlocks) {
+          c.style.background = "rgba(220, 40, 40, 0.84)";
+          c.style.borderColor = "rgba(255, 126, 122, 0.52)";
+        } else {
+          c.style.background = "rgba(255, 255, 255, 0.016)";
+          c.style.borderColor = "rgba(255, 255, 255, 0.07)";
+        }
+      });
+    };
+
+    if (rows.length > 0) {
+      showRowInMatrix(rows[rows.length - 1]);
+      rows.forEach((tr) => {
+        tr.addEventListener("pointerenter", () => showRowInMatrix(tr));
+      });
+    }
 
     let activeQuant = "ALL";
 
@@ -771,6 +894,219 @@ function wireStackTopology(root = document) {
   });
 }
 
+/* Interactive State-Machine Circuits, Shiki-Style FLIP Code Morph & Vernier Caliper */
+function wireInteractiveDrawersAndVernier(root = document) {
+  /* 1. Bug vs. Fix Signal-Pulse Circuits */
+  root.querySelectorAll("[data-circuit]").forEach((box) => {
+    if (box.getAttribute("data-wired") === "1") return;
+    box.setAttribute("data-wired", "1");
+
+    const btnBug = box.querySelector("[data-mode='bug']");
+    const btnFix = box.querySelector("[data-mode='fix']");
+    const gBug = box.querySelector("[data-branch='bug']");
+    const gFix = box.querySelector("[data-branch='fix']");
+    const statusEl = box.querySelector("[data-circuit-status]");
+    const gateLabel = box.querySelector("[data-gate-label]");
+    const hangNode = box.querySelector("[data-hang-node]");
+    const okNode = box.querySelector("[data-ok-node]");
+
+    const setMode = (fixed) => {
+      if (gBug) gBug.style.display = fixed ? "none" : "";
+      if (gFix) gFix.style.display = fixed ? "" : "none";
+      if (btnBug) btnBug.classList.toggle("active", !fixed);
+      if (btnFix) btnFix.classList.toggle("active", fixed);
+      if (hangNode) hangNode.setAttribute("opacity", fixed ? "0.26" : "1");
+      if (okNode) {
+        okNode.setAttribute("opacity", fixed ? "1" : "0.32");
+        okNode.setAttribute("stroke", fixed ? "#e44642" : "rgba(255,255,255,0.14)");
+      }
+      if (statusEl) {
+        statusEl.textContent = fixed
+          ? (box.getAttribute("data-fix-status") || "")
+          : (box.getAttribute("data-bug-status") || "");
+      }
+      if (gateLabel) {
+        gateLabel.textContent = fixed
+          ? (box.getAttribute("data-fix-gate") || "")
+          : (box.getAttribute("data-bug-gate") || "");
+      }
+    };
+
+    if (btnBug) btnBug.addEventListener("click", () => setMode(false));
+    if (btnFix) btnFix.addEventListener("click", () => setMode(true));
+  });
+
+  /* 2. Magic-Move FLIP Code Diff + Mechanical Odometer (vLLM PR #79156) */
+  const mmBox = root.querySelector("[data-magic-move-vllm]");
+  if (mmBox && mmBox.getAttribute("data-wired") !== "1") {
+    mmBox.setAttribute("data-wired", "1");
+    const stage = mmBox.querySelector("[data-mm-stage]");
+    const btn = mmBox.querySelector("[data-mm-toggle]");
+    const badge = mmBox.querySelector("[data-mm-badge]");
+    const odo = mmBox.querySelector("[data-mm-odo]");
+    const delta = mmBox.querySelector("[data-mm-delta]");
+
+    const BEFORE = [
+      [
+        { id: "def", text: "def ", cls: "mm-kw" },
+        { id: "fn", text: "kernel_warmup", cls: "mm-fn" },
+        { id: "sig", text: "(self) -> None:", cls: "mm-dim" }
+      ],
+      [
+        { id: "c1", text: "    # 无条件导入 3,375 行 glm_loop 与顶层 cutlass 依赖", cls: "mm-dim" }
+      ],
+      [
+        { id: "imp1", text: "    from vllm.model_executor.layers.attention.glm_loop import (", cls: "mm-str" }
+      ],
+      [
+        { id: "imp2", text: "        glm_loop_prefill_warmup)", cls: "mm-str" }
+      ],
+      [
+        { id: "call", text: "    glm_loop_prefill_warmup", cls: "mm-std" },
+        { id: "par", text: "()", cls: "mm-dim" }
+      ]
+    ];
+
+    const AFTER = [
+      [
+        { id: "def", text: "def ", cls: "mm-kw" },
+        { id: "fn", text: "kernel_warmup", cls: "mm-fn" },
+        { id: "sig", text: "(self) -> None:", cls: "mm-dim" }
+      ],
+      [
+        { id: "g1", text: "    glm_mod = sys.modules.get(", cls: "mm-std" },
+        { id: "g2", text: "\"vllm.model_executor.layers.attention.glm_loop\"", cls: "mm-str" },
+        { id: "g3", text: ")", cls: "mm-std" }
+      ],
+      [
+        { id: "if", text: "    if ", cls: "mm-kw" },
+        { id: "cond", text: "glm_mod is not None:", cls: "mm-std" }
+      ],
+      [
+        { id: "own", text: "        glm_mod.", cls: "mm-dim" },
+        { id: "call", text: "glm_loop_prefill_warmup", cls: "mm-fn" },
+        { id: "par", text: "()", cls: "mm-dim" }
+      ]
+    ];
+
+    let patched = true;
+
+    const renderCode = (lines, animate) => {
+      if (!stage) return;
+      const prev = new Map();
+      if (animate) {
+        stage.querySelectorAll("[data-tok]").forEach((el) => {
+          prev.set(el.getAttribute("data-tok"), el.getBoundingClientRect());
+        });
+      }
+      stage.innerHTML = "";
+      lines.forEach((line) => {
+        const row = document.createElement("div");
+        row.style.whiteSpace = "pre";
+        line.forEach((tok) => {
+          const s = document.createElement("span");
+          s.className = `mm-token ${tok.cls}`;
+          s.setAttribute("data-tok", tok.id);
+          s.textContent = tok.text;
+          row.appendChild(s);
+        });
+        stage.appendChild(row);
+      });
+      if (animate && prev.size > 0) {
+        stage.querySelectorAll("[data-tok]").forEach((el) => {
+          const old = prev.get(el.getAttribute("data-tok"));
+          if (old) {
+            const cur = el.getBoundingClientRect();
+            el.style.transition = "none";
+            el.style.transform = `translate(${old.left - cur.left}px, ${old.top - cur.top}px)`;
+            requestAnimationFrame(() => {
+              el.style.transition = "";
+              el.style.transform = "translate(0, 0)";
+            });
+          } else {
+            el.style.transition = "none";
+            el.style.opacity = "0";
+            el.style.transform = "translateY(7px)";
+            requestAnimationFrame(() => {
+              el.style.transition = "";
+              el.style.opacity = "1";
+              el.style.transform = "translateY(0)";
+            });
+          }
+        });
+      }
+    };
+
+    renderCode(AFTER, false);
+    mountOdometer(odo, "31.37 s");
+
+    if (btn) {
+      btn.addEventListener("click", () => {
+        patched = !patched;
+        renderCode(patched ? AFTER : BEFORE, true);
+        mountOdometer(odo, patched ? "31.37 s" : "38.14 s");
+        if (badge) {
+          badge.textContent = patched ? "PR #79156 · sys.modules 架构驻留门控" : "修复前 (HEAD 82a15d0)";
+        }
+        if (delta) {
+          delta.textContent = patched ? "(Δ −6.77 s)" : "(+6.77 s 冗余导入)";
+        }
+        btn.textContent = patched ? "对比修复前代码 ↔" : "切换至 PR #79156 修复态 ↔";
+      });
+    }
+  }
+
+  /* 3. Rauno-Style Gaussian Vernier Caliper Rail */
+  const rail = root.querySelector("[data-vernier-rail]");
+  if (rail && rail.getAttribute("data-wired") !== "1") {
+    rail.setAttribute("data-wired", "1");
+    const slots = Array.from(rail.querySelectorAll(".vernier-slot"));
+    let lastTickIdx = -1;
+
+    rail.addEventListener("pointermove", (e) => {
+      const r = rail.getBoundingClientRect();
+      const rel = Math.max(0, Math.min(1, (e.clientY - r.top) / Math.max(1, r.height)));
+      const focusIdx = rel * (slots.length - 1);
+      const nearest = Math.round(focusIdx);
+
+      if (nearest !== lastTickIdx) {
+        lastTickIdx = nearest;
+        const slot = slots[nearest];
+        const isMajor = slot && slot.classList.contains("is-major");
+        SoundField.vernierTick(Boolean(isMajor));
+      }
+
+      slots.forEach((slot, i) => {
+        const bar = slot.querySelector(".rail-tick");
+        const isMajor = slot.classList.contains("is-major");
+        const d = Math.abs(i - focusIdx);
+        const gauss = Math.exp(-(d * d) / 12);
+        const baseW = isMajor ? 14 : 7;
+        const w = baseW + gauss * 24;
+        if (bar) {
+          bar.style.width = `${w.toFixed(1)}px`;
+          bar.style.background = d < 1.1
+            ? "#ef3b36"
+            : (isMajor ? `rgba(232,72,68,${0.42 + gauss * 0.55})` : `rgba(255,255,255,${0.14 + gauss * 0.55})`);
+        }
+        slot.classList.toggle("is-near", isMajor && d < 3.6);
+      });
+    });
+
+    rail.addEventListener("pointerleave", () => {
+      lastTickIdx = -1;
+      slots.forEach((slot) => {
+        const bar = slot.querySelector(".rail-tick");
+        slot.classList.remove("is-near");
+        if (bar) {
+          bar.style.width = "";
+          bar.style.background = "";
+        }
+      });
+    });
+  }
+}
+
 /* Chapter Rail & Active Section Detection */
 function updateActiveChapter() {
   if (isSubRoute) return;
@@ -873,6 +1209,7 @@ export function bootRedReality() {
   syncNavHighlight();
   wireBenchmarkControls(document);
   wireStackTopology(document);
+  wireInteractiveDrawersAndVernier(document);
   refreshGrazingSurfaces();
 
   if (!window.__ykPageLoadListener) {
@@ -882,6 +1219,7 @@ export function bootRedReality() {
       syncNavHighlight();
       wireBenchmarkControls(document);
       wireStackTopology(document);
+      wireInteractiveDrawersAndVernier(document);
       refreshGrazingSurfaces();
     });
   }
@@ -1066,6 +1404,24 @@ export function bootRedReality() {
       col += pureRed * (pupilWhisper * 0.16 * pow(pwr, 2.0) * s);
       col += hotDie * (dieCore * 1.35 * pow(max(pwr, 0.0), 1.35));
       col += vec3(0.65, 0.05, 0.07) * (waveShell * 0.18);
+
+      /* Cone-Masked Tyndall Out-of-Focus Micro-Dust (Visible ONLY inside the downward 640nm beam) */
+      if (p.y < 0.03 && p.y > -0.34 && abs(p.x) < 0.24 && pwr > 0.2) {
+        float coneSigma = max(0.028, (-p.y) * 0.56 + 0.026);
+        float coneMask = exp(-(p.x * p.x) / (2.0 * coneSigma * coneSigma)) * (1.0 - smoothstep(0.02, 0.33, -p.y));
+        if (coneMask > 0.015) {
+          float dustSum = 0.0;
+          for (int i = 0; i < 9; i++) {
+            float fi = float(i);
+            float mx = sin(u_time * (0.11 + fi * 0.017) + fi * 2.399) * 0.14;
+            float my = -fract(fi * 0.137 + u_time * (0.016 + mod(fi, 3.0) * 0.005)) * 0.30 - 0.015;
+            vec2 md = p - vec2(mx, my);
+            float rad = 0.0038 + mod(fi, 3.0) * 0.0022;
+            dustSum += exp(-dot(md, md) / (rad * rad)) * (0.55 + 0.45 * sin(u_time * 0.9 + fi));
+          }
+          col += vec3(0.86, 0.22, 0.20) * (dustSum * coneMask * pwr * 0.11);
+        }
+      }
 
       col = col / (1.0 + col * 0.35);
 

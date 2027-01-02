@@ -2,11 +2,39 @@
 import benchData from "../data/benchmarks/rtx5070ti-12g.json";
 
 const { platform, cloudOverflowSlots, entries } = benchData;
+
+const weightEstMap: Record<string, number> = {
+  "qwen3-0.6b-bf16": 1250,
+  "qwen3-8b-awq": 4650,
+  "glm-4-9b-0414-gptq": 5350,
+  "deepseek-r1-0528-qwen3-8b-fp8": 8150,
+  "qwen2.5-coder-14b-awq": 8450,
+  "qwen3-14b-awq": 8650
+};
 ---
 
 <div data-bench-widget>
   <div class="manifest-spec" style="margin-top: 18px;">
     实测硬件基线：{platform.os} · {platform.gpu}（物理显存 {platform.vramTotalMiB.toLocaleString()} MiB, {platform.arch}）· 推理引擎：{platform.engine}
+  </div>
+
+  <!-- 64-Page VRAM & KV-Cache Block Allocation Matrix (Updates live on row hover) -->
+  <div class="kv-matrix-panel" data-kv-matrix>
+    <div class="kv-matrix-head">
+      <div>
+        <span style="color:rgba(188,190,202,0.55);">物理显存页块分布 (64 × 191 MiB)：</span>
+        <strong data-kv-model style="color:#ffffff; font-weight:400;">Qwen/Qwen3-14B-AWQ</strong>
+        <span style="margin-left:12px; color:rgba(188,190,202,0.55);">峰值 </span>
+        <span class="odo-wrap" data-kv-odo-vram>11,673 MiB</span>
+        <span style="margin-left:12px; color:#ef5652;" class="odo-wrap" data-kv-odo-speed>46.1 tok/s</span>
+      </div>
+      <div class="kv-matrix-legend">
+        <span><i class="kv-swatch" style="background:rgba(116,118,136,0.58); border:1px solid rgba(255,255,255,0.2);"></i>模型权重</span>
+        <span><i class="kv-swatch" style="background:rgba(220,40,40,0.86); border:1px solid rgba(255,126,122,0.52);"></i>活跃 KV Cache + 图开销</span>
+        <span><i class="kv-swatch" style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.1);"></i>安全余量</span>
+      </div>
+    </div>
+    <div class="kv-block-grid" data-kv-grid></div>
   </div>
 
   <div class="bench-toolbar">
@@ -65,6 +93,10 @@ const { platform, cloudOverflowSlots, entries } = benchData;
             <tr
               data-bench-row
               data-vram={m.peakVramGiB}
+              data-peak-mib={m.peakVramMiB}
+              data-weight-mib={weightEstMap[m.slug] ?? Math.round(m.peakVramMiB * 0.68)}
+              data-display-model={m.modelId}
+              data-speed={m.throughputTokPerSec.toFixed(1)}
               data-model={m.modelId.toLowerCase()}
               data-quant={m.quant.toUpperCase()}
             >

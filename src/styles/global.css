@@ -136,18 +136,59 @@ html.intro-reveal .portal-footer {
   100% { opacity: 1; }
 }
 
-/* ================= MINIMALIST TOP NAVIGATION ================= */
+/* ================= MINIMALIST TOP NAVIGATION (PROGRESSIVE OPTICAL BLUR) ================= */
 .top-nav {
   position: fixed;
   top: 0;
   left: 0;
   right: 0;
   z-index: 40;
-  background: linear-gradient(180deg, rgba(1, 1, 2, 0.90) 0%, rgba(1, 1, 2, 0.65) 68%, rgba(1, 1, 2, 0) 100%);
-  backdrop-filter: blur(4px);
+}
+
+.nav-prog-blur {
+  position: absolute;
+  inset: 0 0 -18px 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.nav-prog-blur > span {
+  position: absolute;
+  inset: 0;
+}
+
+.npb-1 {
+  backdrop-filter: blur(1.5px);
+  -webkit-backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 100%);
+}
+
+.npb-2 {
+  backdrop-filter: blur(3.5px);
+  -webkit-backdrop-filter: blur(3.5px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 74%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 74%);
+}
+
+.npb-3 {
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 48%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 48%);
+}
+
+.npb-4 {
+  backdrop-filter: blur(13px);
+  -webkit-backdrop-filter: blur(13px);
+  background: linear-gradient(180deg, rgba(1, 1, 2, 0.88) 0%, rgba(1, 1, 2, 0.45) 55%, rgba(1, 1, 2, 0) 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 30%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 30%);
 }
 
 .top-nav-inner {
+  position: relative;
+  z-index: 2;
   max-width: 960px;
   margin: 0 auto;
   padding: 20px 28px;
@@ -272,63 +313,68 @@ html.intro-reveal .portal-footer {
   pointer-events: auto;
 }
 
-/* ================= FIXED PRECISION CHAPTER CALIBRATION RAIL ================= */
+/* ================= RAUNO-STYLE GAUSSIAN VERNIER CALIPER RAIL ================= */
 .chapter-rail {
   position: fixed;
-  right: 28px;
+  right: 22px;
   top: 50%;
   transform: translateY(-50%);
   z-index: 35;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
-  gap: 16px;
+  gap: 5px;
+  padding: 16px 6px 16px 36px;
+  user-select: none;
+  cursor: ns-resize;
 }
 
-.rail-item {
-  display: inline-flex;
+.vernier-slot {
+  display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+  height: 3px;
   text-decoration: none;
-  padding: 3px 0;
   cursor: pointer;
 }
 
 .rail-label {
   font-family: var(--font-mono);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  color: rgba(182, 184, 196, 0);
+  font-size: 10.5px;
+  letter-spacing: 0.07em;
+  color: rgba(198, 200, 212, 0);
   transform: translateX(4px);
-  transition: color 260ms ease, transform 260ms ease;
+  transition: color 200ms ease, transform 200ms ease;
   white-space: nowrap;
+  pointer-events: none;
 }
 
-.chapter-rail:hover .rail-label,
-.rail-item.active .rail-label {
-  color: rgba(202, 204, 214, 0.56);
+.vernier-slot.is-major.active .rail-label,
+.vernier-slot.is-near .rail-label {
+  color: rgba(232, 234, 242, 0.86);
   transform: translateX(0);
 }
 
-.rail-item.active .rail-label,
-.rail-item:hover .rail-label {
-  color: rgba(242, 242, 248, 0.92);
+.chapter-rail:hover .vernier-slot.is-major:not(.is-near) .rail-label {
+  color: rgba(188, 190, 202, 0.42);
+  transform: translateX(0);
 }
 
 .rail-tick {
   display: block;
-  width: 10px;
+  width: 7px;
   height: 1px;
-  background: rgba(255, 255, 255, 0.18);
-  transition: width 300ms cubic-bezier(0.16, 1, 0.3, 1), background-color 260ms ease;
+  background: rgba(255, 255, 255, 0.15);
+  transition: width 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease;
 }
 
-.rail-item:hover .rail-tick {
-  width: 16px;
-  background: rgba(255, 255, 255, 0.55);
+.vernier-slot.is-major .rail-tick {
+  width: 14px;
+  background: rgba(255, 255, 255, 0.28);
 }
 
-.rail-item.active .rail-tick {
+.vernier-slot.is-major.active .rail-tick {
   width: 24px;
   background: var(--accent);
 }
@@ -717,6 +763,195 @@ html.intro-reveal .portal-footer {
   color: rgba(228, 230, 238, 0.86);
   overflow-x: auto;
   white-space: pre;
+}
+
+/* Interactive Signal-Pulse State-Machine & Magic-Move Code Inside Drawers */
+.anatomy-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 14px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.anatomy-status {
+  color: rgba(240, 114, 110, 0.94);
+}
+
+.anatomy-toggle-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.anatomy-mode-btn {
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(196, 198, 210, 0.68);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 9px;
+  cursor: pointer;
+  transition: all 180ms ease;
+}
+
+.anatomy-mode-btn:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+.anatomy-mode-btn.active {
+  color: #ffffff;
+  border-color: rgba(226, 56, 52, 0.82);
+  background: rgba(214, 36, 36, 0.18);
+}
+
+.circuit-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.circuit-svg {
+  width: 100%;
+  min-width: 510px;
+  height: auto;
+  font-family: var(--font-mono);
+  display: block;
+}
+
+@keyframes dashPulseFlow {
+  from { stroke-dashoffset: 28; }
+  to { stroke-dashoffset: 0; }
+}
+
+.wire-pulse {
+  stroke-dasharray: 5 5;
+  animation: dashPulseFlow 0.85s linear infinite;
+}
+
+@keyframes ringStallSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.stall-ring {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ringStallSpin 1.8s linear infinite;
+}
+
+.magic-move-box {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.018);
+  border: 1px solid rgba(255, 255, 255, 0.065);
+}
+
+.magic-code-stage {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.88;
+  overflow-x: auto;
+  min-height: 112px;
+}
+
+.mm-token {
+  display: inline-block;
+  transition:
+    transform 540ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 400ms ease,
+    color 400ms ease;
+}
+
+.mm-kw { color: #f06d68; }
+.mm-fn { color: #ffffff; }
+.mm-str { color: #e89e9b; }
+.mm-dim { color: rgba(176, 178, 192, 0.48); }
+.mm-std { color: rgba(224, 226, 236, 0.88); }
+
+.odo-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  font-family: var(--font-mono);
+  color: #ffffff;
+}
+
+.odo-col {
+  display: inline-block;
+  height: 1.25em;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+
+.odo-strip {
+  display: flex;
+  flex-direction: column;
+  transition: transform 600ms cubic-bezier(0.2, 0.95, 0.28, 1);
+}
+
+.odo-strip span {
+  height: 1.25em;
+  line-height: 1.25em;
+  display: block;
+}
+
+/* 12GB VRAM 64-Block Allocation Matrix (/benchmarks/) */
+.kv-matrix-panel {
+  margin-top: 18px;
+  padding: 16px 18px;
+  background: rgba(255, 255, 255, 0.014);
+  border: 1px solid rgba(255, 255, 255, 0.075);
+}
+
+.kv-matrix-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px 18px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.kv-matrix-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 11px;
+  color: rgba(188, 190, 202, 0.58);
+}
+
+.kv-swatch {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  vertical-align: middle;
+}
+
+.kv-block-grid {
+  margin-top: 12px;
+  display: grid;
+  grid-template-columns: repeat(16, 1fr);
+  gap: 4px;
+}
+
+.kv-page-cell {
+  height: 16px;
+  background: rgba(255, 255, 255, 0.018);
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background-color 260ms ease, border-color 260ms ease;
+}
+
+@media (max-width: 640px) {
+  .kv-block-grid {
+    grid-template-columns: repeat(8, 1fr);
+  }
 }
 
 /* ================= CHAPTER 02: SYSTEMS & MULTIMODAL GRID ================= */
